@@ -41,8 +41,8 @@ namespace Members.JJH._02_Scripts.Agents.Enemies.SkillSystem.Skills.BossSkills
             if (!TryGetTargetPosition(out Vector3 targetPosition) || projectilePrefab == null)
                 yield break;
 
-            _skillModule.AreaVisualizer.Show(AttackArea.Box(AttackAreaKind.EnemyWarning,
-                targetPosition, Quaternion.identity, new Vector3(10, 1, 10), SkillSetting.PrepareTime));
+            _skillModule.AreaVisualizer.Show(AttackArea.Circle(AttackAreaKind.EnemyWarning,
+                                                                targetPosition, areaRadius, SkillSetting.PrepareTime));
 
             yield return PlayAnimationAndWait(SkillSetting.PrepareAnimParam, timeout: SkillSetting.PrepareTime);
 
@@ -59,10 +59,13 @@ namespace Members.JJH._02_Scripts.Agents.Enemies.SkillSystem.Skills.BossSkills
                 : _enemy.transform.position + Vector3.up;
 
             BossPoisonAreaProjectile projectile = Instantiate(projectilePrefab, origin, Quaternion.identity);
-
             projectile.InitializeArc(targetPosition, flightTime, arcHeight, _enemy.gameObject, areaPrefab,
                 SkillSetting.Damage, areaRadius, areaDuration, damageInterval,
                 currentSplashCount, splashSpeed);
+
+            yield return new WaitForSeconds(flightTime);
+
+            PlaySkillVfx(targetPosition, Quaternion.identity);
 
             yield break;
         }

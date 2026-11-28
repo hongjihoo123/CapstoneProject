@@ -117,7 +117,10 @@ namespace Members.JJH._02_Scripts.Agents.Enemies.SkillSystem.Skills.BossSkills
 
                 if (thornPrefab != null)
                 {
-                    BossThornProjectile thorn = Instantiate(thornPrefab, groundPosition, Quaternion.identity);
+                    float randomY = Random.Range(0f, 360f);
+                    Quaternion rotation = Quaternion.Euler(0f, randomY, 0f);
+
+                    BossThornProjectile thorn = Instantiate(thornPrefab, groundPosition, rotation);
                     thorn.Play(groundPosition);
                 }
 
@@ -162,9 +165,9 @@ namespace Members.JJH._02_Scripts.Agents.Enemies.SkillSystem.Skills.BossSkills
                 Vector3 direction = Quaternion.Euler(0f, angle, 0f) * Vector3.forward;
 
                 BossDamageProjectile projectile = Instantiate(shardPrefab,
-                    position + Vector3.up * 0.5f, Quaternion.identity);
+                    position + Vector3.up * 1.5f, Quaternion.identity);
 
-                projectile.Initialize(direction, shardSpeed, SkillSetting.Damage, _enemy.gameObject);
+                projectile.Initialize(direction, shardSpeed, SkillSetting.Damage / 10f, _enemy.gameObject);
             }
         }
 

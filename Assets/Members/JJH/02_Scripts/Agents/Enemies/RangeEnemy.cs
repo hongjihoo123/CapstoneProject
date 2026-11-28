@@ -13,6 +13,8 @@ namespace Members.JJH._02_Scripts.Agents.Enemies
         [SerializeField] private PoolItemSO projectilePoolItem;
 
         private PoolInitializer _poolInitializer;
+        private PoisonProjectile _loadedProjectile;
+
 
         public override void NormalAttack()
         {

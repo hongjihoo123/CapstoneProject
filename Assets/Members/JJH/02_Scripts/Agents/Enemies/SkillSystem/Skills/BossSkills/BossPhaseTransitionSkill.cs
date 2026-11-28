@@ -1,4 +1,5 @@
 ﻿using Members.JJH._02_Scripts.Agents.Enemies.SkillSystem.Skills.DamageProjectiles;
+using Members.JJH._02_Scripts.Systems.ObjectPoolSystem.Runtime;
 using RobotWeapons;
 using System.Collections;
 using UnityEngine;
@@ -18,6 +19,8 @@ namespace Members.JJH._02_Scripts.Agents.Enemies.SkillSystem.Skills.BossSkills
         [SerializeField] private float rootAcceleration = 8f;
         [SerializeField, Min(1)] private int rootRepeatCount = 3;
         [SerializeField] private float rootRepeatDelay = 1.5f;
+
+        private PoolInitializer _poolInitializer;
 
         protected override IEnumerator Execute()
         {
@@ -95,7 +98,11 @@ namespace Members.JJH._02_Scripts.Agents.Enemies.SkillSystem.Skills.BossSkills
                 float offset = (i - (rootCount - 1) * 0.5f) * rootWidth;
                 Vector3 position = rootSpawnPoint.position + right * offset;
 
-                BossMovingRootProjectile root = Instantiate(rootPrefab, position, rotation);
+                if (_poolInitializer == null)
+                    _poolInitializer = FindFirstObjectByType<PoolInitializer>();
+
+                BossMovingRootProjectile root = _poolInitializer.Pop<BossMovingRootProjectile>(rootPrefab.PoolItem);
+                root.transform.SetPositionAndRotation(position, rotation);
                 root.Initialize(forward, rootSpeed, rootMaxSpeed, rootAcceleration,
                     SkillSetting.Damage, _enemy.gameObject);
             }

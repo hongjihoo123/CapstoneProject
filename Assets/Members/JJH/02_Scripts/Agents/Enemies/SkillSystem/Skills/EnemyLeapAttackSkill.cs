@@ -31,6 +31,10 @@ namespace Members.JJH._02_Scripts.Agents.Enemies.SkillSystem.Skills
             Vector3 landing = target.Value.transform.position;
             landing.y = start.y;
 
+            Vector3 direction = landing - start;
+            if (direction.sqrMagnitude > 0.001f)
+                _enemy.transform.rotation = Quaternion.LookRotation(direction);
+
             float sum = riseRatio + hangRatio + fallRatio;
             float riseTime = duration * riseRatio / sum;
             float hangTime = duration * hangRatio / sum;

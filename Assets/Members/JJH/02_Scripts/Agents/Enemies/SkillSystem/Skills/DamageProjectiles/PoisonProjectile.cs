@@ -11,6 +11,7 @@ namespace Members.JJH._02_Scripts.Agents.Effects
         [Header("Projectile Settings")]
         [SerializeField] private float speed = 15f;
         [SerializeField] private float lifeTime = 5f;
+        [SerializeField] private TrailRenderer trailRenderer;
 
         private Rigidbody _rigidbody;
         private PoolInitializer _poolInitializer;
@@ -45,6 +46,9 @@ namespace Members.JJH._02_Scripts.Agents.Effects
                                         LayerMask targetLayer, LayerMask obstacleLayer)
         {
             transform.SetPositionAndRotation(position, Quaternion.LookRotation(direction));
+
+            if (trailRenderer != null)
+                trailRenderer.Clear();
 
             _owner = owner;
             _damage = damage;

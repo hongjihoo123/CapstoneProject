@@ -12,12 +12,10 @@ namespace Members.JJH._02_Scripts.Agents.Enemies.SkillSystem.Skills
             float range = SkillSetting.Range;
             float prepareTime = SkillSetting.PrepareTime;
 
-            _skillModule.AreaVisualizer.Show(
-                AttackArea.Circle(AttackAreaKind.EnemyWarning, center, range, prepareTime + SkillSetting.AttackDutation));
+            _skillModule.AreaVisualizer.Show(AttackArea.Circle(AttackAreaKind.EnemyWarning, center, range,
+                                                                                                prepareTime + SkillSetting.AttackDutation));
 
             yield return PlayAnimationAndWait(SkillSetting.PrepareAnimParam, timeout: prepareTime);
-
-            PlaySkillVfx();
 
             yield return PlayAnimationAndWait(SkillSetting.AttackAnimParam,
                 () => ExecuteGroundSmash(center, range));
@@ -27,7 +25,9 @@ namespace Members.JJH._02_Scripts.Agents.Enemies.SkillSystem.Skills
 
         private IEnumerator ExecuteGroundSmash(Vector3 center, float range)
         {
+            PlaySkillVfx();
             DamageInCircle(center, range);
+
             yield break;
         }
 

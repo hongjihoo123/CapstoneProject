@@ -1,16 +1,25 @@
-﻿using RobotWeapons;
+﻿using System.Collections;
+using Members.JJH._02_Scripts.Agents.Effects;
+using Members.JJH._02_Scripts.Systems.ObjectPoolSystem.Runtime;
+using RobotWeapons;
 using UnityEngine;
 
 namespace Members.JJH._02_Scripts.Agents.Enemies.SkillSystem.Skills.DamageProjectiles
 {
     [RequireComponent(typeof(Rigidbody))]
-    public class BossMovingRootProjectile : MonoBehaviour
+    public class BossMovingRootProjectile : PoolableMono
     {
+        [Header("Moving Root Setting")]
         [SerializeField] private float lifeTime = 5f;
+        [SerializeField] private PlayParticleVfx particleVfx;
+
+        private PoolInitializer _poolInitializer;
+        private Coroutine _lifeCoroutine;
 
         private Rigidbody _rigidbody;
         private GameObject _owner;
         private Vector3 _direction;
+
         private float _speed;
         private float _maxSpeed;
         private float _acceleration;
@@ -22,6 +31,8 @@ namespace Members.JJH._02_Scripts.Agents.Enemies.SkillSystem.Skills.DamageProjec
         {
             _rigidbody = GetComponent<Rigidbody>();
             _rigidbody.useGravity = false;
+
+            _poolInitializer = FindFirstObjectByType<PoolInitializer>();
         }
 
         private void FixedUpdate()
@@ -46,7 +57,10 @@ namespace Members.JJH._02_Scripts.Agents.Enemies.SkillSystem.Skills.DamageProjec
 
             _rigidbody.linearVelocity = _direction * _speed;
 
-            Destroy(gameObject, lifeTime);
+            if (particleVfx != null)
+                particleVfx.PlayVfx();
+
+            _lifeCoroutine = StartCoroutine(LifeCoroutine());
         }
 
         private void OnTriggerEnter(Collider other)
@@ -67,7 +81,34 @@ namespace Members.JJH._02_Scripts.Agents.Enemies.SkillSystem.Skills.DamageProjec
 
             _hasHit = true;
             damageable.TakeDamage(_damage, _owner);
-            Destroy(gameObject);
+            _poolInitializer.Push(this);
+        }
+
+        private IEnumerator LifeCoroutine()
+        {
+            yield return new WaitForSeconds(lifeTime);
+            _poolInitializer.Push(this);
+        }
+
+        public override void ResetItem()
+        {
+            if (_lifeCoroutine != null)
+            {
+                StopCoroutine(_lifeCoroutine);
+                _lifeCoroutine = null;
+            }
+
+            _rigidbody.linearVelocity = Vector3.zero;
+            _rigidbody.angularVelocity = Vector3.zero;
+
+            _owner = null;
+            _direction = Vector3.zero;
+            _speed = 0f;
+            _maxSpeed = 0f;
+            _acceleration = 0f;
+            _damage = 0f;
+            _initialized = false;
+            _hasHit = false;
         }
     }
 }
