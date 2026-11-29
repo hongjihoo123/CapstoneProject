@@ -180,20 +180,7 @@ namespace Members.JJH._02_Scripts.UI
 
             _healthTween = healthSlider.DOValue(maxHealth, introFillDuration)
                 .SetEase(Ease.OutQuad)
-                .OnComplete(() =>
-                {
-                    _isIntroFilling = false;
-
-                    float currentHealth = boss.Health.CurrentHealth;
-
-                    if (!Mathf.Approximately(currentHealth, maxHealth))
-                    {
-                        _lastHealth = currentHealth;
-
-                        healthSlider.DOValue(currentHealth, 0.05f);
-                        delayedHealthSlider.DOValue(currentHealth, 0.05f);
-                    }
-                });
+                .OnComplete(() => _isIntroFilling = false);
 
             _delayedHealthTween = delayedHealthSlider
                 .DOValue(maxHealth, introFillDuration)

@@ -79,6 +79,12 @@ namespace Members.JJH._02_Scripts.Agents.Enemies
 
         public virtual void NormalAttack() { }
 
+        public void StartBehavior()
+        {
+            if (BehaviorAgent != null)
+                BehaviorAgent.Restart();
+        }
+
         #region BT Helper
 
         public bool SetBTVariable<T>(string varName, T value)
