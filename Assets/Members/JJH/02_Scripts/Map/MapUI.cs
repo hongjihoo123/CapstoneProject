@@ -4,6 +4,7 @@ using Members.JJH._02_Scripts.Systems.EventChannelSystem.Events;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using Random = UnityEngine.Random;
 
@@ -92,12 +93,14 @@ namespace Members.JJH._02_Scripts.Map
         {
             mapChannel.AddListener<ToggleMapEvent>(OnToggleMap);
             mapChannel.AddListener<SelectRoomEvent>(OnSelectRoom);
+            SceneManager.sceneLoaded += OnSceneLoaded;
         }
 
         private void OnDisable()
         {
             mapChannel.RemoveListener<ToggleMapEvent>(OnToggleMap);
             mapChannel.RemoveListener<SelectRoomEvent>(OnSelectRoom);
+            SceneManager.sceneLoaded -= OnSceneLoaded;
         }
 
         private void Start()
@@ -119,6 +122,12 @@ namespace Members.JJH._02_Scripts.Map
         private void OnSelectRoom(SelectRoomEvent evt)
         {
             SelectRoom(evt.Choice, evt.RoomOption);
+        }
+
+        private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+        {
+            if (scene.name == "MainMenu")
+                ResetRun();
         }
 
         private void SetMapVisible(bool visible)
@@ -255,15 +264,18 @@ namespace Members.JJH._02_Scripts.Map
             _choices.Add(choice);
         }
 
-        // 죽어서 캐릭터 선택으로 돌아간 뒤 새 런을 시작할 때: 방 진행도를 처음으로
         public void ResetRun()
         {
             _currentRoomCount = 1;
+            _stageNumber = 1;
             _bossEntered = false;
             _choicesGenerated = false;
+
             ClearChoices();
             SetMapVisible(false);
             UpdateProgressUI();
+
+            GenerateChoices();
         }
 
         private void ClearChoices()
