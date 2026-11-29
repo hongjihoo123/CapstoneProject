@@ -10,6 +10,8 @@ namespace Members.KYR._01.Scripts
         [SerializeField, Tooltip("아이콘 그림 자체의 방향 보정(도). 화살표가 오른쪽을 향한 그림이면 90 또는 -90")]
         private float angleOffset;
 
+        public float AngleOffset => angleOffset;
+
         private void Awake()
         {
             if (icon == null)
