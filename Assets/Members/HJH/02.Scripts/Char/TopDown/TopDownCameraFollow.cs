@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Assets.Members.HJH._02.Scripts.Char.TopDown
 {
-    public class TopDownCameraFollow : MonoBehaviour
+    public class TopDownCameraFollow : MonoBehaviour, IPlayerCameraView
     {
         [SerializeField] private Transform target;
         [SerializeField] private float distance = 16f;

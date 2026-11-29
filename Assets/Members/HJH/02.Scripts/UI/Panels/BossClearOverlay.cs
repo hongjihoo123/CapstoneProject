@@ -7,6 +7,7 @@ using DG.Tweening;
 using Members.JJH._02_Scripts.Agents.Enemies;
 using Members.KYR._01.Scripts.Player;
 using TMPro;
+using Unity.Cinemachine;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
@@ -217,21 +218,30 @@ namespace Assets.Members.HJH._02.Scripts.UI
             if (cam == null)
                 return;
 
-            var follow = cam.GetComponent<TopDownCameraFollow>();
-            if (follow == null)
+            var brain = cam.GetComponent<CinemachineBrain>();
+            var player = FindFirstObjectByType<TopDownCameraImpact>();
+            if (brain == null || player == null)
                 return;
 
-            follow.enabled = false;
+            brain.IgnoreTimeScale = true;
+            brain.DefaultBlend = new CinemachineBlendDefinition(CinemachineBlendDefinition.Styles.EaseInOut, cameraTime);
+
             Transform view = cam.transform;
             Vector3 focus = _bossPosition + Vector3.up * 1.5f;
             Vector3 close = focus - view.forward * cameraDistance;
             Vector3 closer = focus - view.forward * (cameraDistance * 0.82f);
 
-            DOTween.Sequence()
-                .Append(view.DOMove(close, cameraTime).SetEase(Ease.InOutCubic))
-                .Append(view.DOMove(closer, Mathf.Max(0.1f, watchTime + fadeTime - cameraTime)).SetEase(Ease.Linear))
+            var shotObject = new GameObject("CM Boss Death");
+            shotObject.transform.SetPositionAndRotation(close, view.rotation);
+            var shot = shotObject.AddComponent<CinemachineCamera>();
+            shot.Lens = ((CinemachineCamera)player.ComponentOwner).Lens;
+            shot.Priority = new PrioritySettings { Enabled = true, Value = 100 };
+
+            shotObject.transform.DOMove(closer, Mathf.Max(0.1f, watchTime + fadeTime - cameraTime))
+                .SetDelay(cameraTime)
+                .SetEase(Ease.Linear)
                 .SetUpdate(true)
-                .SetLink(view.gameObject);
+                .SetLink(shotObject);
         }
 
         public void DebugGoToMenu() => GoToMenu();
