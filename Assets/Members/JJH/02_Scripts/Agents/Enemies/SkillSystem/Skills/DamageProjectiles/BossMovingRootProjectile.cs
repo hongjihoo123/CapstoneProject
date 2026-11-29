@@ -1,4 +1,5 @@
 ﻿using System.Collections;
+using Assets.Members.HJH._02.Scripts.Char.Audio;
 using Members.JJH._02_Scripts.Agents.Effects;
 using Members.JJH._02_Scripts.Systems.ObjectPoolSystem.Runtime;
 using RobotWeapons;
@@ -12,6 +13,7 @@ namespace Members.JJH._02_Scripts.Agents.Enemies.SkillSystem.Skills.DamageProjec
         [Header("Moving Root Setting")]
         [SerializeField] private float lifeTime = 5f;
         [SerializeField] private PlayParticleVfx particleVfx;
+        [field: SerializeField] public SoundCue sound { get; private set; }
 
         private PoolInitializer _poolInitializer;
         private Coroutine _lifeCoroutine;
@@ -45,7 +47,7 @@ namespace Members.JJH._02_Scripts.Agents.Enemies.SkillSystem.Skills.DamageProjec
         }
 
         public void Initialize(Vector3 direction, float speed, float maxSpeed, float acceleration,
-            float damage, GameObject owner)
+    float damage, GameObject owner)
         {
             _owner = owner;
             _direction = direction.normalized;
@@ -56,6 +58,8 @@ namespace Members.JJH._02_Scripts.Agents.Enemies.SkillSystem.Skills.DamageProjec
             _initialized = true;
 
             _rigidbody.linearVelocity = _direction * _speed;
+
+            SoundManager.Play(sound, transform.position);
 
             if (particleVfx != null)
                 particleVfx.PlayVfx();

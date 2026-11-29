@@ -1,3 +1,4 @@
+using Assets.Members.HJH._02.Scripts.Char.Audio;
 using Members.JJH._02_Scripts.Agents.Effects;
 using Members.JJH._02_Scripts.Agents.Enemies.SkillSystem.Skills.DamageProjectiles;
 using Members.JJH._02_Scripts.Systems.ObjectPoolSystem.Runtime;
@@ -11,6 +12,7 @@ namespace Members.JJH._02_Scripts.Agents.Enemies
         [Header("Normal Attack")]
         [SerializeField] private Transform firePoint;
         [SerializeField] private PoolItemSO projectilePoolItem;
+        [field: SerializeField] public SoundCue sound { get; private set; }
 
         private PoolInitializer _poolInitializer;
         private PoisonProjectile _loadedProjectile;
@@ -29,6 +31,8 @@ namespace Members.JJH._02_Scripts.Agents.Enemies
             Vector3 position = firePoint != null ? firePoint.position : transform.position;
 
             projectile.Init(position, direction, EnemyData.AttackDamage, gameObject, Sensor.TargetLayer, Sensor.ObstacleLayer);
+
+            SoundManager.Play(sound, position);
         }
     }
 }

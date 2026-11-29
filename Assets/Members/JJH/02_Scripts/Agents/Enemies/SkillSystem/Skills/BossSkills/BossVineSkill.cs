@@ -1,4 +1,5 @@
-﻿using Members.JJH._02_Scripts.Agents.Enemies.SkillSystem.Skills.DamageProjectiles;
+﻿using Assets.Members.HJH._02.Scripts.Char.Audio;
+using Members.JJH._02_Scripts.Agents.Enemies.SkillSystem.Skills.DamageProjectiles;
 using RobotWeapons;
 using System.Collections;
 using UnityEngine;
@@ -10,6 +11,7 @@ namespace Members.JJH._02_Scripts.Agents.Enemies.SkillSystem.Skills.BossSkills
         [Header("Vine Settings")]
         [SerializeField] private BossDamageProjectile vinePrefab;
         [SerializeField] private Transform projectileSpawnPoint;
+        [field: SerializeField] public SoundCue sound { get; private set; }
 
         [Header("Phase 1")]
         [SerializeField] private int phase1SwingCount = 1;
@@ -61,6 +63,7 @@ namespace Members.JJH._02_Scripts.Agents.Enemies.SkillSystem.Skills.BossSkills
                 Quaternion rotation = _enemy.transform.rotation;
 
                 DamageInCone(center, rotation, SkillSetting.Range, angle);
+                SoundManager.Play(sound, center);
 
                 if (IsPhase2)
                     FireVines();

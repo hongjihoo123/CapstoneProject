@@ -1,4 +1,5 @@
 ﻿
+using Assets.Members.HJH._02.Scripts.Char.Audio;
 using Members.JJH._02_Scripts.Agents.Enemies.BT;
 using RobotWeapons;
 using System.Collections;
@@ -15,7 +16,7 @@ namespace Members.JJH._02_Scripts.Agents.Enemies.SkillSystem.Skills
         [Tooltip("상승 시간 비율"), SerializeField, Min(0.01f)] private float riseRatio = 0.35f;
         [Tooltip("멈추는 시간 비율"), SerializeField, Min(0f)] private float hangRatio = 0.2f;
         [Tooltip("하강 시간 비율"), SerializeField, Min(0.01f)] private float fallRatio = 0.45f;
-
+        [field: SerializeField] public SoundCue sound { get; private set; }
         protected override bool followEnemy => false;
 
         protected override IEnumerator Execute()
@@ -77,6 +78,8 @@ namespace Members.JJH._02_Scripts.Agents.Enemies.SkillSystem.Skills
 
             agent.enabled = true;
             agent.Warp(landing);
+
+            SoundManager.Play(sound, _enemy.transform.position);
 
             _skillModule.AreaVisualizer.Hide(AttackAreaKind.EnemyWarning);
 

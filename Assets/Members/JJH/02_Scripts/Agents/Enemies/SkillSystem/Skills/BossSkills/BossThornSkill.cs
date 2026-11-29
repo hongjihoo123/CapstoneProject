@@ -1,4 +1,5 @@
-﻿using Members.JJH._02_Scripts.Agents.Enemies.SkillSystem.Skills.DamageProjectiles;
+﻿using Assets.Members.HJH._02.Scripts.Char.Audio;
+using Members.JJH._02_Scripts.Agents.Enemies.SkillSystem.Skills.DamageProjectiles;
 using RobotWeapons;
 using System.Collections;
 using UnityEngine;
@@ -11,6 +12,7 @@ namespace Members.JJH._02_Scripts.Agents.Enemies.SkillSystem.Skills.BossSkills
         [SerializeField] private BossThornProjectile thornPrefab;
         [SerializeField] private BossDamageProjectile shardPrefab;
         [SerializeField] private LayerMask groundLayer;
+        [field: SerializeField] public SoundCue sound { get; private set; }
 
         [Header("Phase 1")]
         [SerializeField] private int phase1ThornCount = 3;
@@ -122,6 +124,8 @@ namespace Members.JJH._02_Scripts.Agents.Enemies.SkillSystem.Skills.BossSkills
 
                     BossThornProjectile thorn = Instantiate(thornPrefab, groundPosition, rotation);
                     thorn.Play(groundPosition);
+
+                    SoundManager.Play(sound, groundPosition);
                 }
 
                 DamageInCircle(groundPosition, damageRadius);
