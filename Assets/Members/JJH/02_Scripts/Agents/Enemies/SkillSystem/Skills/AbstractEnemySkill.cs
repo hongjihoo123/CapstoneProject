@@ -169,7 +169,7 @@ namespace Members.JJH._02_Scripts.Agents.Enemies.SkillSystem.Skills
 
             try
             {
-                _enemy.PlayAnimation(animParam, 0.1f);
+                _enemy.PlayAnimation(animParam, 0.2f);
 
                 float endTime = timeout > 0f ? Time.time + timeout : float.MaxValue;
 
