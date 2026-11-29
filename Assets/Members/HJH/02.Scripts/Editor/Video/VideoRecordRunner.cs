@@ -174,6 +174,21 @@ namespace Assets.Members.HJH._02.Scripts.Editor.Video
         [MenuItem("HJH/영상/녹화 - 상점 콤보 바인딩")]
         private static void Shop() => VideoRecordRunner.Begin("shop", "Assets/Members/HJH/01.Scene/Map_Shop.unity", 300f);
 
+        [MenuItem("HJH/영상/시험 - 씬 이동 체력 유지")]
+        private static void HpCarry() => VideoRecordRunner.Begin("hpcarry", Normal, 120f);
+
+        [MenuItem("HJH/영상/열린 씬 확인")]
+        private static void OpenScenes()
+        {
+            var lines = Enumerable.Range(0, SceneManager.sceneCount).Select(SceneManager.GetSceneAt)
+                .Select(s => $"{s.path} dirty={s.isDirty} loaded={s.isLoaded}");
+            Directory.CreateDirectory("_Video/raw/auto");
+            File.WriteAllLines("_Video/raw/auto/open_scenes.txt", lines);
+        }
+
+        [MenuItem("HJH/영상/시험 - 회복 재단")]
+        private static void Heal() => VideoRecordRunner.Begin("heal", Normal, 120f);
+
         [MenuItem("HJH/영상/녹화 - 짧은 시험")]
         private static void Test() => VideoRecordRunner.Begin("test", Normal, 120f);
     }

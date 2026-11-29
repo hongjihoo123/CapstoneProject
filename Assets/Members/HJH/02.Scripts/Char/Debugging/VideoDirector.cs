@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
@@ -90,6 +90,16 @@ namespace Assets.Members.HJH._02.Scripts.Char.Character
             _marks = new StreamWriter(Path.Combine(dir, _clip + "_marks.txt"), false);
             Mark("start");
 
+            if (_clip != "menus")
+            {
+                Assets.Members.HJH._02.Scripts.Tutorial.TutorialSession.Abort();
+                foreach (var tutorial in FindObjectsByType<Assets.Members.HJH._02.Scripts.Tutorial.TutorialDirector>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                    Destroy(tutorial.gameObject);
+                yield return null;
+                UiFocusService.ReleaseAll();
+                Time.timeScale = 1f;
+            }
+
             if (_clip == "menus")
             {
                 _pad = new VideoPad();
@@ -121,6 +131,8 @@ namespace Assets.Members.HJH._02.Scripts.Char.Character
                 "boss" => Boss(),
                 "test" => Combat(15f),
                 "shop" => Shop(),
+                "hpcarry" => HpCarry(),
+                "heal" => HealTest(),
                 _ => Idle(5f),
             };
             yield return body;
@@ -324,6 +336,57 @@ namespace Assets.Members.HJH._02.Scripts.Char.Character
                 yield return null;
             Mark("map");
             yield return Seconds(4f);
+        }
+
+        private IEnumerator HealTest()
+        {
+            var shrine = FindFirstObjectByType<Assets.Members.HJH._02.Scripts.Quest.HealShrine>();
+            if (shrine == null)
+            {
+                Mark("no shrine");
+                yield break;
+            }
+
+            var currency = global::Members.KYR._01.Scripts.Currency.GameBootstrap.Currency;
+            currency?.Add(global::Members.KYR._01.Scripts.Currency.CurrencyType.RunGold, 30);
+            _player.Health.ApplyDamage(_player.Health.MaxHealth * 0.5f);
+            Vector3 from = shrine.transform.position + shrine.transform.forward * 5f;
+            if (UnityEngine.AI.NavMesh.SamplePosition(from, out UnityEngine.AI.NavMeshHit hit, 4f, UnityEngine.AI.NavMesh.AllAreas))
+                from = hit.position;
+            _player.Teleport(from + Vector3.up * 0.3f);
+            yield return Seconds(1f);
+
+            float end = Clock + 4f;
+            while (Clock < end && !shrine.PlayerNear)
+            {
+                _pad.SetMove(shrine.transform.position - _player.transform.position, Camera.main);
+                yield return null;
+            }
+            _pad.Release();
+            yield return Seconds(1f);
+            Mark($"before hp={_player.Health.CurrentHealth} gold={currency?.Get(global::Members.KYR._01.Scripts.Currency.CurrencyType.RunGold)} near={shrine.PlayerNear}");
+            yield return Tap(Key.F);
+            yield return Seconds(1.5f);
+            Mark($"after1 hp={_player.Health.CurrentHealth} gold={currency?.Get(global::Members.KYR._01.Scripts.Currency.CurrencyType.RunGold)}");
+            currency?.Add(global::Members.KYR._01.Scripts.Currency.CurrencyType.RunGold, 100);
+            yield return Tap(Key.F);
+            yield return Seconds(1.5f);
+            Mark($"after2 hp={_player.Health.CurrentHealth} gold={currency?.Get(global::Members.KYR._01.Scripts.Currency.CurrencyType.RunGold)}");
+            yield return Tap(Key.F);
+            yield return Seconds(1.5f);
+        }
+
+        private IEnumerator HpCarry()
+        {
+            _player.Health.ApplyDamage(_player.Health.MaxHealth * 0.4f);
+            yield return Seconds(1f);
+            Mark($"before load hp={_player.Health.CurrentHealth}/{_player.Health.MaxHealth}");
+            _player = null;
+            UnityEngine.SceneManagement.SceneManager.LoadScene("Map_Shop");
+            while ((_player = FindFirstObjectByType<PlayerAgent>()) == null)
+                yield return null;
+            yield return Seconds(1.5f);
+            Mark($"after load hp={_player.Health.CurrentHealth}/{_player.Health.MaxHealth}");
         }
 
         private IEnumerator Shop()
