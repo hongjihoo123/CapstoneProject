@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Members.KYR._01.Scripts.Currency;
 using Members.KYR._01.Scripts.Enchant;
 using Members.KYR._01.Scripts.Enchant.So;
+using Members.KYR._01.Scripts.Save;
 using UnityEngine;
 
 namespace Assets.Members.HJH._02.Scripts.Element.Upgrade
@@ -10,7 +11,8 @@ namespace Assets.Members.HJH._02.Scripts.Element.Upgrade
     public static class SkillTreeProgress
     {
         private const string SaveKey = "HJH.SkillTree.v1";
-        private const int StartingSoul = 80;
+        private const int StartingSoul = 120;
+        private const int FirstStartingSoul = 80;
         private static readonly object BoardSource = new();
 
         [Serializable]
@@ -35,12 +37,15 @@ namespace Assets.Members.HJH._02.Scripts.Element.Upgrade
         {
             public bool started;
             public int soul;
+            public bool soulMoved;
+            public int startGiven;
             public string applied;
             public List<TreeSave> trees = new();
         }
 
         private static Save _save;
-        private static bool _hooked;
+        private static CurrencyService _hooked;
+        private static CurrencyService _offline;
 
         public static event Action Changed;
 
@@ -57,41 +62,64 @@ namespace Assets.Members.HJH._02.Scripts.Element.Upgrade
                 catch (Exception e) { Debug.LogWarning("[SkillTree] 저장 파일을 못 읽어 새로 시작합니다: " + e.Message); _save = new Save(); }
             }
 
-            if (!_save.started)
+            CurrencyService wallet = Wallet;
+            if (_save.started && !_save.soulMoved)
+                SetSoul(wallet, _save.soul);
+
+            int given = _save.startGiven > 0 ? _save.startGiven : _save.started ? FirstStartingSoul : 0;
+            if (!_save.started || !_save.soulMoved || given < StartingSoul)
             {
+                if (given < StartingSoul)
+                    wallet.Add(CurrencyType.MetaSoul, StartingSoul - given);
                 _save.started = true;
-                _save.soul = StartingSoul;
+                _save.soulMoved = true;
+                _save.startGiven = Mathf.Max(given, StartingSoul);
                 Persist();
             }
 
-            SyncCurrency();
+            Hook(wallet);
             PushApplied();
         }
 
-        private static void SyncCurrency()
+        private static CurrencyService Wallet
         {
-            CurrencyService currency = GameBootstrap.Currency;
-            if (currency == null)
+            get
+            {
+                if (GameBootstrap.Currency != null)
+                    return GameBootstrap.Currency;
+                if (_offline == null)
+                {
+                    _offline = new CurrencyService();
+                    CurrencySave.Bind(_offline);
+                }
+                return _offline;
+            }
+        }
+
+        private static void SetSoul(CurrencyService wallet, int value)
+        {
+            int diff = value - wallet.Get(CurrencyType.MetaSoul);
+            if (diff > 0)
+                wallet.Add(CurrencyType.MetaSoul, diff);
+            else if (diff < 0)
+                wallet.TrySpend(CurrencyType.MetaSoul, -diff);
+        }
+
+        private static void Hook(CurrencyService wallet)
+        {
+            if (_hooked == wallet)
                 return;
 
-            int diff = _save.soul - currency.Get(CurrencyType.MetaSoul);
-            if (diff > 0)
-                currency.Add(CurrencyType.MetaSoul, diff);
-            else if (diff < 0)
-                currency.TrySpend(CurrencyType.MetaSoul, -diff);
+            if (_hooked != null)
+                _hooked.OnChanged -= OnWalletChanged;
+            _hooked = wallet;
+            wallet.OnChanged += OnWalletChanged;
+        }
 
-            if (!_hooked)
-            {
-                _hooked = true;
-                currency.OnChanged += (type, value) =>
-                {
-                    if (type != CurrencyType.MetaSoul || _save == null || _save.soul == value)
-                        return;
-                    _save.soul = value;
-                    Persist();
-                    Changed?.Invoke();
-                };
-            }
+        private static void OnWalletChanged(CurrencyType type, int value)
+        {
+            if (type == CurrencyType.MetaSoul)
+                Changed?.Invoke();
         }
 
         private static void Persist()
@@ -104,7 +132,8 @@ namespace Assets.Members.HJH._02.Scripts.Element.Upgrade
         private static void ResetStatics()
         {
             _save = null;
-            _hooked = false;
+            _hooked = null;
+            _offline = null;
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -115,7 +144,7 @@ namespace Assets.Members.HJH._02.Scripts.Element.Upgrade
             get
             {
                 EnsureLoaded();
-                return _save.soul;
+                return Wallet.Get(CurrencyType.MetaSoul);
             }
         }
 
@@ -246,26 +275,12 @@ namespace Assets.Members.HJH._02.Scripts.Element.Upgrade
             PushApplied();
         }
 
-        private static bool Spend(int amount)
-        {
-            CurrencyService currency = GameBootstrap.Currency;
-            if (currency != null)
-                return currency.TrySpend(CurrencyType.MetaSoul, amount);
-            if (_save.soul < amount)
-                return false;
-            _save.soul -= amount;
-            return true;
-        }
+        private static bool Spend(int amount) => Wallet.TrySpend(CurrencyType.MetaSoul, amount);
 
         private static void Refund(int amount)
         {
-            if (amount <= 0)
-                return;
-            CurrencyService currency = GameBootstrap.Currency;
-            if (currency != null)
-                currency.Add(CurrencyType.MetaSoul, amount);
-            else
-                _save.soul += amount;
+            if (amount > 0)
+                Wallet.Add(CurrencyType.MetaSoul, amount);
         }
 
         private static void Prune(EnchantTree tree, TreeSave save)
@@ -409,10 +424,8 @@ namespace Assets.Members.HJH._02.Scripts.Element.Upgrade
         {
             PlayerPrefs.DeleteKey(SaveKey);
             SkillUpgrades.Board.Clear(BoardSource);
-            CurrencyService currency = GameBootstrap.Currency;
             _save = null;
-            if (currency != null)
-                currency.TrySpend(CurrencyType.MetaSoul, currency.Get(CurrencyType.MetaSoul));
+            SetSoul(Wallet, 0);
             EnsureLoaded();
             Changed?.Invoke();
         }

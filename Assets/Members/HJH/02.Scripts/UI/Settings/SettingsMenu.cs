@@ -2,6 +2,7 @@ using System;
 using Assets.Members.HJH._02.Scripts.Char.Audio;
 using Assets.Members.HJH._02.Scripts.Char.Character;
 using Assets.Members.HJH._02.Scripts.Settings;
+using Members.KYR._01.Scripts.Currency;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -152,6 +153,7 @@ namespace Assets.Members.HJH._02.Scripts.UI
             Close();
             Time.timeScale = 1f;
             CharacterSelection.Clear();
+            RunSoul.Reset();
             SceneManager.LoadScene(menuScene);
         }
 

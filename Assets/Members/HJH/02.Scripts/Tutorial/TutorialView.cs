@@ -31,6 +31,10 @@ namespace Assets.Members.HJH._02.Scripts.Tutorial
         private RectTransform _anchor;
         private Transform _worldTarget;
         private bool _guideMode;
+        private bool _banner;
+        private TutorialStep _step;
+        private bool _cardSaved;
+        private Vector2 _cardAnchor, _cardPivot, _cardPosition;
 
         public static TutorialView Attach(TutorialContext ctx)
         {
@@ -229,6 +233,14 @@ namespace Assets.Members.HJH._02.Scripts.Tutorial
         {
             _full = waiting;
             SetTexts(step);
+            _skip.gameObject.SetActive(true);
+            if (_banner)
+            {
+                LayoutBanner();
+                PopIn();
+                return;
+            }
+
             _body.gameObject.SetActive(true);
             _divider.gameObject.SetActive(true);
             _hint.gameObject.SetActive(waiting);
@@ -247,6 +259,13 @@ namespace Assets.Members.HJH._02.Scripts.Tutorial
         {
             _full = false;
             SetTexts(step);
+            _skip.gameObject.SetActive(true);
+            if (_banner)
+            {
+                LayoutBanner();
+                return;
+            }
+
             _body.gameObject.SetActive(false);
             _divider.gameObject.SetActive(false);
             _hint.gameObject.SetActive(false);
@@ -261,7 +280,8 @@ namespace Assets.Members.HJH._02.Scripts.Tutorial
             _hint.rectTransform.sizeDelta = new Vector2(CardWidth - 44f, 30f);
             _hint.fontSize = 18f;
             _hint.color = HudUiKit.Label;
-            _hint.text = FirstLine(step.BodyText(_ctx));
+            string goal = step.GoalText(_ctx);
+            _hint.text = string.IsNullOrEmpty(goal) ? FirstLine(step.BodyText(_ctx)) : goal;
 
             if (pop)
                 PopIn();
@@ -272,6 +292,63 @@ namespace Assets.Members.HJH._02.Scripts.Tutorial
             _card.anchorMin = _card.anchorMax = new Vector2(0.5f, 0f);
             _card.pivot = new Vector2(0.5f, 0f);
             _card.anchoredPosition = new Vector2(0f, y);
+        }
+
+        public void SetBanner(bool banner)
+        {
+            if (_banner == banner)
+                return;
+
+            _banner = banner;
+            Transform glass = _card.Find("Glass");
+            if (glass != null)
+                glass.GetComponent<Image>().color = banner ? new Color(Glass.r, Glass.g, Glass.b, 1f) : Glass;
+            Canvas canvas = GetComponent<Canvas>();
+            canvas.overrideSorting = true;
+            canvas.sortingOrder = banner ? 1100 : 900;
+
+            if (banner)
+            {
+                _cardAnchor = _card.anchorMin;
+                _cardPivot = _card.pivot;
+                _cardPosition = _card.anchoredPosition;
+                _cardSaved = true;
+            }
+            else if (_cardSaved)
+            {
+                _card.anchorMin = _card.anchorMax = _cardAnchor;
+                _card.pivot = _cardPivot;
+                _card.anchoredPosition = _cardPosition;
+                _cardSaved = false;
+            }
+
+            if (_step != null)
+                ShowFull(_step, waiting: false);
+        }
+
+        private void LayoutBanner()
+        {
+            const float width = 860f;
+            _card.anchorMin = _card.anchorMax = new Vector2(0.5f, 1f);
+            _card.pivot = new Vector2(0.5f, 1f);
+            _card.anchoredPosition = new Vector2(-195f, -8f);
+            _card.sizeDelta = new Vector2(width, 124f);
+
+            _body.gameObject.SetActive(false);
+            _divider.gameObject.SetActive(false);
+            _continue.gameObject.SetActive(false);
+            _skip.gameObject.SetActive(false);
+
+            _hint.gameObject.SetActive(true);
+            _hint.alignment = TextAlignmentOptions.MidlineLeft;
+            _hint.rectTransform.anchorMin = _hint.rectTransform.anchorMax = Vector2.zero;
+            _hint.rectTransform.pivot = Vector2.zero;
+            _hint.rectTransform.anchoredPosition = new Vector2(22f, 12f);
+            _hint.rectTransform.sizeDelta = new Vector2(width - 260f, 30f);
+            _hint.fontSize = 18f;
+            _hint.color = HudUiKit.Label;
+            _hint.alpha = 1f;
+            _hint.text = _step.GoalText(_ctx);
         }
 
         public void SetProgress(string text)
@@ -326,6 +403,8 @@ namespace Assets.Members.HJH._02.Scripts.Tutorial
 
         public void Hide()
         {
+            SetBanner(false);
+            _step = null;
             _cardGroup.DOKill();
             _cardGroup.DOFade(0f, 0.2f).SetUpdate(true);
             _anchor = null;
@@ -338,7 +417,7 @@ namespace Assets.Members.HJH._02.Scripts.Tutorial
             UpdateHighlight(pulse);
             UpdateMarker(pulse);
 
-            if (_full && _hint != null)
+            if (_full && !_banner && _hint != null)
                 _hint.alpha = 0.6f + 0.4f * pulse;
         }
 
@@ -432,7 +511,11 @@ namespace Assets.Members.HJH._02.Scripts.Tutorial
             _tag.color = HudUiKit.Cyan;
             _count.text = $"{_ctx.StepIndex + 1} / {_ctx.StepCount}";
             _title.text = step.TitleText(_ctx);
-            _body.text = step.BodyText(_ctx);
+            _step = step;
+            string goalLine = step.GoalText(_ctx);
+            _body.text = string.IsNullOrEmpty(goalLine)
+                ? step.BodyText(_ctx)
+                : step.BodyText(_ctx) + "\n\n<color=#D6B878>할 일</color>   " + goalLine;
 
             _hint.alignment = TextAlignmentOptions.MidlineRight;
             _hint.rectTransform.anchorMin = _hint.rectTransform.anchorMax = new Vector2(1f, 0f);

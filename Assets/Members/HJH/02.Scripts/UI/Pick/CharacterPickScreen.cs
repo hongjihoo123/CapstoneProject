@@ -142,6 +142,7 @@ namespace Assets.Members.HJH._02.Scripts.UI
                 TutorialAnchorIds.PickSkills => skillsArea,
                 TutorialAnchorIds.PickCombos => comboArea,
                 TutorialAnchorIds.PickStart => startButton,
+                TutorialAnchorIds.PickOutUpgrade => OutUpgradeButton(),
                 _ => null,
             };
             return rect != null;
@@ -173,7 +174,7 @@ namespace Assets.Members.HJH._02.Scripts.UI
 
         private void Update()
         {
-            if (_busy || Keyboard.current == null || Count == 0)
+            if (_busy || Keyboard.current == null || Count == 0 || SkillTreeScreen.IsOpen)
                 return;
 
             for (int i = 0; i < Count && i < 9; i++)
@@ -566,6 +567,33 @@ namespace Assets.Members.HJH._02.Scripts.UI
             comboHint.text = options.Count == 0
                 ? "이 캐릭터는 우클릭/궁극기에 원소가 없어 시작 콤보가 없습니다."
                 : "튜토리얼과 초반에는 이 콤보 하나로 싸웁니다. 효과는 원소마다 정해진 능력치 + 순서 보너스입니다.";
+        }
+
+        private RectTransform OutUpgradeButton()
+        {
+            foreach (UnityEngine.UI.Button button in GetComponentsInChildren<UnityEngine.UI.Button>())
+            {
+                if (button.name == "OutUpgrade")
+                    return (RectTransform)button.transform;
+            }
+            return null;
+        }
+
+        public bool SelectUpgradableCharacter()
+        {
+            if (Count == 0)
+                return false;
+            if (TreeOf(roster[_selected]) != null)
+                return true;
+
+            for (int i = 0; i < Count; i++)
+            {
+                if (TreeOf(roster[i]) == null)
+                    continue;
+                SelectCharacter(i);
+                return true;
+            }
+            return false;
         }
 
         private EnchantTree TreeOf(CharacterData character)

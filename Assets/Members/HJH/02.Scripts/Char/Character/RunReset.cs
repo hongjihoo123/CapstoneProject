@@ -13,6 +13,7 @@ namespace Assets.Members.HJH._02.Scripts.Char.Character
             GameBootstrap.Currency?.ResetRun();
             SkillUpgradeService.ResetRun();
             RunStats.Reset();
+            RunSoul.Reset();
 
             MapUI map = Object.FindFirstObjectByType<MapUI>(FindObjectsInactive.Include);
             if (map != null)

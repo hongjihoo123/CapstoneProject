@@ -30,7 +30,12 @@ namespace Members.KYR._01.Scripts.Currency
 
         private static void Add(CurrencyType type, int amount)
         {
-            if (amount > 0)
+            if (amount <= 0)
+                return;
+
+            if (type == CurrencyType.MetaSoul)
+                RunSoul.Add(amount);
+            else
                 GameBootstrap.Currency?.Add(type, amount);
         }
     }

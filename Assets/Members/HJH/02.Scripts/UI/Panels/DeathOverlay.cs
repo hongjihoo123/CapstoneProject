@@ -1,5 +1,6 @@
 using Assets.Members.HJH._02.Scripts.Char.Character;
 using DG.Tweening;
+using Members.KYR._01.Scripts.Currency;
 using Members.KYR._01.Scripts.Player;
 using TMPro;
 using UnityEngine;
@@ -23,6 +24,7 @@ namespace Assets.Members.HJH._02.Scripts.UI
         private PlayerAgent _agent;
         private float _deadSince = -1f;
         private bool _shown;
+        private bool _seenAlive;
         private bool _leaving;
 
         private void Awake()
@@ -83,9 +85,13 @@ namespace Assets.Members.HJH._02.Scripts.UI
                     _agent = FindFirstObjectByType<PlayerAgent>();
                 if (_agent == null || _agent.IsAlive || BossClearOverlay.IsPlaying)
                 {
+                    _seenAlive |= _agent != null && _agent.IsAlive;
                     _deadSince = -1f;
                     return;
                 }
+
+                if (_seenAlive)
+                    RunSoul.Settle();
 
                 if (_deadSince < 0f)
                     _deadSince = Time.unscaledTime;

@@ -39,12 +39,10 @@ namespace Assets.Members.HJH._02.Scripts.Tutorial
             return _comboLine;
         }
 
-        public override string BodyText(TutorialContext ctx)
+        public override string GoalText(TutorialContext ctx)
         {
-            string body = base.BodyText(ctx);
-            if (string.IsNullOrEmpty(_comboLine))
-                return body;
-            return string.IsNullOrEmpty(body) ? _comboLine : body + "\n" + _comboLine;
+            string goal = base.GoalText(ctx);
+            return string.IsNullOrEmpty(_comboLine) ? goal : _comboLine + "   " + goal;
         }
 
         private static bool TryPick(TutorialContext ctx, out ElementComboBook.Recipe best)

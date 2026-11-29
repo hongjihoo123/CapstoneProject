@@ -5,6 +5,7 @@ using Assets.Members.HJH._02.Scripts.Char.TopDown;
 using Assets.Members.HJH._02.Scripts.Char.Visual;
 using DG.Tweening;
 using Members.JJH._02_Scripts.Agents.Enemies;
+using Members.KYR._01.Scripts.Currency;
 using Members.KYR._01.Scripts.Player;
 using TMPro;
 using Unity.Cinemachine;
@@ -94,7 +95,11 @@ namespace Assets.Members.HJH._02.Scripts.UI
                 return;
 
             PlayerAgent player = FindFirstObjectByType<PlayerAgent>();
-            if (player != null && player.IsAlive && screen != null)
+            if (player == null || !player.IsAlive)
+                return;
+
+            RunSoul.Settle();
+            if (screen != null)
                 StartCoroutine(Play());
         }
 

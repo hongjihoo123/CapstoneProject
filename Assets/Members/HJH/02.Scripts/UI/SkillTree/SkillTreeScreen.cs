@@ -46,6 +46,12 @@ namespace Assets.Members.HJH._02.Scripts.UI
         [SerializeField] private Button refundButton;
         [SerializeField] private TMP_Text refundLabel;
 
+        [Header("추천 경로")]
+        [SerializeField] private List<SkillRoute> routes = new();
+        [SerializeField] private RectTransform routeBox;
+        [SerializeField] private TMP_Text routeTitle;
+        [SerializeField] private TMP_Text routeNext;
+
         [Header("색")]
         [SerializeField] private Color lineColor = new(0.302f, 0.294f, 0.267f, 1f);
         [SerializeField] private Color lineOnColor = new(0.847f, 0.827f, 0.769f, 1f);
@@ -72,6 +78,14 @@ namespace Assets.Members.HJH._02.Scripts.UI
         private string _selected;
         private Action _onClosed;
         private bool _closing;
+        private SkillRoute _route;
+        private string _nextId;
+
+        public SkillRoute Route => _route;
+        public EnchantTree Tree => _tree;
+        public RectTransform RouteAnchor => routeBox;
+        public RectTransform LearnAnchor => learnButton != null ? (RectTransform)learnButton.transform : null;
+        public bool IsNextSelected => !string.IsNullOrEmpty(_nextId) && _selected == _nextId;
 
         private static float RadiusOf(EnchantNodeKind kind) => kind switch
         {
@@ -106,6 +120,9 @@ namespace Assets.Members.HJH._02.Scripts.UI
             SkillTreeProgress.Changed += OnProgressChanged;
 
             _tree = tree;
+            _route = routes.Find(r => r != null && tree != null && r.Tree == tree);
+            if (routeBox != null)
+                routeBox.gameObject.SetActive(_route != null);
             nodeTemplate.gameObject.SetActive(false);
             lineTemplate.gameObject.SetActive(false);
             tabTemplate.gameObject.SetActive(false);
@@ -128,6 +145,7 @@ namespace Assets.Members.HJH._02.Scripts.UI
                 emptyText.gameObject.SetActive(false);
                 BuildTabs();
                 SelectTab(_tabNames.Count > 0 ? _tabNames[0] : string.Empty);
+                ShowNextRecommended();
             }
 
             windowGroup.alpha = 0f;
@@ -185,6 +203,19 @@ namespace Assets.Members.HJH._02.Scripts.UI
         {
             if (_tree != null)
                 SkillTreeProgress.RefundAll(_tree);
+        }
+
+        public void ShowNextRecommended()
+        {
+            if (_route == null || !_route.TryGetNext(out SkillRoute.Step step))
+                return;
+
+            EnchantTreeNode node = _tree.FindNode(step.nodeId);
+            if (node == null)
+                return;
+            if (!SkillTreeProgress.SameTab(node.tab, _tab))
+                SelectTab(node.tab);
+            Select(node.id);
         }
 
         private EnchantTreeNode SelectedNode => _tree != null && !string.IsNullOrEmpty(_selected) ? _tree.FindNode(_selected) : null;
@@ -333,11 +364,13 @@ namespace Assets.Members.HJH._02.Scripts.UI
                 return;
 
             RefreshSoul();
+            RefreshRoute();
 
             foreach (var pair in _views)
             {
                 EnchantTreeNode node = _tree.FindNode(pair.Key);
                 pair.Value.Show(SkillTreeProgress.Rank(_tree, node), Mathf.Max(1, node.maxRank), SkillTreeProgress.IsOpen(_tree, node), pair.Key == _selected);
+                pair.Value.ShowRoute(_route != null ? _route.OrderOf(pair.Key) : 0, pair.Key == _nextId);
             }
 
             foreach (Edge edge in _edges)
@@ -354,10 +387,32 @@ namespace Assets.Members.HJH._02.Scripts.UI
                 tab.bg.color = on ? tabOnColor : tabOffColor;
                 tab.label.color = on ? tabOnText : tabOffText;
                 tab.spent.color = on ? tabOnText : tabOffText;
-                tab.spent.text = SkillTreeProgress.SpentInTab(_tree, _tabNames[i]) + "점";
+                EnchantTreeNode next = string.IsNullOrEmpty(_nextId) ? null : _tree.FindNode(_nextId);
+                bool recommended = next != null && SkillTreeProgress.SameTab(next.tab, _tabNames[i]);
+                tab.spent.text = SkillTreeProgress.SpentInTab(_tree, _tabNames[i]) + "점" + (recommended ? " · 추천" : "");
             }
 
             RefreshPanel();
+        }
+
+        private void RefreshRoute()
+        {
+            _nextId = null;
+            if (_route == null || routeBox == null)
+                return;
+
+            _route.Count(out int done, out int total);
+            routeTitle.text = $"추천 경로 · {_route.Title}   <color=#9B978A>{done}/{total}</color>";
+            if (!_route.TryGetNext(out SkillRoute.Step step))
+            {
+                routeNext.text = done >= total ? "추천 경로를 모두 배웠습니다!" : "다른 선택을 해서 이어갈 추천이 없습니다.";
+                return;
+            }
+
+            _nextId = step.nodeId;
+            EnchantTreeNode node = _tree.FindNode(step.nodeId);
+            bool short_ = SkillTreeProgress.Soul < node.cost;
+            routeNext.text = $"다음  <color=#E0B441>{node.tab} → {node.displayName}</color>  ({node.cost} 소울{(short_ ? ", 부족" : "")})";
         }
 
         private void RefreshSoul() => soulText.text = "소울  <color=#E0B441>" + SkillTreeProgress.Soul + "</color>";
@@ -390,6 +445,11 @@ namespace Assets.Members.HJH._02.Scripts.UI
             nodeName.text = node.displayName;
             nodeKind.text = KindLabel(node.kind);
             nodeDesc.text = node.description;
+            if (_route != null && _route.TryGetReason(node.id, out string reason))
+            {
+                nodeKind.text += $"   ·   추천 {_route.OrderOf(node.id)}번째";
+                nodeDesc.text += $"\n\n<color=#E0B441>추천 이유</color>  {reason}";
+            }
 
             nodeRank.text = $"랭크 {rank}/{max}   ·   랭크당 비용 <color=#E0B441>{node.cost}</color>";
             nodeEffect.text = IsWired(node) ? EffectLines(node, rank, max) : "<color=#9B978A>효과 준비 중 - 아직 게임에 적용되지 않는 노드입니다.</color>";
@@ -509,6 +569,7 @@ namespace Assets.Members.HJH._02.Scripts.UI
 
             BuildSide();
             BuildTemplates();
+            BakeRouteParts();
             SetPanelEmpty();
             RefreshSoul();
         }
@@ -565,6 +626,38 @@ namespace Assets.Members.HJH._02.Scripts.UI
             tab.gameObject.AddComponent<HoverScale>().Scale = 1.03f;
 
             nodeTemplate = BuildNodeTemplate(templates);
+        }
+
+        public bool BakeRouteParts()
+        {
+            bool changed = false;
+            if (routeBox == null)
+            {
+                Image box = HudUiKit.NewImage("Route", window, null, PanelColor);
+                HudUiKit.Place(box.rectTransform, new Vector2(0f, 1f), new Vector2(Pad + 806f, -128f), new Vector2(GraphWidth - 806f, 64f));
+                box.raycastTarget = true;
+                Outline(box.rectTransform, GoldColor, 2f);
+                var button = box.gameObject.AddComponent<Button>();
+                button.targetGraphic = box;
+                button.transition = Selectable.Transition.None;
+                Wire(button, ShowNextRecommended);
+                box.gameObject.AddComponent<HoverScale>().Scale = 1.02f;
+                float width = GraphWidth - 806f - 24f;
+                routeTitle = Label("Title", box.transform, "추천 경로", 18f, Fg, TextAlignmentOptions.TopLeft, new Vector2(0f, 1f), new Vector2(12f, -8f), new Vector2(width, 24f));
+                routeNext = Label("Next", box.transform, "다음", 17f, Muted, TextAlignmentOptions.TopLeft, new Vector2(0f, 1f), new Vector2(12f, -35f), new Vector2(width, 22f));
+                routeNext.overflowMode = TextOverflowModes.Ellipsis;
+                routeBox = box.rectTransform;
+                changed = true;
+            }
+            return nodeTemplate.BakeRouteBadge() || changed;
+        }
+
+        public bool SetRoutes(List<SkillRoute> list)
+        {
+            if (routes.Count == list.Count && list.TrueForAll(routes.Contains))
+                return false;
+            routes = new List<SkillRoute>(list);
+            return true;
         }
 
         private SkillTreeNodeView BuildNodeTemplate(Transform parent)
