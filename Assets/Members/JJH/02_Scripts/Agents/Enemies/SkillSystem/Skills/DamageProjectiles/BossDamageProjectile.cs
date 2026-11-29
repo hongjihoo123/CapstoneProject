@@ -31,6 +31,8 @@ namespace Members.JJH._02_Scripts.Agents.Enemies.SkillSystem.Skills.DamageProjec
 
         private void OnTriggerEnter(Collider other)
         {
+            Debug.Log($"가시 투사체 Trigger 충돌: {other.name}");
+
             if (!_initialized || other.transform.IsChildOf(_owner.transform))
                 return;
 
@@ -45,6 +47,8 @@ namespace Members.JJH._02_Scripts.Agents.Enemies.SkillSystem.Skills.DamageProjec
 
         private void OnCollisionEnter(Collision collision)
         {
+            Debug.Log($"가시 투사체 Collision 충돌: {collision.gameObject.name}");
+
             if (!_initialized || collision.transform.IsChildOf(_owner.transform))
                 return;
 

@@ -130,6 +130,8 @@ namespace Members.JJH._02_Scripts.Agents.Enemies.SkillSystem.Skills.DamageProjec
             if (_areaPrefab == null)
                 return;
 
+
+
             PoisonArea area = Instantiate(_areaPrefab, position, Quaternion.identity);
             area.Initialize(_owner, radius, _damage, _areaDuration, _damageInterval);
         }

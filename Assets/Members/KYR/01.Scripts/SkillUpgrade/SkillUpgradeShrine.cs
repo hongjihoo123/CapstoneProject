@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Assets.Members.HJH._02.Scripts.Char.Audio;
 using Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module;
 using Members.KYR._01.Scripts.Currency;
 using Members.KYR._01.Scripts.Player;
@@ -10,7 +11,6 @@ using UnityEngine.InputSystem;
 
 namespace Members.KYR._01.Scripts.SkillUpgrade
 {
-    // 맵 이벤트: 트리거 안에서 상호작용하면 장착한 스킬 목록이 뜨고, 하나 골라 런 골드로 기본 데미지를 올린다.
     [DefaultExecutionOrder(5000)]
     [RequireComponent(typeof(SphereCollider))]
     public class SkillUpgradeShrine : MonoBehaviour
@@ -38,6 +38,12 @@ namespace Members.KYR._01.Scripts.SkillUpgrade
         private TMP_Text promptLabel;
         [SerializeField, Tooltip("켜면 글자를 입력 설정의 키 이름으로 바꾼다 (예: Hold E | Hold Y)")]
         private bool useBindingLabel;
+
+        [Header("사운드 (비워 두면 소리 없음)")]
+        [field: SerializeField] public SoundCue OpenSound { get; private set; } = new() { bus = SoundBus.Ui, space = SoundSpace.Flat2D };
+        [field: SerializeField] public SoundCue CloseSound { get; private set; } = new() { bus = SoundBus.Ui, space = SoundSpace.Flat2D };
+        [field: SerializeField] public SoundCue UpgradeSound { get; private set; } = new() { bus = SoundBus.Ui, space = SoundSpace.Flat2D };
+        [field: SerializeField] public SoundCue DeniedSound { get; private set; } = new() { bus = SoundBus.Ui, space = SoundSpace.Flat2D };
 
         private readonly List<SkillSlotId> _rowSlots = new List<SkillSlotId>();
         private readonly List<SkillUpgradeRowData> _rowData = new List<SkillUpgradeRowData>();
@@ -103,7 +109,6 @@ namespace Members.KYR._01.Scripts.SkillUpgrade
 
         private void Update()
         {
-            // 범위 안에서 죽으면 정리
             if (_inside > 0 && (_player == null || !_player.IsAlive))
             {
                 _inside = 0;
@@ -189,6 +194,7 @@ namespace Members.KYR._01.Scripts.SkillUpgrade
 
             _open = true;
             _panel.Show();
+            SoundManager.Play(OpenSound, transform.position);
             SetPrompt(false);
             UiFocusService.Acquire(this);
             Cursor.lockState = CursorLockMode.None;
@@ -204,6 +210,7 @@ namespace Members.KYR._01.Scripts.SkillUpgrade
             _open = false;
             if (_panel != null)
                 _panel.Hide();
+            SoundManager.Play(CloseSound, transform.position);
             UiFocusService.Release(this);
             Cursor.lockState = CursorLockMode.None;
             _freeCursor = 8;
@@ -216,8 +223,13 @@ namespace Members.KYR._01.Scripts.SkillUpgrade
 
             SkillData skill = _player.SkillFsm.GetSkill(_rowSlots[index]);
             if (!SkillUpgradeService.TryUpgrade(table, skill))
+            {
+                // 골드 부족, 최대 레벨, 강화 불가 스킬
+                SoundManager.Play(DeniedSound, transform.position);
                 return;
+            }
 
+            SoundManager.Play(UpgradeSound, transform.position);
             _purchases++;
             if (Exhausted)
                 Close();
@@ -370,8 +382,7 @@ namespace Members.KYR._01.Scripts.SkillUpgrade
             prompt.SetActive(visible);
             if (!visible)
                 return;
-
-            // 이미지가 있으면 이미지, 없으면 글자
+            
             bool hasIcon = promptIcon != null && promptIcon.sprite != null;
             if (promptIcon != null)
                 promptIcon.enabled = hasIcon;

@@ -115,14 +115,17 @@ namespace Members.JJH._02_Scripts.Agents.Enemies.SkillSystem.Skills
             }
         }
 
-        protected void PlaySkillVfx()
+        protected void PlaySkillVfx(Vector3? position = null, Quaternion? rotation = null)
         {
             if (SkillSO == null || _skillModule.GetSkillSetting(SkillSO).VFXParam == null)
                 return;
 
             _playingVfxHash = _skillModule.GetSkillSetting(SkillSO).VFXParam.HashValue;
             _hasPlayingVfx = true;
-            _enemy.VFXModule.PlayVfx(_playingVfxHash, transform.parent.position, _enemy.transform.rotation);
+
+            _enemy.VFXModule.PlayVfx(_playingVfxHash,
+                position ?? transform.parent.position,
+                rotation ?? _enemy.transform.rotation);
         }
 
         private void StopSkillVfx()
