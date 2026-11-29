@@ -62,7 +62,10 @@ namespace Assets.Members.HJH._02.Scripts.UI
                 Vector3 forward = owner.forward;
                 forward.y = 0f;
                 if (forward.sqrMagnitude > 0.0001f)
-                    icon.rotation = Quaternion.LookRotation(Vector3.up, forward);
+                {
+                    float offset = icon.TryGetComponent(out MinimapIcon minimapIcon) ? minimapIcon.AngleOffset : 0f;
+                    icon.rotation = Quaternion.LookRotation(Vector3.up, forward) * Quaternion.Euler(0f, 0f, offset);
+                }
             }
         }
 
