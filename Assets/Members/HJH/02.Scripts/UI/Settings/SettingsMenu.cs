@@ -32,6 +32,16 @@ namespace Assets.Members.HJH._02.Scripts.UI
         [SerializeField] private VolumeRow ambience;
         [SerializeField] private VolumeRow music;
 
+        [Header("진행 초기화 (메인 메뉴에서만 켬)")]
+        [SerializeField, Tooltip("켜면 '진행 초기화' 버튼이 보인다. 인게임 설정 창에서는 꺼 둔다")] private bool allowWipe;
+        [SerializeField] private GameObject wipeButton;
+        [SerializeField, Tooltip("아래 버튼 줄 (왼쪽부터). 보이는 버튼만 가운데 정렬한다")] private RectTransform[] bottomButtons;
+
+        private const float WipeConfirmSeconds = 3f;
+        private const string WipeLabel = "진행 초기화";
+        private const string WipeConfirmLabel = "정말 초기화?";
+        private float _wipeArmedUntil = -1f;
+
         private static SettingsMenu _open;
 
         private DisplayOptions _pending;
@@ -44,10 +54,17 @@ namespace Assets.Members.HJH._02.Scripts.UI
         private void Start()
         {
             window.SetActive(false);
+            if (wipeButton != null)
+                wipeButton.SetActive(allowWipe);
+            LayoutBottomButtons();
         }
 
         private void Update()
         {
+            // 초기화 확인 대기 시간이 지나면 버튼 글자를 되돌린다 (설정 창은 timeScale 0 이라 unscaled)
+            if (_wipeArmedUntil > 0f && Time.unscaledTime > _wipeArmedUntil)
+                DisarmWipe();
+
             Keyboard keyboard = Keyboard.current;
             if (keyboard == null || !keyboard.escapeKey.wasPressedThisFrame)
                 return;
@@ -90,6 +107,7 @@ namespace Assets.Members.HJH._02.Scripts.UI
                 return;
 
             _open = null;
+            DisarmWipe();
             window.SetActive(false);
             Time.timeScale = _timeScaleBefore;
             UiFocusService.Release(this);
@@ -143,6 +161,75 @@ namespace Assets.Members.HJH._02.Scripts.UI
             music.slider.value = 1f;
             GameSettings.SaveAndApply(_pending);
             Refresh("기본값으로 되돌렸습니다");
+        }
+
+        // 진행 초기화: 한 번 누르면 확인 상태, WipeConfirmSeconds 안에 한 번 더 누르면 실행
+        public void WipeProgress()
+        {
+            if (!allowWipe)
+                return;
+
+            if (_wipeArmedUntil < 0f)
+            {
+                _wipeArmedUntil = Time.unscaledTime + WipeConfirmSeconds;
+                SetWipeLabel(WipeConfirmLabel);
+                Refresh("한 번 더 누르면 영구 재화·스킬 트리 진행이 모두 지워집니다 (설정은 유지)");
+                return;
+            }
+
+            DisarmWipe();
+            global::Members.KYR._01.Scripts.Save.GameDataReset.WipeProgress();
+            Refresh("진행을 초기화했습니다");
+        }
+
+        private void DisarmWipe()
+        {
+            if (_wipeArmedUntil < 0f)
+                return;
+
+            _wipeArmedUntil = -1f;
+            SetWipeLabel(WipeLabel);
+        }
+
+        private void SetWipeLabel(string text)
+        {
+            if (wipeButton == null)
+                return;
+
+            TMP_Text label = wipeButton.GetComponentInChildren<TMP_Text>(true);
+            if (label != null)
+                label.text = text;
+        }
+
+        // 보이는 버튼만 가운데 정렬. 4개면 조금 좁힌다 (패널 폭 920).
+        private void LayoutBottomButtons()
+        {
+            if (bottomButtons == null || bottomButtons.Length == 0)
+                return;
+
+            int count = 0;
+            foreach (RectTransform button in bottomButtons)
+            {
+                if (button != null && button.gameObject.activeSelf)
+                    count++;
+            }
+
+            if (count == 0)
+                return;
+
+            float step = count >= 4 ? 215f : 260f;
+            float width = count >= 4 ? 195f : 220f;
+            int index = 0;
+            foreach (RectTransform button in bottomButtons)
+            {
+                if (button == null || !button.gameObject.activeSelf)
+                    continue;
+
+                float x = (index - (count - 1) * 0.5f) * step;
+                button.anchoredPosition = new Vector2(x, button.anchoredPosition.y);
+                button.sizeDelta = new Vector2(width, button.sizeDelta.y);
+                index++;
+            }
         }
 
         public void SetMaster(float value)
@@ -237,12 +324,73 @@ namespace Assets.Members.HJH._02.Scripts.UI
             music = Volume(root, "Music", "배경음악", -692f, SetMusic);
 
             var bottom = new Vector2(0.5f, 0f);
-            Button(root, "Reset", "기본값", bottom, new Vector2(-260f, 40f), new Vector2(220f, 64f), 26f, ResetToDefaults);
-            Button(root, "Apply", "적용", bottom, new Vector2(0f, 40f), new Vector2(220f, 64f), 28f, Apply);
-            Button(root, "Close", "닫기 (ESC)", bottom, new Vector2(260f, 40f), new Vector2(220f, 64f), 26f, Close);
+            Button reset = Button(root, "Reset", "기본값", bottom, new Vector2(-260f, 40f), new Vector2(220f, 64f), 26f, ResetToDefaults);
+            Button wipe = Button(root, "Wipe", WipeLabel, bottom, new Vector2(0f, 40f), new Vector2(220f, 64f), 24f, WipeProgress);
+            Button apply = Button(root, "Apply", "적용", bottom, new Vector2(0f, 40f), new Vector2(220f, 64f), 28f, Apply);
+            Button close = Button(root, "Close", "닫기 (ESC)", bottom, new Vector2(260f, 40f), new Vector2(220f, 64f), 26f, Close);
+            wipeButton = wipe.gameObject;
+            bottomButtons = new[] { (RectTransform)reset.transform, (RectTransform)wipe.transform, (RectTransform)apply.transform, (RectTransform)close.transform };
+            wipeButton.SetActive(false);
 
             canvasGo.SetActive(false);
 #endif
+        }
+
+        // 이미 구워 둔 화면을 다시 굽지 않고 '진행 초기화' 버튼만 '기본값' 옆에 추가한다 (손으로 고친 모양 유지).
+        [ContextMenu("진행 초기화 버튼 추가 (다시 굽지 않음)")]
+        public void AddWipeButton()
+        {
+#if UNITY_EDITOR
+            if (wipeButton != null)
+            {
+                Debug.Log($"{name}: 진행 초기화 버튼이 이미 있습니다.", this);
+                return;
+            }
+
+            Transform reset = window != null ? FindChild(window.transform, "Reset") : null;
+            Transform apply = window != null ? FindChild(window.transform, "Apply") : null;
+            Transform close = window != null ? FindChild(window.transform, "Close") : null;
+            if (reset == null)
+            {
+                Debug.LogWarning($"{name}: '기본값'(Reset) 버튼을 찾지 못했습니다. 레이아웃 굽기를 쓰세요.", this);
+                return;
+            }
+
+            UnityEditor.Undo.RecordObject(this, "진행 초기화 버튼 추가");
+            GameObject wipe = Instantiate(reset.gameObject, reset.parent);
+            wipe.name = "Wipe";
+            wipe.transform.SetSiblingIndex(reset.GetSiblingIndex() + 1);
+            UnityEditor.Undo.RegisterCreatedObjectUndo(wipe, "진행 초기화 버튼 추가");
+
+            Button button = wipe.GetComponent<Button>();
+            for (int i = button.onClick.GetPersistentEventCount() - 1; i >= 0; i--)
+                UnityEditor.Events.UnityEventTools.RemovePersistentListener(button.onClick, i);
+            UnityEditor.Events.UnityEventTools.AddPersistentListener(button.onClick, WipeProgress);
+
+            TMP_Text label = wipe.GetComponentInChildren<TMP_Text>(true);
+            if (label != null)
+            {
+                label.text = WipeLabel;
+                label.fontSize = Mathf.Min(label.fontSize, 24f);
+            }
+
+            wipeButton = wipe;
+            bottomButtons = new[] { reset as RectTransform, wipe.transform as RectTransform, apply as RectTransform, close as RectTransform };
+            wipe.SetActive(false);
+            UnityEditor.EditorUtility.SetDirty(this);
+            Debug.Log($"{name}: 진행 초기화 버튼을 추가했습니다. 메인 메뉴의 설정 창에서만 Allow Wipe 를 켜세요.", this);
+#endif
+        }
+
+        private static Transform FindChild(Transform root, string childName)
+        {
+            foreach (Transform child in root.GetComponentsInChildren<Transform>(true))
+            {
+                if (child.name == childName)
+                    return child;
+            }
+
+            return null;
         }
 
 #if UNITY_EDITOR
@@ -261,11 +409,12 @@ namespace Assets.Members.HJH._02.Scripts.UI
             HudUiKit.Place(line.rectTransform, new Vector2(0f, 1f), new Vector2(60f, y - 44f), new Vector2(800f, 2f));
         }
 
-        private static void Button(Transform parent, string name, string label, Vector2 anchor, Vector2 pos, Vector2 size,
+        private static Button Button(Transform parent, string name, string label, Vector2 anchor, Vector2 pos, Vector2 size,
             float fontSize, UnityEngine.Events.UnityAction action)
         {
             Button button = NewButton(parent, name, label, anchor, pos, size, anchor, fontSize);
             UnityEditor.Events.UnityEventTools.AddPersistentListener(button.onClick, action);
+            return button;
         }
 
         private static Button NewButton(Transform parent, string name, string label, Vector2 anchor, Vector2 pos, Vector2 size,

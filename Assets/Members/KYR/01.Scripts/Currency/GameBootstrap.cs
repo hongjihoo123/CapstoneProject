@@ -1,3 +1,4 @@
+using Members.KYR._01.Scripts.Save;
 using UnityEngine;
 
 namespace Members.KYR._01.Scripts.Currency
@@ -26,6 +27,7 @@ namespace Members.KYR._01.Scripts.Currency
 
             DontDestroyOnLoad(gameObject);
             Currency = new CurrencyService();
+            CurrencySave.Bind(Currency);   // 영구 재화(MetaSoul)를 save.json 에서 복원하고, 바뀌면 저장
         }
     }
 }
