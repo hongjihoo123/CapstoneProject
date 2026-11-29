@@ -36,8 +36,11 @@ namespace Members.JJH._02_Scripts.Agents.Enemies.SkillSystem.Skills.BossSkills
             Vector3 center = _enemy.transform.position;
             Quaternion rotation = _enemy.transform.rotation;
 
-            _skillModule.AreaVisualizer.Show(AttackArea.Cone(AttackAreaKind.EnemyWarning,
-                center, rotation, SkillSetting.Range, angle, SkillSetting.PrepareTime));
+            _skillModule.AreaVisualizer.Show(
+                AttackArea.Cone(AttackAreaKind.EnemyWarning,
+                    center, rotation, SkillSetting.Range, angle, SkillSetting.PrepareTime),
+                _enemy.transform,
+                true);
 
             yield return PlayAnimationAndWait(SkillSetting.PrepareAnimParam, timeout: SkillSetting.PrepareTime);
 

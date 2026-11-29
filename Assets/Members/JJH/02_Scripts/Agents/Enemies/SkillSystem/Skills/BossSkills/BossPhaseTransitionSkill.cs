@@ -11,6 +11,7 @@ namespace Members.JJH._02_Scripts.Agents.Enemies.SkillSystem.Skills.BossSkills
         [Header("Root Settings")]
         [SerializeField] private BossMovingRootProjectile rootPrefab;
         [SerializeField] private Transform rootSpawnPoint;
+        [SerializeField] private Transform rootDirection;
 
         [SerializeField, Min(2)] private int rootCount = 5;
         [SerializeField] private float rootWidth = 1.5f;
@@ -27,7 +28,9 @@ namespace Members.JJH._02_Scripts.Agents.Enemies.SkillSystem.Skills.BossSkills
             if (!IsTransition || Boss == null)
                 yield break;
 
-            Quaternion rotation = _enemy.transform.rotation;
+            Vector3 forward = (rootDirection.position - rootSpawnPoint.position).normalized;
+            Quaternion rotation = Quaternion.LookRotation(forward);
+
             Vector3 origin = _enemy.transform.position;
             int safeLane = Random.Range(0, rootCount);
 
