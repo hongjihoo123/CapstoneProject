@@ -1,3 +1,4 @@
+using Members.JJH._02_Scripts.Agents.Effects;
 using Members.JJH._02_Scripts.Systems.ObjectPoolSystem.Runtime;
 using RobotWeapons;
 using System.Collections;
@@ -10,6 +11,7 @@ namespace Members.JJH._02_Scripts.Agents.Enemies.SkillSystem.Skills.DamageProjec
         [Header("Poison Settings")]
         [SerializeField] private Vector3 boxSize = new Vector3(4f, 1f, 4f);
         [SerializeField] private LayerMask targetLayer;
+        [SerializeField] private PlayParticleVfx particleVfx;
 
         private PoolInitializer _poolInitializer;
         private GameObject _owner;
@@ -25,6 +27,9 @@ namespace Members.JJH._02_Scripts.Agents.Enemies.SkillSystem.Skills.DamageProjec
             _damageInterval = interval;
 
             boxSize = new Vector3(radius * 2f, boxSize.y, radius * 2f);
+
+            if (particleVfx != null)
+                particleVfx.PlayVfx();
 
             if (_poolInitializer == null)
                 _poolInitializer = FindFirstObjectByType<PoolInitializer>();
@@ -44,6 +49,9 @@ namespace Members.JJH._02_Scripts.Agents.Enemies.SkillSystem.Skills.DamageProjec
             _damage = 0f;
             _damageInterval = 0f;
             _nextDamageTime = 0f;
+
+            if (particleVfx != null)
+                particleVfx.StopVfx();
         }
 
         private void Update()

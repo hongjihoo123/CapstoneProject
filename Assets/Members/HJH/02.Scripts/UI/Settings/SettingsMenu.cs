@@ -1,10 +1,13 @@
 using System;
 using Assets.Members.HJH._02.Scripts.Char.Audio;
+using Assets.Members.HJH._02.Scripts.Char.Character;
 using Assets.Members.HJH._02.Scripts.Settings;
+using Members.KYR._01.Scripts.Currency;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 namespace Assets.Members.HJH._02.Scripts.UI
@@ -31,6 +34,11 @@ namespace Assets.Members.HJH._02.Scripts.UI
         [SerializeField] private VolumeRow effects;
         [SerializeField] private VolumeRow ambience;
         [SerializeField] private VolumeRow music;
+
+        [Header("메인 화면으로 (메인 화면 씬에서는 숨김)")]
+        [SerializeField] private string menuScene = "MainMenu";
+        [SerializeField] private GameObject exitButton;
+        [SerializeField] private GameObject exitConfirm;
 
         [Header("진행 초기화 (메인 메뉴에서만 켬)")]
         [SerializeField, Tooltip("켜면 '진행 초기화' 버튼이 보인다. 인게임 설정 창에서는 꺼 둔다")] private bool allowWipe;
@@ -69,7 +77,9 @@ namespace Assets.Members.HJH._02.Scripts.UI
             if (keyboard == null || !keyboard.escapeKey.wasPressedThisFrame)
                 return;
 
-            if (IsOpen)
+            if (IsOpen && exitConfirm != null && exitConfirm.activeSelf)
+                CancelExit();
+            else if (IsOpen)
                 Close();
             else if (openWithEscape && !_blocked)
                 Open();
@@ -94,6 +104,9 @@ namespace Assets.Members.HJH._02.Scripts.UI
 
             _pending = GameSettings.Current();
             window.SetActive(true);
+            if (exitButton != null)
+                exitButton.SetActive(SceneManager.GetActiveScene().name != menuScene);
+            CancelExit();
             Load(master, SoundManager.GetMasterBusVolume());
             Load(effects, SoundManager.GetBusVolume(SoundBus.Sfx));
             Load(ambience, SoundManager.GetBusVolume(SoundBus.Ambience));
@@ -119,6 +132,30 @@ namespace Assets.Members.HJH._02.Scripts.UI
         }
 
         private void OnDisable() => Close();
+
+        public void AskExit()
+        {
+            if (exitConfirm != null)
+                exitConfirm.SetActive(true);
+        }
+
+        public void CancelExit()
+        {
+            if (exitConfirm != null)
+                exitConfirm.SetActive(false);
+        }
+
+        public void ConfirmExit()
+        {
+            if (!IsOpen)
+                return;
+
+            Close();
+            Time.timeScale = 1f;
+            CharacterSelection.Clear();
+            RunSoul.Reset();
+            SceneManager.LoadScene(menuScene);
+        }
 
         public void StepMode(int step)
         {
@@ -332,6 +369,7 @@ namespace Assets.Members.HJH._02.Scripts.UI
             bottomButtons = new[] { (RectTransform)reset.transform, (RectTransform)wipe.transform, (RectTransform)apply.transform, (RectTransform)close.transform };
             wipeButton.SetActive(false);
 
+            BakeExit();
             canvasGo.SetActive(false);
 #endif
         }
@@ -394,6 +432,42 @@ namespace Assets.Members.HJH._02.Scripts.UI
         }
 
 #if UNITY_EDITOR
+        public void BakeExit()
+        {
+            Transform root = window.transform.Find("Panel");
+            DestroyChild(root, "ToMenu");
+            DestroyChild(window.transform, "ExitConfirm");
+
+            var corner = new Vector2(1f, 1f);
+            Button open = NewButton(root, "ToMenu", "메인 화면으로", corner, new Vector2(-30f, -32f), new Vector2(210f, 52f), corner, 24f);
+            UnityEditor.Events.UnityEventTools.AddPersistentListener(open.onClick, AskExit);
+            exitButton = open.gameObject;
+
+            Image dim = HudUiKit.NewImage("ExitConfirm", window.transform, null, new Color(0f, 0.01f, 0.03f, 0.82f));
+            HudUiKit.Stretch(dim.rectTransform);
+            dim.raycastTarget = true;
+            exitConfirm = dim.gameObject;
+
+            var middle = new Vector2(0.5f, 0.5f);
+            Image box = HudUiKit.NewImage("Box", dim.transform, null, new Color(0.035f, 0.055f, 0.1f, 1f));
+            HudUiKit.Place(box.rectTransform, middle, Vector2.zero, new Vector2(680f, 320f));
+
+            Text(box.transform, "Question", "메인 화면으로 나갈까요?", 36f, HudUiKit.Title, TextAlignmentOptions.Center, 0f, -48f, 680f, 52f);
+            Text(box.transform, "Warning", "지금까지의 진행 상황은 저장되지 않습니다.", 24f, HudUiKit.Gold, TextAlignmentOptions.Center, 0f, -124f, 680f, 36f);
+
+            var bottom = new Vector2(0.5f, 0f);
+            Button(box.transform, "Leave", "나가기", bottom, new Vector2(-130f, 40f), new Vector2(220f, 64f), 28f, ConfirmExit);
+            Button(box.transform, "Cancel", "취소", bottom, new Vector2(130f, 40f), new Vector2(220f, 64f), 28f, CancelExit);
+            exitConfirm.SetActive(false);
+        }
+
+        private static void DestroyChild(Transform parent, string name)
+        {
+            Transform child = parent.Find(name);
+            if (child != null)
+                DestroyImmediate(child.gameObject);
+        }
+
         private static TMP_Text Text(Transform parent, string name, string text, float size, Color color,
             TextAlignmentOptions align, float x, float y, float width, float height)
         {

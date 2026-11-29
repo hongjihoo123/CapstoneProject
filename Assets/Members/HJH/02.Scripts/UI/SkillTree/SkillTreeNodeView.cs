@@ -1,4 +1,5 @@
 using System;
+using DG.Tweening;
 using Members.KYR._01.Scripts.Enchant.Data;
 using TMPro;
 using UnityEngine;
@@ -26,6 +27,8 @@ namespace Assets.Members.HJH._02.Scripts.UI
         [SerializeField] private TMP_Text nameText;
         [SerializeField] private Button button;
         [SerializeField] private CanvasGroup group;
+        [SerializeField] private RectTransform routeBadge;
+        [SerializeField] private TMP_Text routeNumber;
 
         [Header("색")]
         [SerializeField] private Color fillColor = new(0.149f, 0.149f, 0.133f, 1f);
@@ -67,6 +70,39 @@ namespace Assets.Members.HJH._02.Scripts.UI
                 nameText.fontSize = 14f;
             }
         }
+
+        public void ShowRoute(int order, bool next)
+        {
+            if (routeBadge == null)
+                return;
+
+            routeBadge.gameObject.SetActive(order > 0);
+            if (order <= 0)
+                return;
+
+            routeNumber.text = next ? "다음" : order.ToString();
+            routeBadge.sizeDelta = new Vector2(next ? 52f : 28f, 28f);
+            routeBadge.DOKill();
+            routeBadge.localScale = Vector3.one;
+            if (next)
+                routeBadge.DOScale(1.18f, 0.5f).SetLoops(-1, LoopType.Yoyo).SetUpdate(true).SetLink(routeBadge.gameObject);
+        }
+
+#if UNITY_EDITOR
+        public bool BakeRouteBadge()
+        {
+            if (routeBadge != null)
+                return false;
+
+            Image badge = HudUiKit.NewImage("RouteBadge", transform, null, goldColor);
+            routeBadge = badge.rectTransform;
+            HudUiKit.Place(routeBadge, new Vector2(0.5f, 0.5f), new Vector2(40f, 34f), new Vector2(28f, 28f), new Vector2(0.5f, 0.5f));
+            routeNumber = HudUiKit.NewText("Number", routeBadge, "1", 17f, darkColor, TextAlignmentOptions.Center);
+            HudUiKit.Stretch(routeNumber.rectTransform);
+            badge.gameObject.SetActive(false);
+            return true;
+        }
+#endif
 
         private EnchantNodeKind _kind;
         private bool _wired = true;

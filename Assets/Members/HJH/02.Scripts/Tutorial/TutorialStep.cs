@@ -13,6 +13,9 @@ namespace Assets.Members.HJH._02.Scripts.Tutorial
         [SerializeField, Tooltip("카드 아래 안내. 비우면 단계 기본값")]
         private string resumeHint = "";
 
+        [SerializeField, Tooltip("지금 할 일 한 줄. 카드가 줄어든 뒤에도 남음")]
+        private string goal = "";
+
         public string Title => title;
         public string Body => body;
         public virtual string AnchorId => anchorId;
@@ -20,6 +23,14 @@ namespace Assets.Members.HJH._02.Scripts.Tutorial
 
         public virtual string TitleText(TutorialContext ctx) => ctx.Format(title);
         public virtual string BodyText(TutorialContext ctx) => ctx.Format(body);
+
+        public virtual string GoalText(TutorialContext ctx) => ctx.Format(goal);
+
+        public TutorialStep Goal(string goal)
+        {
+            this.goal = goal;
+            return this;
+        }
 
         public virtual bool ShouldRun(TutorialContext ctx) => true;
 

@@ -62,6 +62,18 @@ MonoBehaviour:
   btTableSO: {fileID: 11400000, guid: 65feb144618df88408969a16209b7334, type: 2}
   firePoint: {fileID: 4584304664417127398}
   projectilePoolItem: {fileID: 11400000, guid: 52af9abf348aab54aa5f571928b6336e, type: 2}
+  <sound>k__BackingField:
+    clips:
+    - {fileID: 8300000, guid: ece21f8e4da28f141bf7245cb38251c2, type: 3}
+    bus: 0
+    volume: 0.8
+    pitch: {x: 0.94, y: 1.06}
+    priority: 1
+    maxVoices: 4
+    minInterval: 0.03
+    space: 0
+    rangeScale: 1
+    loop: 0
 --- !u!195 &655923333912054352
 NavMeshAgent:
   m_ObjectHideFlags: 0
@@ -424,8 +436,8 @@ MonoBehaviour:
   <OnDeadObject>k__BackingField:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 0}
-        m_TargetAssemblyTypeName: Members.JJH._02_Scripts.Agents.Enemies.MeleeEnemy,
+      - m_Target: {fileID: 7025842296918016522}
+        m_TargetAssemblyTypeName: Members.JJH._02_Scripts.Agents.Enemies.RangeEnemy,
           Assembly-CSharp
         m_MethodName: Dead
         m_Mode: 1

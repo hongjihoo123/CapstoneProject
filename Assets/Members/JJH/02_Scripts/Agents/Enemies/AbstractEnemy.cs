@@ -29,6 +29,7 @@ namespace Members.JJH._02_Scripts.Agents.Enemies
         private IReadOnlyDictionary<string, SerializableGUID> _guids;
         private BlackboardVariable<StateChannel> _stateChannel;
         private BlackboardVariable<AnimationChannel> _animationChannel;
+        protected BlackboardVariable<GameObject> _target;
 
         protected override void InitializeModules()
         {
@@ -51,6 +52,7 @@ namespace Members.JJH._02_Scripts.Agents.Enemies
 
             GetBTVariable(BTVars.StateChannel, out _stateChannel);
             GetBTVariable(BTVars.AnimationChannel, out _animationChannel);
+            GetBTVariable(BTVars.Target, out _target);
             SetBTVariable(BTVars.Enemy, this);
 
             Health.InitHealth(EnemyData.Health);
@@ -60,7 +62,7 @@ namespace Members.JJH._02_Scripts.Agents.Enemies
         public void HandleOnDead()
         {
             SkillModule.CancelAllSkills();
-            VFXModule?.StopAllVfx();
+            //VFXModule?.StopAllVfx();
             _stateChannel.Value.SendEventMessage(EnemyState.DEAD);
         }
 
@@ -76,6 +78,12 @@ namespace Members.JJH._02_Scripts.Agents.Enemies
         }
 
         public virtual void NormalAttack() { }
+
+        public void StartBehavior()
+        {
+            if (BehaviorAgent != null)
+                BehaviorAgent.Restart();
+        }
 
         #region BT Helper
 

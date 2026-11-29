@@ -229,6 +229,7 @@ MonoBehaviour:
   icon: {fileID: 5931869532057535825}
   rotateWithTarget: 0
   height: 3
+  angleOffset: 0
 --- !u!1 &1608016777727188446
 GameObject:
   m_ObjectHideFlags: 0
@@ -578,10 +579,6 @@ MonoBehaviour:
   <EnemyData>k__BackingField: {fileID: 11400000, guid: 6a1042ebdb28c144a8ef0f7633b4a753, type: 2}
   moneyChannel: {fileID: 11400000, guid: f65619d0208632b40942efc110710fb4, type: 2}
   btTableSO: {fileID: 11400000, guid: 92be94d0523eb2d4ca64aad3feff300d, type: 2}
-  attackDamage: 10
-  targetLayer:
-    serializedVersion: 2
-    m_Bits: 256
   attackBoxSize: {x: 2, y: 2, z: 2.5}
 --- !u!195 &6185052258168971987
 NavMeshAgent:
@@ -703,10 +700,54 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Assets.Members.HJH._02.Scripts.Tutorial.TrainingDummy
   visual: {fileID: 8296320223406651085}
-  kick: 170
-  stiffness: 160
-  damping: 8
-  fallTime: 0.4
+  kick: 300
+  stiffness: 190
+  damping: 7
+  squash: 0.22
+  shove: 0.22
+  twist: 320
+  hitStop: 0.035
+  hitShake: 0.1
+  strawChip: {fileID: 2100000, guid: 21f86a02bfe365b42b92aab56d93cbf9, type: 2}
+  woodChip: {fileID: 2100000, guid: 935dad54038ddfa448d6c6ebaee67e47, type: 2}
+  hitSound:
+    clips:
+    - {fileID: 8300000, guid: 0c9e7f49afee96e4fa57889495c0c449, type: 3}
+    - {fileID: 8300000, guid: ea772ff0cfb6978438243f61216c802b, type: 3}
+    - {fileID: 8300000, guid: 43cbf7f08209cca4ba757428914aead4, type: 3}
+    - {fileID: 8300000, guid: 95b66160b17d63d47aaff2f3801b7f49, type: 3}
+    bus: 0
+    volume: 0.7
+    pitch: {x: 0.94, y: 1.06}
+    priority: 1
+    maxVoices: 3
+    minInterval: 0.03
+    space: 0
+    rangeScale: 1
+    loop: 0
+  spreadAngle: 45
+  breakPieces: 190
+  breakSpeed: 4.5
+  debrisLife: 2.6
+  breakHitStop: 0.1
+  breakShake: 0.5
+  breakFx: {fileID: 265317396838590263, guid: 975397f19c683ff4c8afeb7d73c04f30, type: 3}
+  breakSound:
+    clips:
+    - {fileID: 8300000, guid: fb906866a025b614b901c7c5bf600728, type: 3}
+    - {fileID: 8300000, guid: 5982e8651ddff744eadd5a144451ec9c, type: 3}
+    - {fileID: 8300000, guid: cd1157041b62f1248b305ff6e829d454, type: 3}
+    - {fileID: 8300000, guid: 5a9cf62aa4dc77f40b5dc22675bf95e3, type: 3}
+    - {fileID: 8300000, guid: 60dc8b746867a044cb132859985070cc, type: 3}
+    bus: 0
+    volume: 1
+    pitch: {x: 0.94, y: 1.06}
+    priority: 1
+    maxVoices: 3
+    minInterval: 0.03
+    space: 0
+    rangeScale: 1
+    loop: 0
 --- !u!1 &4513864694867947971
 GameObject:
   m_ObjectHideFlags: 0

@@ -153,6 +153,12 @@ namespace Assets.Members.HJH._02.Scripts.Tutorial
             if (string.IsNullOrEmpty(id))
                 return false;
 
+            if (id == TutorialAnchorIds.TreeRoute)
+            {
+                rect = SkillTreeScreen.IsOpen ? SkillTreeScreen.Current.RouteAnchor : null;
+                return rect != null;
+            }
+
             if (_anchorSources.Count == 0)
             {
                 foreach (MonoBehaviour behaviour in Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None))

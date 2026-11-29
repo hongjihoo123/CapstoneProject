@@ -23,7 +23,7 @@ namespace Assets.Members.HJH._02.Scripts.Char.Audio
         private static void ResetStatics() => HasPosition = false;
 
         private AudioListener _own;
-        private TopDownCameraFollow _follow;
+        private Behaviour _view;
         private float _nextScan;
         private bool _engaged;
         private readonly List<AudioListener> _silenced = new();
@@ -40,13 +40,13 @@ namespace Assets.Members.HJH._02.Scripts.Char.Audio
 
         private void LateUpdate()
         {
-            if (_follow == null && Time.unscaledTime >= _nextScan)
+            if (_view == null && Time.unscaledTime >= _nextScan)
             {
                 _nextScan = Time.unscaledTime + ScanInterval;
-                _follow = FindFirstObjectByType<TopDownCameraFollow>();
+                _view = FindView();
             }
 
-            if (_follow == null || !_follow.isActiveAndEnabled || _follow.Target == null)
+            if (_view == null || !_view.isActiveAndEnabled || ((IPlayerCameraView)_view).Target == null)
             {
                 Disengage();
                 return;
@@ -61,10 +61,18 @@ namespace Assets.Members.HJH._02.Scripts.Char.Audio
             }
 
             transform.SetPositionAndRotation(
-                _follow.Target.position,
-                Quaternion.Euler(0f, _follow.transform.eulerAngles.y, 0f));
+                ((IPlayerCameraView)_view).Target.position,
+                Quaternion.Euler(0f, _view.transform.eulerAngles.y, 0f));
             Position = transform.position;
             HasPosition = true;
+        }
+
+        private static Behaviour FindView()
+        {
+            var impact = FindFirstObjectByType<TopDownCameraImpact>();
+            if (impact != null)
+                return impact;
+            return FindFirstObjectByType<TopDownCameraFollow>();
         }
 
         private void OnDestroy() => Disengage();

@@ -593,6 +593,7 @@ namespace HJH.EditorTools
                 var so = new SerializedObject(dummy);
                 so.FindProperty("visual").objectReferenceValue = visual;
                 so.ApplyModifiedPropertiesWithoutUndo();
+                TrainingDummyFxMenu.Fill(dummy);
 
                 return PrefabUtility.SaveAsPrefabAsset(source, DummyPath);
             }

@@ -1,4 +1,5 @@
-﻿using Members.JJH._02_Scripts.Agents.Enemies.SkillSystem.Skills.DamageProjectiles;
+﻿using Assets.Members.HJH._02.Scripts.Char.Audio;
+using Members.JJH._02_Scripts.Agents.Enemies.SkillSystem.Skills.DamageProjectiles;
 using Members.JJH._02_Scripts.Systems.ObjectPoolSystem.Runtime;
 using RobotWeapons;
 using System.Collections;
@@ -12,6 +13,7 @@ namespace Members.JJH._02_Scripts.Agents.Enemies.SkillSystem.Skills
         [SerializeField] private PoisonGas gasPrefab;
         [SerializeField] private float areaDuration = 5f;
         [SerializeField] private float damageInterval = 0.5f;
+        [field: SerializeField] public SoundCue sound { get; private set; }
 
         private PoolInitializer _poolInitializer;
 
@@ -25,8 +27,6 @@ namespace Members.JJH._02_Scripts.Agents.Enemies.SkillSystem.Skills
                                                                                                 prepareTime + SkillSetting.AttackDutation));
 
             yield return PlayAnimationAndWait(SkillSetting.PrepareAnimParam, timeout: prepareTime);
-
-            PlaySkillVfx();
 
             yield return PlayAnimationAndWait(SkillSetting.AttackAnimParam,
                                                                     () => ExecutePoisonArea(center, range));
@@ -42,6 +42,8 @@ namespace Members.JJH._02_Scripts.Agents.Enemies.SkillSystem.Skills
             PoisonGas area = _poolInitializer.Pop<PoisonGas>(gasPrefab.PoolItem);
             area.transform.SetPositionAndRotation(center, Quaternion.identity);
             area.Initialize(_enemy.gameObject, range, SkillSetting.Damage, areaDuration, damageInterval);
+
+            SoundManager.Play(sound, center);
 
             yield break;
         }

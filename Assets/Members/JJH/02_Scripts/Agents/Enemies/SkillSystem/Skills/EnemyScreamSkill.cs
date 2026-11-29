@@ -1,4 +1,5 @@
-﻿using RobotWeapons;
+﻿using Assets.Members.HJH._02.Scripts.Char.Audio;
+using RobotWeapons;
 using System.Collections;
 using UnityEngine;
 
@@ -8,6 +9,7 @@ namespace Members.JJH._02_Scripts.Agents.Enemies.SkillSystem.Skills
     {
         [Header("Fire Breath Settings")]
         [SerializeField] private float angle = 45f;
+        [field: SerializeField] public SoundCue sound { get; private set; }
 
         protected override IEnumerator Execute()
         {
@@ -32,6 +34,7 @@ namespace Members.JJH._02_Scripts.Agents.Enemies.SkillSystem.Skills
         private IEnumerator ExecuteScream(Vector3 center, Quaternion rotation, float range, float angle)
         {
             PlaySkillVfx();
+            SoundManager.Play(sound, _enemy.transform.position);
             DamageInCone(center, rotation, range, angle);
 
             yield return new WaitForSeconds(SkillSetting.AttackDutation);

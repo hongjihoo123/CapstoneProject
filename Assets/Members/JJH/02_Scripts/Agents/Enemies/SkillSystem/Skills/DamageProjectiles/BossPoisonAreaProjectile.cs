@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿using Assets.Members.HJH._02.Scripts.Char.Audio;
+using UnityEngine;
 
 namespace Members.JJH._02_Scripts.Agents.Enemies.SkillSystem.Skills.DamageProjectiles
 {
@@ -7,6 +8,7 @@ namespace Members.JJH._02_Scripts.Agents.Enemies.SkillSystem.Skills.DamageProjec
     {
         [SerializeField] private BossPoisonAreaProjectile projectilePrefab;
         [SerializeField] private float lifeTime = 5f;
+        [field: SerializeField] public SoundCue sound { get; private set; }
 
         private Rigidbody _rigidbody;
         private PoisonArea _areaPrefab;
@@ -132,6 +134,8 @@ namespace Members.JJH._02_Scripts.Agents.Enemies.SkillSystem.Skills.DamageProjec
 
             PoisonArea area = Instantiate(_areaPrefab, position, Quaternion.identity);
             area.Initialize(_owner, radius, _damage, _areaDuration, _damageInterval);
+
+            SoundManager.Play(sound, position);
         }
 
         private void SpawnSplashes(Vector3 position)

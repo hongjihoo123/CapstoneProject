@@ -1,4 +1,5 @@
 ﻿using Members.JJH._02_Scripts.Agents.Enemies.SkillSystem.Skills.DamageProjectiles;
+using Members.JJH._02_Scripts.Systems.ObjectPoolSystem.Runtime;
 using RobotWeapons;
 using System.Collections;
 using UnityEngine;
@@ -10,6 +11,7 @@ namespace Members.JJH._02_Scripts.Agents.Enemies.SkillSystem.Skills.BossSkills
         [Header("Root Settings")]
         [SerializeField] private BossMovingRootProjectile rootPrefab;
         [SerializeField] private Transform rootSpawnPoint;
+        [SerializeField] private Transform rootDirection;
 
         [SerializeField, Min(2)] private int rootCount = 5;
         [SerializeField] private float rootWidth = 1.5f;
@@ -19,12 +21,16 @@ namespace Members.JJH._02_Scripts.Agents.Enemies.SkillSystem.Skills.BossSkills
         [SerializeField, Min(1)] private int rootRepeatCount = 3;
         [SerializeField] private float rootRepeatDelay = 1.5f;
 
+        private PoolInitializer _poolInitializer;
+
         protected override IEnumerator Execute()
         {
             if (!IsTransition || Boss == null)
                 yield break;
 
-            Quaternion rotation = _enemy.transform.rotation;
+            Vector3 forward = (rootDirection.position - rootSpawnPoint.position).normalized;
+            Quaternion rotation = Quaternion.LookRotation(forward);
+
             Vector3 origin = _enemy.transform.position;
             int safeLane = Random.Range(0, rootCount);
 
@@ -95,7 +101,11 @@ namespace Members.JJH._02_Scripts.Agents.Enemies.SkillSystem.Skills.BossSkills
                 float offset = (i - (rootCount - 1) * 0.5f) * rootWidth;
                 Vector3 position = rootSpawnPoint.position + right * offset;
 
-                BossMovingRootProjectile root = Instantiate(rootPrefab, position, rotation);
+                if (_poolInitializer == null)
+                    _poolInitializer = FindFirstObjectByType<PoolInitializer>();
+
+                BossMovingRootProjectile root = _poolInitializer.Pop<BossMovingRootProjectile>(rootPrefab.PoolItem);
+                root.transform.SetPositionAndRotation(position, rotation);
                 root.Initialize(forward, rootSpeed, rootMaxSpeed, rootAcceleration,
                     SkillSetting.Damage, _enemy.gameObject);
             }

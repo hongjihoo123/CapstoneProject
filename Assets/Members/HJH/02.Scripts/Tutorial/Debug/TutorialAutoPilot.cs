@@ -151,6 +151,28 @@ namespace Assets.Members.HJH._02.Scripts.Tutorial
                     }
                     break;
 
+                case OutUpgradeStep upgrade:
+                    yield return Wait(1f);
+                    if (upgrade.Task == OutUpgradeStep.UpgradeTask.Open)
+                    {
+                        (ctx.Pick as CharacterPickScreen)?.OpenOutUpgrade();
+                    }
+                    else if (SkillTreeScreen.IsOpen)
+                    {
+                        if (upgrade.Task == OutUpgradeStep.UpgradeTask.Close)
+                        {
+                            SkillTreeScreen.Current.Close();
+                        }
+                        else
+                        {
+                            SkillTreeScreen.Current.ShowNextRecommended();
+                            yield return Wait(0.5f);
+                            SkillTreeScreen.Current.OnLearnClicked();
+                        }
+                    }
+                    yield return Wait(0.8f);
+                    break;
+
                 case MoveStep:
                     if (ctx.Player != null)
                     {

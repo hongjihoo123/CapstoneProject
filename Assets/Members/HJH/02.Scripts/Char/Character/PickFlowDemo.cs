@@ -9,6 +9,7 @@ namespace Assets.Members.HJH._02.Scripts.Char.Character
     {
         public const string SessionKey = "HJH.PickFlowDemo";
         private const string PickScene = "CharacterPick";
+        private const string MenuScene = "MainMenu";
 
         private int _nextPick;
         private float _sceneStart;
@@ -41,6 +42,20 @@ namespace Assets.Members.HJH._02.Scripts.Char.Character
             }
 
             float t = Time.unscaledTime - _sceneStart;
+
+            if (scene == MenuScene)
+            {
+                if (t > 2f)
+                {
+                    var menu = FindFirstObjectByType<MainMenuScreen>();
+                    if (menu != null)
+                    {
+                        menu.DebugStartGame();
+                        _sceneStart = float.MaxValue;
+                    }
+                }
+                return;
+            }
 
             if (scene == PickScene)
             {
@@ -76,8 +91,8 @@ namespace Assets.Members.HJH._02.Scripts.Char.Character
                     _overlaySeenAt = Time.unscaledTime;
                 else if (Time.unscaledTime - _overlaySeenAt > 2f)
                 {
-                    Debug.Log("[PickFlowDemo] 버튼 누름 → 픽 화면");
-                    overlay.DebugGoToPick();
+                    Debug.Log("[PickFlowDemo] 버튼 누름 → 메인 화면");
+                    overlay.DebugGoToMenu();
                     _overlaySeenAt = float.MaxValue;
                 }
             }

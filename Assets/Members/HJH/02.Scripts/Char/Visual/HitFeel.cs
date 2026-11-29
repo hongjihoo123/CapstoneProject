@@ -1,3 +1,4 @@
+using Unity.Cinemachine;
 using UnityEngine;
 
 namespace Assets.Members.HJH._02.Scripts.Char.Visual
@@ -15,6 +16,7 @@ namespace Assets.Members.HJH._02.Scripts.Char.Visual
         public static float ShakeAmplitude { get; private set; }
         private static float _shakeEndTime;
         private static float _shakeDuration;
+        private static CinemachineImpulseManager.ImpulseEvent _shakeEvent;
         private static Vector3 _kick;
         private static float _kickStart;
         private static float _kickDuration;
@@ -52,9 +54,52 @@ namespace Assets.Members.HJH._02.Scripts.Char.Visual
             if (amplitude < current)
                 return;
 
+            SendImpulse(amplitude, duration, current > 0f);
+
             ShakeAmplitude = amplitude;
             _shakeDuration = duration;
             _shakeEndTime = Time.unscaledTime + duration;
+        }
+
+        private const float ShakeFrequency = 22f;
+
+        private static void SendImpulse(float amplitude, float duration, bool replace)
+        {
+            if (!Application.isPlaying || amplitude <= 0f)
+                return;
+
+            CinemachineImpulseManager manager = CinemachineImpulseManager.Instance;
+            manager.IgnoreTimeScale = true;
+            if (replace)
+                _shakeEvent?.Cancel(manager.CurrentTime, true);
+
+            var definition = new CinemachineImpulseDefinition
+            {
+                ImpulseChannel = 1,
+                ImpulseType = CinemachineImpulseDefinition.ImpulseTypes.Uniform,
+                ImpulseShape = CinemachineImpulseDefinition.ImpulseShapes.Custom,
+                CustomImpulseShape = ShakeCurve(duration),
+                ImpulseDuration = duration,
+                DissipationDistance = 100f
+            };
+
+            Vector2 direction = Random.insideUnitCircle.normalized;
+            _shakeEvent = definition.CreateAndReturnEvent(Vector3.zero, (Vector3)direction * amplitude);
+        }
+
+        private static AnimationCurve ShakeCurve(float duration)
+        {
+            int steps = Mathf.Max(4, Mathf.CeilToInt(duration * ShakeFrequency));
+            var keys = new Keyframe[steps + 1];
+            float sign = 1f;
+            for (int i = 0; i <= steps; i++)
+            {
+                float t = i / (float)steps;
+                float value = i == 0 || i == steps ? 0f : sign * Random.Range(0.5f, 1f) * (1f - t);
+                keys[i] = new Keyframe(t, value);
+                sign = -sign;
+            }
+            return new AnimationCurve(keys);
         }
 
         public static void Kick(Vector3 offset, float duration = 0.22f)
@@ -249,6 +294,7 @@ namespace Assets.Members.HJH._02.Scripts.Char.Visual
             ShakeAmplitude = 0f;
             _shakeEndTime = 0f;
             _shakeDuration = 0f;
+            _shakeEvent = null;
             _kick = Vector3.zero;
             _kickStart = 0f;
             _kickDuration = 0f;
