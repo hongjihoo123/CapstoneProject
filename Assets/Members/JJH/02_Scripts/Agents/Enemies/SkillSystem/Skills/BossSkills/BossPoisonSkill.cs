@@ -65,9 +65,14 @@ namespace Members.JJH._02_Scripts.Agents.Enemies.SkillSystem.Skills.BossSkills
 
             yield return new WaitForSeconds(flightTime);
 
-            PlaySkillVfx(targetPosition, Quaternion.identity);
+            StartCoroutine(PlayVfxAfterSkillEnd(targetPosition));
+        }
 
-            yield break;
+        private IEnumerator PlayVfxAfterSkillEnd(Vector3 targetPosition)
+        {
+            yield return null;
+
+            PlaySkillVfx(targetPosition, Quaternion.identity);
         }
     }
 }
