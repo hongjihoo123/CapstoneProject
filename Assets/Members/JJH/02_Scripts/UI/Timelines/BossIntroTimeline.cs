@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.Playables;
 using Members.JJH._02_Scripts.UI;
+using Members.JJH._02_Scripts.Agents.Enemies;
 
 namespace Members.JJH._02_Scripts.UI.Timelines
 {
@@ -9,11 +10,16 @@ namespace Members.JJH._02_Scripts.UI.Timelines
         [Header("Timeline")]
         [SerializeField] private PlayableDirector director;
 
+        [Header("Boss")]
+        [SerializeField] private AbstractEnemy boss;
+
         [Header("UI")]
         [SerializeField] private BossHealthUI bossHealthUI;
 
         private void Start()
         {
+            bossHealthUI.gameObject.SetActive(false);
+
             director.stopped += HandleTimelineStopped;
             director.Play();
         }
@@ -26,6 +32,7 @@ namespace Members.JJH._02_Scripts.UI.Timelines
         private void HandleTimelineStopped(PlayableDirector playableDirector)
         {
             bossHealthUI.ShowHealthBar();
+            boss.StartBehavior();
         }
     }
 }
