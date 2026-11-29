@@ -22,7 +22,7 @@ namespace Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module.ElementSkill
         protected override ISkillExecution Cast(ElementSkillCast cast)
         {
             Vector3 aim = cast.Aim(range, out _);
-            Vector3 origin = cast.Position + Vector3.up;
+            Vector3 origin = cast.Muzzle;
             cast.PlayCast(aim);
             cast.Recoil(aim, 0.08f + 0.02f * count);
             cast.Context.PlayShake(0.06f, 0.08f);

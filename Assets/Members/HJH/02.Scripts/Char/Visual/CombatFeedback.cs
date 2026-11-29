@@ -1,6 +1,8 @@
 using System.Collections.Generic;
 using Assets.Members.HJH._02.Scripts.Char.Audio;
 using Assets.Members.HJH._02.Scripts.Char.Character;
+using Assets.Members.HJH._02.Scripts.UI;
+using Members.JJH._02_Scripts.Agents.Enemies;
 using Members.JJH._02_Scripts.Systems.ModuleSystem;
 using Members.KYR._01.Scripts.UI;
 using Members.KYR._01.Scripts.Player;
@@ -60,6 +62,28 @@ namespace Assets.Members.HJH._02.Scripts.Char.Visual
 
         [Header("강한 처치 (SoD식: 줌인 + 슬로모션 + 소리 펀치 → 부드럽게 복귀)")]
         [SerializeField] private StrongKillSettings strongKill = new();
+
+        [Header("연속 처치")]
+        [SerializeField, Tooltip("이 시간(실제 초) 안에 또 잡으면 연속 처치")] private float streakWindow = 2.5f;
+        [SerializeField, Tooltip("연속 처치 1회마다 더해지는 멈칫 시간")] private float streakHitStop = 0.012f;
+        [SerializeField, Tooltip("연속 처치 1회마다 더해지는 흔들림")] private float streakShake = 0.06f;
+
+        private int _streak;
+        private float _lastKillTime = -999f;
+
+        private int CountKill(Vector3 position, Color color)
+        {
+            _streak = Time.unscaledTime - _lastKillTime <= streakWindow ? _streak + 1 : 1;
+            _lastKillTime = Time.unscaledTime;
+            if (_streak < 2)
+                return _streak;
+
+            Fx.PopText(position + Vector3.up * 2.4f, $"{_streak} 연속 처치", Color.Lerp(Color.white, color, 0.6f),
+                1.1f + 0.1f * Mathf.Min(_streak, 6));
+            if (SoundManager.Library != null)
+                SoundManager.Play(SoundManager.Library.weakpointHit, position, 0.7f, 0.8f + 0.08f * Mathf.Min(_streak, 8));
+            return _streak;
+        }
 
         private readonly WeaponVisualTracker _weapon = new();
         private CharacterSwitcher _switcher;
@@ -184,11 +208,13 @@ namespace Assets.Members.HJH._02.Scripts.Char.Visual
                 Fx.DamageNumber(numberAt, amount, numberColor, numberScale, style, numberRise);
 
             bool big = crit;
-            if (_hitParticles && !skillHit)
+            bool bossFx = component.GetComponentInParent<BossEnemy>() != null
+                && BossFightFx.PlayHit(impact, direction, info.IsWeakpoint || info.Amount >= critNumberThreshold);
+            if (_hitParticles && !skillHit && !bossFx)
                 Fx.Hit(impact, direction, sparkColor, big);
             Fx.Punch(target, direction, Mathf.Clamp(info.Amount / 80f, 0.08f, 0.45f), knockbackMove);
 
-            if (big || skillHit || info.Killed)
+            if (!bossFx && (big || skillHit || info.Killed))
                 SpawnFlare(impact, direction, sparkColor, big || info.Killed ? 1.3f : 0.9f);
 
 
@@ -219,13 +245,18 @@ namespace Assets.Members.HJH._02.Scripts.Char.Visual
 
             if (info.Killed)
             {
-                if (_killBurst)
+                if (_killBurst && !bossFx)
                     Fx.Explosion(target.position, strong ? 2.2f : 1.6f, sparkColor, strong ? 1.6f : 1.3f);
+
+                int streak = CountKill(target.position, sparkColor);
+                AbstractEnemy enemy = component.GetComponentInParent<AbstractEnemy>();
+                if (enemy != null && enemy is not BossEnemy)
+                    EnemyDeathFx.Play(enemy, transform, direction, sparkColor);
 
                 if (strong)
                     PlayStrongKill(target.position, impact, sparkColor);
                 else
-                    HitFeel.Play(killHitStop, killShake);
+                    HitFeel.Play(killHitStop + Mathf.Min(streak - 1, 4) * streakHitStop, killShake + Mathf.Min(streak - 1, 4) * streakShake);
             }
             else if (strong)
             {

@@ -26,6 +26,7 @@ namespace Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module.ElementSkill
         public ISkillContext Context { get; }
         public Color Color { get; }
         public Vector3 Position => Context.Transform.position;
+        public Vector3 Muzzle => SkillMuzzle.Of(Context);
 
         public bool Hit(IDamageable target, Vector3 push)
         {
@@ -109,7 +110,7 @@ namespace Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module.ElementSkill
 
         public void PlayCast(Vector3 direction)
         {
-            Vector3 at = Position + BodyHeight + direction * 0.6f;
+            Vector3 at = Muzzle;
             Play(Skill.CastFx, at, direction, 1.6f);
             Flair(() => ElementFlair.Cast(Skill.Element, at, direction, Color));
 

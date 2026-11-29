@@ -360,6 +360,34 @@ namespace Members.JJH._02_Scripts.Map
             SetMapVisible(false);
         }
 
+        // 씬 이름으로 카드 제목(맵 이름)을 찾는다. HUD 상단 맵 이름 표시용
+        public bool TryGetMapName(string sceneName, out string mapName)
+        {
+            if (roomOptions != null)
+            {
+                foreach (RoomOption option in roomOptions)
+                {
+                    if (option.sceneName == sceneName)
+                    {
+                        mapName = Title(option);
+                        return true;
+                    }
+                }
+            }
+
+            if (bossRoom.sceneName == sceneName)
+            {
+                mapName = Title(bossRoom);
+                return true;
+            }
+
+            mapName = null;
+            return false;
+        }
+
+        private static string Title(RoomOption option) =>
+            string.IsNullOrWhiteSpace(option.mapName) ? option.displayName : option.mapName;
+
         public int GetStageNumber()
         {
             return _stageNumber;

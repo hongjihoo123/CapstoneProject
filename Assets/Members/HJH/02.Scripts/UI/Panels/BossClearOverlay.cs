@@ -1,10 +1,14 @@
 using System.Collections;
 using System.Collections.Generic;
+using Assets.Members.HJH._02.Scripts.Char.Audio;
 using Assets.Members.HJH._02.Scripts.Char.Character;
 using Assets.Members.HJH._02.Scripts.Char.TopDown;
 using Assets.Members.HJH._02.Scripts.Char.Visual;
 using DG.Tweening;
+using HJH.Fx;
 using Members.JJH._02_Scripts.Agents.Enemies;
+using Members.JJH._02_Scripts.Agents.Enemies.SkillSystem.Skills.DamageProjectiles;
+using Members.JJH._02_Scripts.Systems.ObjectPoolSystem.Runtime;
 using Members.KYR._01.Scripts.Currency;
 using Members.KYR._01.Scripts.Player;
 using TMPro;
@@ -28,6 +32,10 @@ namespace Assets.Members.HJH._02.Scripts.UI
         [SerializeField, Min(0.05f)] private float cameraTime = 1.6f;
         [SerializeField, Min(3f), Tooltip("보스를 비출 때 카메라 거리")] private float cameraDistance = 12f;
         [SerializeField, Min(0.05f)] private float fadeTime = 1.6f;
+        [SerializeField, Min(0f), Tooltip("어두워지기 이만큼 전에 마지막 대폭발")] private float finaleLead = 1f;
+        [SerializeField] private Color burstColor = new(0.45f, 1f, 0.65f);
+
+        [SerializeField, Tooltip("HJH/FX/보스 파티클 만들기 가 연결")] private BossFxSet effects;
 
         [Header("구워 둔 화면 (HJH/UI/결과 화면 굽기)")]
         [SerializeField] private GameObject screen;
@@ -42,10 +50,8 @@ namespace Assets.Members.HJH._02.Scripts.UI
         private static readonly int DeadState = Animator.StringToHash("DEAD");
 
         private readonly List<Canvas> _hidden = new();
-        private BossEnemy _boss;
-        private float _nextSearch;
+        private AbstractEnemy _boss;
         private Vector3 _bossPosition;
-        private bool _watching;
         private bool _ready;
         private bool _leaving;
 
@@ -69,29 +75,9 @@ namespace Assets.Members.HJH._02.Scripts.UI
             }
         }
 
-        private void Update()
+        public void Show(AbstractEnemy boss)
         {
             if (IsPlaying)
-            {
-                UpdatePlaying();
-                return;
-            }
-
-            if (!_watching)
-            {
-                FindBoss();
-                return;
-            }
-
-            if (_boss != null)
-            {
-                _bossPosition = _boss.transform.position;
-                if (_boss.IsAlive)
-                    return;
-            }
-
-            _watching = false;
-            if (AnyBossAlive())
                 return;
 
             PlayerAgent player = FindFirstObjectByType<PlayerAgent>();
@@ -99,35 +85,18 @@ namespace Assets.Members.HJH._02.Scripts.UI
                 return;
 
             RunSoul.Settle();
-            if (screen != null)
-                StartCoroutine(Play());
-        }
-
-        private void FindBoss()
-        {
-            if (Time.unscaledTime < _nextSearch)
+            if (screen == null)
                 return;
 
-            _nextSearch = Time.unscaledTime + 0.5f;
-            foreach (BossEnemy boss in FindObjectsByType<BossEnemy>(FindObjectsSortMode.None))
-            {
-                if (!boss.IsAlive)
-                    continue;
-                _boss = boss;
-                _bossPosition = boss.transform.position;
-                _watching = true;
-                return;
-            }
+            _boss = boss;
+            _bossPosition = boss != null ? boss.transform.position : player.transform.position;
+            StartCoroutine(Play());
         }
 
-        private static bool AnyBossAlive()
+        private void Update()
         {
-            foreach (BossEnemy boss in FindObjectsByType<BossEnemy>(FindObjectsSortMode.None))
-            {
-                if (boss.IsAlive)
-                    return true;
-            }
-            return false;
+            if (IsPlaying)
+                UpdatePlaying();
         }
 
         private IEnumerator Play()
@@ -150,13 +119,18 @@ namespace Assets.Members.HJH._02.Scripts.UI
 
             HitFeel.SlowMo(slowScale, slowTime);
             PlayBossDeath();
+            ClearHazards();
             MoveCamera();
+
+            Coroutine bursts = StartCoroutine(DeathBursts());
 
             yield return new WaitForSecondsRealtime(watchTime);
 
             black.blocksRaycasts = true;
             yield return black.DOFade(1f, fadeTime).SetEase(Ease.InOutSine).SetUpdate(true).SetLink(black.gameObject).WaitForCompletion();
 
+            StopCoroutine(bursts);
+            ClearHazards();
             Time.timeScale = 0f;
             stats?.Refresh();
             HudUiKit.EnsureEventSystem();
@@ -203,6 +177,75 @@ namespace Assets.Members.HJH._02.Scripts.UI
                     continue;
                 canvas.enabled = false;
                 _hidden.Add(canvas);
+            }
+        }
+
+        private IEnumerator DeathBursts()
+        {
+            float start = Time.unscaledTime;
+            float finale = Mathf.Max(0.5f, watchTime - finaleLead);
+            float next = start + 0.25f;
+            Vector3 center = _bossPosition + Vector3.up * 2f;
+
+            while (Time.unscaledTime - start < finale)
+            {
+                if (Time.unscaledTime >= next)
+                {
+                    float progress = (Time.unscaledTime - start) / finale;
+                    ClearHazards();
+                    next = Time.unscaledTime + Mathf.Lerp(0.34f, 0.1f, progress);
+                    Vector3 point = center + Vector3.Scale(Random.insideUnitSphere, new Vector3(2.2f, 1.6f, 2.2f));
+                    if (effects != null)
+                    {
+                        BossFxSet.Spawn(BossFxSet.Pick(effects.deathPops), point, Mathf.Lerp(0.7f, 1.3f, progress), 3f);
+                        BossFxSet.Spawn(BossFxSet.Pick(effects.hits), center + Random.insideUnitSphere * 2f, 1f, 3f);
+                    }
+                    if (_boss != null)
+                        HitFlash.Flash(_boss, burstColor, 0.1f);
+                    HitFeel.Shake(Mathf.Lerp(0.15f, 0.45f, progress), 0.2f);
+                    if (SoundManager.Library != null)
+                        SoundManager.Play(SoundManager.Library.hit, point, 1f, Mathf.Lerp(0.6f, 1.2f, progress));
+                }
+                yield return null;
+            }
+
+            if (_boss != null)
+                Dissolve.Begin(_boss, burstColor, 0f, 0.8f);
+
+            Vector3 ground = _bossPosition + Vector3.up * 0.15f;
+            flash.DOKill();
+            flash.color = new Color(1f, 0.98f, 0.9f, 0.7f);
+            flash.DOFade(0f, 0.7f).SetEase(Ease.InQuad).SetUpdate(true).SetLink(flash.gameObject);
+            if (effects != null)
+            {
+                BossFxSet.Spawn(effects.deathFinale, center, 1f, 8f);
+                for (int i = 0; i < 6; i++)
+                    BossFxSet.Spawn(effects.rootEruption, ground + Quaternion.Euler(0f, 60f * i, 0f) * Vector3.forward * 5f, 1f, 4f);
+            }
+            HitFeel.Shake(0.8f, 0.7f);
+            ScreenPulse.ImpactFrame(0.08f);
+            if (SoundManager.Library != null)
+                SoundManager.Play(SoundManager.Library.heavyImpact, ground, 1.2f, 0.55f);
+        }
+
+        private void ClearHazards()
+        {
+            foreach (PoisonArea area in FindObjectsByType<PoisonArea>(FindObjectsSortMode.None))
+                Destroy(area.gameObject);
+
+            PoolInitializer pool = FindFirstObjectByType<PoolInitializer>();
+            foreach (BossMovingRootProjectile root in FindObjectsByType<BossMovingRootProjectile>(FindObjectsSortMode.None))
+            {
+                if (pool != null)
+                    pool.Push(root);
+                else
+                    root.gameObject.SetActive(false);
+            }
+
+            if (_boss != null && _boss.SkillModule != null && _boss.SkillModule.AreaVisualizer != null)
+            {
+                _boss.SkillModule.AreaVisualizer.Hide();
+                _boss.SkillModule.AreaVisualizer.enabled = false;
             }
         }
 

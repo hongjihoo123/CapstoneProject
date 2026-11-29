@@ -70,7 +70,7 @@ namespace HJH.EditorTools
                 var anchorRightBottom = new Vector2(1f, 0f);
                 Set(Find(root, "StatsMiniHud", log), anchorRightBottom, anchorRightBottom, new Vector2(-48f, 84f), log);
 
-                Set(Find(root, "KillQuestHud", log), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -82f), log);
+                Set(Find(root, "KillQuestHud", log), anchorRightTop, anchorRightTop, new Vector2(-32f, -258f), log);
 
                 RectTransform skillBar = Find(root, "SkillBar", log);
                 RectTransform passive = skillBar != null ? skillBar.Find("Passive") as RectTransform : null;
