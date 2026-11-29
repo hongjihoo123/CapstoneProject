@@ -26,8 +26,6 @@ namespace Members.JJH._02_Scripts.Agents.Enemies.SkillSystem.Skills
 
             yield return PlayAnimationAndWait(SkillSetting.PrepareAnimParam, timeout: prepareTime);
 
-            PlaySkillVfx();
-
             yield return PlayAnimationAndWait(SkillSetting.AttackAnimParam,
                                                                     () => ExecutePoisonArea(center, range));
 

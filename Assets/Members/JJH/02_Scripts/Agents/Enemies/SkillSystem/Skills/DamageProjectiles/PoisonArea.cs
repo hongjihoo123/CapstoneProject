@@ -1,4 +1,5 @@
 ﻿
+using Members.JJH._02_Scripts.Agents.Effects;
 using RobotWeapons;
 using UnityEngine;
 
@@ -7,13 +8,14 @@ namespace Members.JJH._02_Scripts.Agents.Enemies.SkillSystem.Skills.DamageProjec
     public class PoisonArea : MonoBehaviour
     {
         [Header("Poison Settings")]
-        [SerializeField] private Vector3 boxSize = new Vector3(4f, 1f, 4f);
         [SerializeField] private float damageInterval = 0.5f;
         [SerializeField] private LayerMask targetLayer;
+        [SerializeField] private PlayParticleVfx particleVfx;
 
         private GameObject _owner;
         private float _damage;
         private float _nextDamageTime;
+        private float _radius = 1f;
 
         public void Initialize(GameObject owner, float radius, float damage,
                                float duration, float interval)
@@ -21,8 +23,15 @@ namespace Members.JJH._02_Scripts.Agents.Enemies.SkillSystem.Skills.DamageProjec
             _owner = owner;
             _damage = damage;
             damageInterval = interval;
+            _radius = radius;
 
             _nextDamageTime = Time.time;
+
+            if (particleVfx != null)
+            {
+                particleVfx.PlayVfx();
+                particleVfx.gameObject.transform.localScale = new Vector3(radius, 1, radius);
+            }
 
             Destroy(gameObject, duration);
         }
@@ -32,8 +41,8 @@ namespace Members.JJH._02_Scripts.Agents.Enemies.SkillSystem.Skills.DamageProjec
             if (Time.time < _nextDamageTime)
                 return;
 
-            Collider[] colliders = Physics.OverlapBox(transform.position, boxSize / 2,
-                transform.rotation, targetLayer, QueryTriggerInteraction.Collide);
+            Collider[] colliders = Physics.OverlapSphere(transform.position, _radius,
+                                                                targetLayer, QueryTriggerInteraction.Collide);
 
             foreach (Collider other in colliders)
             {
@@ -55,9 +64,7 @@ namespace Members.JJH._02_Scripts.Agents.Enemies.SkillSystem.Skills.DamageProjec
         private void OnDrawGizmosSelected()
         {
             Gizmos.color = Color.green;
-            Gizmos.matrix = Matrix4x4.TRS(transform.position, transform.rotation, Vector3.one);
-
-            Gizmos.DrawWireCube(Vector3.zero, boxSize);
+            Gizmos.DrawWireSphere(transform.position, _radius);
         }
     }
 }
