@@ -62,7 +62,11 @@ namespace Assets.Members.HJH._02.Scripts.UI
                 Vector3 forward = owner.forward;
                 forward.y = 0f;
                 if (forward.sqrMagnitude > 0.0001f)
-                    icon.rotation = Quaternion.LookRotation(Vector3.up, forward);
+                {
+                    // 아이콘 그림 방향 보정은 MinimapIcon 의 Angle Offset 을 따른다 (Player 프리팹의 MiniMapIcon 에서 조절)
+                    float offset = icon.TryGetComponent(out MinimapIcon minimapIcon) ? minimapIcon.AngleOffset : 0f;
+                    icon.rotation = Quaternion.LookRotation(Vector3.up, forward) * Quaternion.Euler(0f, 0f, offset);
+                }
             }
         }
 
