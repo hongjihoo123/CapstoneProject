@@ -38,12 +38,12 @@ namespace Assets.Members.HJH._02.Scripts.Char.Health
             ModuleOwner owner = from.GetComponentInParent<ModuleOwner>();
             Transform root = owner != null ? owner.transform : from.transform;
 
-            AgentHealth agent = root.GetComponentInChildren<AgentHealth>(true);
-            if (agent != null)
-                return new HealthReader(null, agent, agent.GetComponentInParent<AbstractEnemy>());
-
             PlayerHealth player = root.GetComponentInChildren<PlayerHealth>(true);
-            return player != null ? new HealthReader(player, null, null) : default;
+            if (player != null)
+                return new HealthReader(player, null, null);
+
+            AgentHealth agent = root.GetComponentInChildren<AgentHealth>(true);
+            return agent != null ? new HealthReader(null, agent, agent.GetComponentInParent<AbstractEnemy>()) : default;
         }
 
         public static bool TryGetMax(object target, out float max)

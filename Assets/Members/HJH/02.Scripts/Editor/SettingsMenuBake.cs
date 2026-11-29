@@ -49,6 +49,28 @@ namespace HJH.EditorTools
             }
         }
 
+        [MenuItem("HJH/UI/설정 창에 메인 화면 버튼 넣기 (기존 배치 유지)")]
+        public static void AddExit()
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode)
+            {
+                Debug.LogWarning("[Settings] 플레이 중에는 만들지 않습니다.");
+                return;
+            }
+
+            GameObject root = PrefabUtility.LoadPrefabContents(PrefabPath);
+            try
+            {
+                root.GetComponent<SettingsMenu>().BakeExit();
+                PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
+                Debug.Log("[Settings] 메인 화면 버튼 추가 완료");
+            }
+            finally
+            {
+                PrefabUtility.UnloadPrefabContents(root);
+            }
+        }
+
         private static void Backup()
         {
             Directory.CreateDirectory(BackupFolder);
