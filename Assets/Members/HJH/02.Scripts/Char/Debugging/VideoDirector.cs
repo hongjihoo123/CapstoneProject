@@ -90,7 +90,7 @@ namespace Assets.Members.HJH._02.Scripts.Char.Character
             _marks = new StreamWriter(Path.Combine(dir, _clip + "_marks.txt"), false);
             Mark("start");
 
-            if (_clip != "menus")
+            if (_clip != "menus" && _clip != "boss" && _clip != "bossintro")
             {
                 Assets.Members.HJH._02.Scripts.Tutorial.TutorialSession.Abort();
                 foreach (var tutorial in FindObjectsByType<Assets.Members.HJH._02.Scripts.Tutorial.TutorialDirector>(FindObjectsInactive.Include, FindObjectsSortMode.None))
@@ -133,6 +133,7 @@ namespace Assets.Members.HJH._02.Scripts.Char.Character
                 "shop" => Shop(),
                 "hpcarry" => HpCarry(),
                 "heal" => HealTest(),
+                "bossintro" => ProbeIntro(),
                 _ => Idle(5f),
             };
             yield return body;
@@ -242,9 +243,14 @@ namespace Assets.Members.HJH._02.Scripts.Char.Character
                 yield break;
             }
 
+            _bossMode = true;
+            Vector3 front = _player.transform.position - boss.transform.position;
+            front.y = 0f;
+            _bossFront = front.sqrMagnitude > 0.01f ? front.normalized : -boss.transform.forward;
+            Mark($"boss front {_bossFront}");
             float max = boss.EnemyData.Health;
             float start = Clock;
-            const float fightLength = 50f;
+            const float fightLength = 55f;
             float nextAssist = Clock + 1f;
             bool forcedPhase = false;
 
@@ -281,7 +287,7 @@ namespace Assets.Members.HJH._02.Scripts.Char.Character
             }
 
             _pad.Release();
-            Mark("boss down");
+            Mark($"boss down (min front dot {_maxBehind:0.00})");
             yield return Frames(60 * 16);
         }
 
@@ -336,6 +342,25 @@ namespace Assets.Members.HJH._02.Scripts.Char.Character
                 yield return null;
             Mark("map");
             yield return Seconds(4f);
+        }
+
+        private IEnumerator ProbeIntro()
+        {
+            var intro = FindFirstObjectByType<global::Members.JJH._02_Scripts.UI.Timelines.BossIntroTimeline>(FindObjectsInactive.Include);
+            var director = intro != null ? intro.GetComponent<UnityEngine.Playables.PlayableDirector>() : null;
+            var brain = FindFirstObjectByType<Unity.Cinemachine.CinemachineBrain>();
+            Mark($"intro={(intro != null ? intro.name + " active=" + intro.isActiveAndEnabled : "none")} director={(director != null ? director.playableAsset?.name : "none")} brains={FindObjectsByType<Unity.Cinemachine.CinemachineBrain>(FindObjectsSortMode.None).Length}");
+            for (int i = 0; i < 13; i++)
+            {
+                Camera cam = Camera.main;
+                string bound = "-";
+                if (director != null && director.playableAsset is UnityEngine.Timeline.TimelineAsset tl)
+                    foreach (var track in tl.GetOutputTracks())
+                        if (track is Unity.Cinemachine.CinemachineTrack)
+                            bound = director.GetGenericBinding(track)?.ToString() ?? "null";
+                Mark($"t={i} state={director?.state} time={director?.time:0.00} timeScale={Time.timeScale} brainEnabled={brain?.enabled} active={(brain != null && brain.ActiveVirtualCamera != null ? brain.ActiveVirtualCamera.Name : "none")} camPos={(cam != null ? cam.transform.position.ToString() : "none")} trackBinding={bound} uiFocus={UiFocusService.IsUiFocused}");
+                yield return Seconds(1f);
+            }
         }
 
         private IEnumerator HealTest()
@@ -453,6 +478,79 @@ namespace Assets.Members.HJH._02.Scripts.Char.Character
             yield return Seconds(2.0f);
         }
 
+        private bool _bossMode;
+        private Vector3 _bossFront = Vector3.back;
+        private float _maxBehind = 1f;
+        private bool _bossWasCasting;
+        private float _dodgeAt = -1f;
+        private float _arcAngle;
+        private float _nextArcPick;
+        private global::Members.JJH._02_Scripts.Agents.Enemies.SkillSystem.Skills.AbstractEnemySkill[] _bossSkills;
+
+        private bool BossCasting(AbstractEnemy boss, out bool transition)
+        {
+            transition = false;
+            _bossSkills ??= boss.GetComponentsInChildren<global::Members.JJH._02_Scripts.Agents.Enemies.SkillSystem.Skills.AbstractEnemySkill>(true);
+            bool any = false;
+            foreach (var skill in _bossSkills)
+            {
+                if (skill == null || !skill.IsUsing)
+                    continue;
+                any = true;
+                if (skill is global::Members.JJH._02_Scripts.Agents.Enemies.SkillSystem.Skills.BossSkills.BossPhaseTransitionSkill)
+                    transition = true;
+            }
+            return any;
+        }
+
+        private Vector3 BossMove(AbstractEnemy boss, Vector3 me, out bool dodgeNow)
+        {
+            dodgeNow = false;
+            Vector3 center = boss.transform.position;
+            Vector3 forward = _bossFront;
+            Vector3 side = Vector3.Cross(Vector3.up, forward);
+
+            Vector3 rel = me - center;
+            rel.y = 0f;
+            float frontDot = rel.sqrMagnitude > 0.01f ? Vector3.Dot(rel.normalized, forward) : 1f;
+            _maxBehind = Mathf.Min(_maxBehind, frontDot);
+
+            bool casting = BossCasting(boss, out bool transition);
+            if (casting && !_bossWasCasting)
+            {
+                _dodgeAt = Time.time + UnityEngine.Random.Range(0.25f, 0.45f);
+                _arcAngle = _arcAngle >= 0f ? -UnityEngine.Random.Range(25f, 40f) : UnityEngine.Random.Range(25f, 40f);
+                Mark(transition ? "boss transition" : "boss skill");
+            }
+            _bossWasCasting = casting;
+            if (_dodgeAt > 0f && Time.time >= _dodgeAt)
+            {
+                _dodgeAt = -1f;
+                dodgeNow = true;
+            }
+
+            if (!casting && Time.time >= _nextArcPick)
+            {
+                _arcAngle = Mathf.Clamp(_arcAngle + UnityEngine.Random.Range(-18f, 18f), -40f, 40f);
+                _nextArcPick = Time.time + UnityEngine.Random.Range(0.8f, 1.6f);
+            }
+
+            _arcAngle = Mathf.Clamp(_arcAngle, -35f, 35f);
+            float distance = transition ? 9f : 9.5f;
+            Vector3 desired = center + Quaternion.Euler(0f, _arcAngle, 0f) * forward * distance;
+            if (transition)
+                desired = center + forward * 7f + side * (_arcAngle >= 0f ? 6.5f : -6.5f);
+            if (frontDot < 0.55f)
+            {
+                float sideSign = Vector3.Dot(rel, side) >= 0f ? 1f : -1f;
+                desired = center + (forward * 0.6f + side * sideSign * 0.8f).normalized * 10f;
+            }
+
+            Vector3 to = desired - me;
+            to.y = 0f;
+            return to.magnitude < 0.8f ? Vector3.zero : to;
+        }
+
         private AbstractEnemy _target;
         private float _retargetAt;
         private Vector3 _cursor;
@@ -470,6 +568,14 @@ namespace Assets.Members.HJH._02.Scripts.Char.Character
                 return;
             float max = _player.Health.MaxHealth;
             float hp = _player.Health.CurrentHealth;
+            if (_bossMode)
+            {
+                if (hp < max * 0.45f)
+                    _player.Health.CurrentHealth = max * 0.55f;
+                if (_player.Health.CurrentShield < 20f)
+                    _player.AddShield(30f - _player.Health.CurrentShield);
+                return;
+            }
             if (hp < max * 0.25f)
                 _player.Heal(max * 0.25f - hp);
             else if (hp < max * 0.5f)
@@ -512,13 +618,24 @@ namespace Assets.Members.HJH._02.Scripts.Char.Character
             float moved = (me - _lastPos).magnitude;
             _lastPos = me;
             _stuckFor = _moveDir.sqrMagnitude > 0.01f && moved < 0.01f ? _stuckFor + Time.deltaTime : 0f;
-            if (t >= _nextMovePick || _stuckFor > 0.4f)
+            bool bossDodge = false;
+            if (_bossMode && forced != null)
+            {
+                _moveDir = BossMove(forced, me, out bossDodge);
+            }
+            else if (t >= _nextMovePick || _stuckFor > 0.4f)
             {
                 _stuckFor = 0f;
                 _moveDir = ChooseMove(dir, dist, want);
                 _nextMovePick = t + UnityEngine.Random.Range(0.5f, 1.4f);
             }
             _pad.SetMove(_moveDir, cam);
+            if (bossDodge && !_casting)
+            {
+                _nextDash = t + UnityEngine.Random.Range(3f, 5f);
+                StartCoroutine(Tap(Key.Space));
+                return;
+            }
 
             bool aimedClose = Vector3.Distance(new Vector3(_cursor.x, 0f, _cursor.z), new Vector3(target.transform.position.x, 0f, target.transform.position.z)) < 2.5f;
             if (t >= _nextFireToggle)
@@ -531,7 +648,7 @@ namespace Assets.Members.HJH._02.Scripts.Char.Character
             if (!useSkills || _casting)
                 return;
 
-            if (t >= _nextDash && (dist < 3.5f || UnityEngine.Random.value < 0.004f))
+            if (t >= _nextDash && (dist < 3.5f || (!_bossMode && UnityEngine.Random.value < 0.004f)))
             {
                 _nextDash = t + UnityEngine.Random.Range(4f, 8f);
                 _moveDir = dist < 3.5f ? -dir : _moveDir;

@@ -177,6 +177,9 @@ namespace Assets.Members.HJH._02.Scripts.Editor.Video
         [MenuItem("HJH/영상/시험 - 씬 이동 체력 유지")]
         private static void HpCarry() => VideoRecordRunner.Begin("hpcarry", Normal, 120f);
 
+        [MenuItem("HJH/영상/시험 - 보스 인트로")]
+        private static void BossIntro() => VideoRecordRunner.Begin("bossintro", Boss, 120f);
+
         [MenuItem("HJH/영상/열린 씬 확인")]
         private static void OpenScenes()
         {

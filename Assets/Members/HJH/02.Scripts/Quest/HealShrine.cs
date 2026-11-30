@@ -18,6 +18,46 @@ namespace Assets.Members.HJH._02.Scripts.Quest
         [SerializeField, Tooltip("화면 위 안내 프리팹 (05.Data/Prefab/UI/ScreenNotice)")] private ScreenNotice noticePrefab;
         [SerializeField] private Color healColor = new(0.45f, 1f, 0.55f, 1f);
 
+        [Header("외형 (쓸 수 있을 때만 빛남)")]
+        [SerializeField] private Renderer water;
+        [SerializeField] private Light glow;
+        [SerializeField] private ParticleSystem motes;
+        [SerializeField, ColorUsage(false, true)] private Color waterOn = new(0.25f, 2.2f, 1.3f, 1f);
+        [SerializeField, ColorUsage(false, true)] private Color waterOff = new(0.03f, 0.2f, 0.14f, 1f);
+
+        private static readonly int EmissionId = Shader.PropertyToID("_EmissionColor");
+        private MaterialPropertyBlock _block;
+        private float _lit = -1f;
+        private float _glowIntensity = -1f;
+
+        private bool CanHeal => _player != null && _player.IsAlive && Missing >= 0.5f && Gold > 0;
+
+        private void TickLook()
+        {
+            float target = CanHeal ? 1f : 0.15f;
+            _lit = _lit < 0f ? target : Mathf.MoveTowards(_lit, target, Time.deltaTime * 2f);
+            float pulse = 1f + 0.12f * Mathf.Sin(Time.time * 2.4f) * _lit;
+
+            if (water != null)
+            {
+                _block ??= new MaterialPropertyBlock();
+                water.GetPropertyBlock(_block);
+                _block.SetColor(EmissionId, Color.Lerp(waterOff, waterOn, _lit) * pulse);
+                water.SetPropertyBlock(_block);
+            }
+            if (glow != null)
+            {
+                if (_glowIntensity < 0f)
+                    _glowIntensity = glow.intensity;
+                glow.intensity = _glowIntensity * Mathf.Lerp(0.1f, 1f, _lit) * pulse;
+            }
+            if (motes != null)
+            {
+                var emission = motes.emission;
+                emission.enabled = _lit > 0.5f;
+            }
+        }
+
         public static event Action<HealShrine, float> Healed;
 
         private PlayerAgent _player;
@@ -29,6 +69,7 @@ namespace Assets.Members.HJH._02.Scripts.Quest
         {
             if (_player == null && (_player = FindFirstObjectByType<PlayerAgent>()) == null)
                 return;
+            TickLook();
 
             Vector3 delta = _player.transform.position - transform.position;
             delta.y = 0f;
@@ -91,6 +132,11 @@ namespace Assets.Members.HJH._02.Scripts.Quest
             float heal = Mathf.Min(missing, pay / goldPerHp);
             _player.Health.CurrentHealth = Mathf.Min(_player.Health.MaxHealth, _player.Health.CurrentHealth + heal);
             Fx.Shockwave(transform.position, healColor, 2.5f);
+            Vector3 basin = water != null ? water.transform.position : transform.position + Vector3.up * 1.6f;
+            Fx.Beam(basin, basin + Vector3.up * 4.5f, healColor, 0.7f, 0.5f);
+            Fx.Beam(basin, _player.transform.position + Vector3.up, healColor, 0.25f, 0.35f);
+            if (motes != null)
+                motes.Emit(30);
             Fx.Shockwave(_player.transform.position, healColor, 1.6f);
             ScreenNotice.Show(noticePrefab, $"체력 +{heal:0}   <color=#FFD36B>-{pay}G</color>", healColor);
             Healed?.Invoke(this, heal);
@@ -105,7 +151,7 @@ namespace Assets.Members.HJH._02.Scripts.Quest
                 DestroyImmediate(prompt.gameObject);
             var go = new GameObject("Prompt");
             go.transform.SetParent(transform, false);
-            go.transform.localPosition = new Vector3(0f, 2.8f, 0f);
+            go.transform.localPosition = new Vector3(0f, 3.75f, 0f);
             prompt = go.AddComponent<TextMeshPro>();
             if (HudUiKit.Font != null)
                 prompt.font = HudUiKit.Font;

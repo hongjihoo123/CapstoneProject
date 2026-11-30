@@ -141,7 +141,7 @@ namespace HJH.EditorTools
                 {
                     if (TryFindSpot(portal.transform, Reach(portal), out Vector3 spot))
                     {
-                        Place(prefab, scene, spot, portal.transform.position);
+                        Place(prefab, scene, spot);
                         placed++;
                     }
                 }
@@ -151,7 +151,7 @@ namespace HJH.EditorTools
                     Transform start = InScene<Members.KYR._01.Scripts.Player.PlayerAgent>(scene).Select(p => p.transform).FirstOrDefault();
                     if (start != null && TryFindSpot(start, 4f, out Vector3 spot))
                     {
-                        Place(prefab, scene, spot, start.position);
+                        Place(prefab, scene, spot);
                         placed++;
                     }
                 }
@@ -204,12 +204,10 @@ namespace HJH.EditorTools
             return false;
         }
 
-        private static void Place(GameObject prefab, Scene scene, Vector3 spot, Vector3 lookFrom)
+        private static void Place(GameObject prefab, Scene scene, Vector3 spot)
         {
             var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab, scene);
-            Vector3 face = lookFrom - spot;
-            face.y = 0f;
-            go.transform.SetPositionAndRotation(spot, face.sqrMagnitude > 0.01f ? Quaternion.LookRotation(-face) : Quaternion.identity);
+            go.transform.SetPositionAndRotation(spot, Quaternion.Euler(0f, HealShrineLookBuilder.FaceCameraYaw, 0f));
         }
     }
 }

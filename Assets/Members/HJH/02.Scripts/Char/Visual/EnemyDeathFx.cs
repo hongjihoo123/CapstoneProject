@@ -81,9 +81,23 @@ namespace Assets.Members.HJH._02.Scripts.Char.Visual
             Vector3 body = Body();
             Fx.Explosion(body, 1.1f, _color);
             Fx.Shockwave(new Vector3(body.x, _ground.y + 0.1f, body.z), Color.Lerp(_color, Color.white, 0.5f), 1.4f);
-            if (_receiver != null)
-                FxRunner.Instance.Add(new SoulFx(body, _receiver, _color));
+            if (_receiver == null)
+                return;
+
+            var enemy = GetComponent<global::Members.JJH._02_Scripts.Agents.Enemies.AbstractEnemy>();
+            var data = enemy != null ? enemy.EnemyData : null;
+            int gold = data != null ? data.Gold : 0;
+            int soul = data != null ? data.Soul : 0;
+            for (int i = 0; i < Orbs(gold); i++)
+                FxRunner.Instance.Add(new SoulFx(body, _receiver, GoldColor, 0.26f, i * 0.06f));
+            for (int i = 0; i < Orbs(soul); i++)
+                FxRunner.Instance.Add(new SoulFx(body, _receiver, SoulColor, 0.4f, 0.15f + i * 0.08f));
         }
+
+        private static readonly Color GoldColor = new(1f, 0.8f, 0.28f);
+        private static readonly Color SoulColor = new(0.72f, 0.48f, 1f);
+
+        private static int Orbs(int amount) => amount <= 0 ? 0 : Mathf.Clamp(1 + amount / 10, 1, 4);
 
         private Vector3 Body() => (_visual != null ? _visual.position : transform.position) + Vector3.up;
 
@@ -95,22 +109,27 @@ namespace Assets.Members.HJH._02.Scripts.Char.Visual
             private readonly Vector3 _start;
             private readonly Vector3 _bend;
             private readonly Color _color;
-            private readonly FxHandle _orb;
+            private readonly float _size;
+            private FxHandle _orb;
             private float _time;
 
-            public SoulFx(Vector3 start, Transform receiver, Color color)
+            public SoulFx(Vector3 start, Transform receiver, Color color, float size, float delay)
             {
                 _start = start;
                 _receiver = receiver;
                 _color = color;
+                _size = size;
+                _time = -delay;
                 Vector2 side = Random.insideUnitCircle.normalized * 1.6f;
                 _bend = new Vector3(side.x, 2.2f, side.y);
-                _orb = Fx.Orb(start, color, 0.35f);
             }
 
             public override bool Tick(float deltaTime)
             {
                 _time += deltaTime;
+                if (_time < 0f)
+                    return _receiver != null;
+                _orb ??= Fx.Orb(_start, _color, _size);
                 if (_receiver == null)
                 {
                     _orb.Kill();

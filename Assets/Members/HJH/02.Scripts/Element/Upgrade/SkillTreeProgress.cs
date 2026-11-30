@@ -267,6 +267,26 @@ namespace Assets.Members.HJH._02.Scripts.Element.Upgrade
             Commit(tree);
         }
 
+        public static int ResetFull(EnchantTree tree)
+        {
+            EnsureLoaded();
+            TreeSave save = tree != null ? Find(tree, false) : null;
+            if (save == null)
+                return 0;
+
+            int back = 0;
+            for (int i = 0; i < save.ids.Count; i++)
+            {
+                EnchantTreeNode node = tree.FindNode(save.ids[i]);
+                back += node != null ? Mathf.Max(0, node.cost) * save.ranks[i] : 0;
+            }
+            save.ids.Clear();
+            save.ranks.Clear();
+            Refund(back);
+            Commit(tree);
+            return back;
+        }
+
         public static void Apply(EnchantTree tree)
         {
             EnsureLoaded();
