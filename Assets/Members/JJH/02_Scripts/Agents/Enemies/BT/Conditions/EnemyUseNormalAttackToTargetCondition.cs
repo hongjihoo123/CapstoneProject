@@ -23,7 +23,8 @@ namespace Members.JJH._02_Scripts.Agents.Enemies.BT.Conditions
             direction.y = 0f;
             float distance = direction.magnitude;
 
-            if (Enemy.Value.SkillModule.HasAvailableSkill(distance))
+            if (Enemy.Value.SkillModule.HasSkill() &&
+                Enemy.Value.SkillModule.HasAvailableSkill(distance))
                 return false;
 
             return distance <= Enemy.Value.EnemyData.AttackRange;
