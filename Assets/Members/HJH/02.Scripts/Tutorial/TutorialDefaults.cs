@@ -112,6 +112,10 @@ namespace Assets.Members.HJH._02.Scripts.Tutorial
                 bind,
                 ultimate,
                 wave,
+                Step<HealStep>().Configure(
+                    "체력 회복",
+                    "체력은 다음 방으로 넘어가도 <b>그대로 남습니다.</b>\n포탈 옆 <b>회복 재단</b>에서 골드를 내면 잃은 체력만큼 회복합니다. (골드 1 = 체력 1)")
+                    .Goal("화살표를 따라가 {F} 로 체력 회복하기"),
                 Step<InfoStep>().Configure(
                     "훈련 완료",
                     "수고하셨습니다!\n원정에서 <b>죽거나 보스를 잡으면</b> 소울을 받습니다. 캐릭터 선택 화면의 <b>아웃 업그레이드</b>에서 더 강해지세요.",

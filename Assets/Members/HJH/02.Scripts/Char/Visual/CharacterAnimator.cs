@@ -23,9 +23,11 @@ namespace Assets.Members.HJH._02.Scripts.Char.Visual
         private static readonly int MoveX = Animator.StringToHash("MoveX");
         private static readonly int MoveY = Animator.StringToHash("MoveY");
         private const string UpperLayerName = "Upper";
+        private const string CastLayerName = "Cast";
 
         public enum GunHold { None, Idle, Run, Shoot, Aim }
         public GunHold Hold { get; private set; }
+        public bool LeftHandBusy { get; private set; }
         private float _lastShot = -10f;
 
         [SerializeField, Tooltip("쏘고 나서 이 시간 동안은 견착 자세 유지")] private float shootHold = 0.8f;
@@ -52,6 +54,8 @@ namespace Assets.Members.HJH._02.Scripts.Char.Visual
         private readonly WeaponVisualTracker _weapon = new();
         private readonly Track _base = new() { Layer = 0 };
         private readonly Track _upper = new() { Layer = -1 };
+        private readonly Track _cast = new() { Layer = -1 };
+        private bool _castFresh;
         private bool _attackRequested;
         private bool _passiveShotRequested;
         private bool _hitRequested;
@@ -123,8 +127,10 @@ namespace Assets.Members.HJH._02.Scripts.Char.Visual
             if (animator == null || animator.runtimeAnimatorController == null)
             {
                 Hold = GunHold.None;
+                LeftHandBusy = false;
                 _base.Reset();
                 _upper.Reset();
+                _cast.Reset();
                 return;
             }
 
@@ -134,6 +140,7 @@ namespace Assets.Members.HJH._02.Scripts.Char.Visual
             if (!_player.IsAlive)
             {
                 Hold = GunHold.None;
+                LeftHandBusy = false;
                 PlayDead(animator);
                 return;
             }
@@ -142,6 +149,7 @@ namespace Assets.Members.HJH._02.Scripts.Char.Visual
                 _dead = false;
                 _base.Reset();
                 _upper.Reset();
+                _cast.Reset();
             }
 
             if (_hasAttackSpeed)
@@ -156,6 +164,20 @@ namespace Assets.Members.HJH._02.Scripts.Char.Visual
             _attackRequested = false;
             _passiveShotRequested = false;
             _hitRequested = false;
+
+            bool castOnLayer = action != 0 && IsCast(action) && _cast.Layer >= 0 && animator.HasState(_cast.Layer, action);
+            if (castOnLayer)
+            {
+                if (_castFresh)
+                    Play(animator, _cast, action, true);
+                else
+                    Drive(animator, _cast, action, true);
+                action = 0;
+            }
+            _castFresh = false;
+            UpdateCastLayer(animator, castOnLayer);
+            if (LeftHandBusy)
+                _lastShot = Time.time;
 
             bool upperAttack = (action == Attack || action == PassiveShot || action == Hit) && _upper.Layer >= 0 && animator.HasState(_upper.Layer, action);
             if (upperAttack && action == Attack && _base.OneShot && _base.Playing == PassiveShot)
@@ -183,10 +205,31 @@ namespace Assets.Members.HJH._02.Scripts.Char.Visual
             Hold = HoldFor(locomotion, false);
         }
 
+        private bool IsCast(int state) => state == Skill || _startAt.ContainsKey(state);
+
+        private void UpdateCastLayer(Animator animator, bool requested)
+        {
+            if (_cast.Layer < 0)
+            {
+                LeftHandBusy = false;
+                return;
+            }
+
+            bool active = _cast.OneShot && !Finished(animator, _cast.Layer);
+            if (!active && _cast.OneShot && !requested)
+                _cast.Reset();
+            float step = fade > 0f ? Time.deltaTime / fade : 1f;
+            float weight = Mathf.MoveTowards(animator.GetLayerWeight(_cast.Layer), active ? 1f : 0f, step);
+            animator.SetLayerWeight(_cast.Layer, weight);
+            LeftHandBusy = weight > 0.01f;
+        }
+
         private GunHold HoldFor(int locomotion, bool fullBody)
         {
             if (fullBody)
                 return GunHold.None;
+            if (LeftHandBusy)
+                return GunHold.Aim;
             if (_upper.Layer >= 0 && _upper.OneShot && _upper.Playing == Hit)
                 return GunHold.None;
             bool shooting = _upper.Layer >= 0 && _upper.OneShot && (_upper.Playing == Attack || _upper.Playing == PassiveShot);
@@ -203,6 +246,9 @@ namespace Assets.Members.HJH._02.Scripts.Char.Visual
             _castRequested = null;
             if (_upper.Layer >= 0)
                 animator.SetLayerWeight(_upper.Layer, Mathf.MoveTowards(animator.GetLayerWeight(_upper.Layer), 0f, Time.deltaTime / Mathf.Max(0.01f, fade)));
+            if (_cast.Layer >= 0)
+                animator.SetLayerWeight(_cast.Layer, 0f);
+            _cast.Reset();
             if (_dead)
                 return;
 
@@ -220,8 +266,10 @@ namespace Assets.Members.HJH._02.Scripts.Char.Visual
             _hasAttackSpeed = HasFloat(animator, AttackSpeed);
             _hasMoveDir = HasFloat(animator, MoveX) && HasFloat(animator, MoveY);
             _upper.Layer = animator.GetLayerIndex(UpperLayerName);
+            _cast.Layer = animator.GetLayerIndex(CastLayerName);
             _base.Reset();
             _upper.Reset();
+            _cast.Reset();
         }
 
         private static bool HasFloat(Animator animator, int hash)
@@ -256,6 +304,7 @@ namespace Assets.Members.HJH._02.Scripts.Char.Visual
             {
                 SkillData data = _castRequested;
                 _castRequested = null;
+                _castFresh = true;
                 return CastState(animator, data);
             }
 
@@ -295,7 +344,7 @@ namespace Assets.Members.HJH._02.Scripts.Char.Visual
             if (entry == null || string.IsNullOrEmpty(entry.state))
                 return Skill;
             int hash = Animator.StringToHash(entry.state);
-            if (!animator.HasState(0, hash))
+            if (!animator.HasState(0, hash) && !(_cast.Layer >= 0 && animator.HasState(_cast.Layer, hash)))
                 return Skill;
             _startAt[hash] = Mathf.Max(0f, entry.release - entry.lead);
             return hash;

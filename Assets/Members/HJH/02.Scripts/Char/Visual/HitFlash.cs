@@ -20,7 +20,7 @@ namespace Assets.Members.HJH._02.Scripts.Char.Visual
 
         public static void Flash(Component target, Color color, float duration = 0.12f)
         {
-            if (target == null || Material == null)
+            if (target == null || Material == null || target.TryGetComponent(out Dissolve _))
                 return;
 
             if (!target.TryGetComponent(out HitFlash flash))

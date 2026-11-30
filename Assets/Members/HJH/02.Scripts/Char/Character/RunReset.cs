@@ -14,6 +14,7 @@ namespace Assets.Members.HJH._02.Scripts.Char.Character
             SkillUpgradeService.ResetRun();
             RunStats.Reset();
             RunSoul.Reset();
+            RunHealth.Reset();
 
             MapUI map = Object.FindFirstObjectByType<MapUI>(FindObjectsInactive.Include);
             if (map != null)

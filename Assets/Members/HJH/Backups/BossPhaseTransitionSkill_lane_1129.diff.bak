@@ -1,0 +1,50 @@
+diff --git a/Assets/Members/JJH/02_Scripts/Agents/Enemies/SkillSystem/Skills/BossSkills/BossPhaseTransitionSkill.cs b/Assets/Members/JJH/02_Scripts/Agents/Enemies/SkillSystem/Skills/BossSkills/BossPhaseTransitionSkill.cs
+index a4c20b8e..33d3093a 100644
+--- a/Assets/Members/JJH/02_Scripts/Agents/Enemies/SkillSystem/Skills/BossSkills/BossPhaseTransitionSkill.cs
++++ b/Assets/Members/JJH/02_Scripts/Agents/Enemies/SkillSystem/Skills/BossSkills/BossPhaseTransitionSkill.cs
+@@ -21,13 +21,26 @@ namespace Members.JJH._02_Scripts.Agents.Enemies.SkillSystem.Skills.BossSkills
+         [SerializeField] private float rootRepeatDelay = 1.5f;
+ 
+         private PoolInitializer _poolInitializer;
++        private Quaternion _laneRotation;
++        private Vector3 _spawnLocal;
++
++        public override void Initialize(AbstractEnemy owner, EnemySkillModule skillModule)
++        {
++            base.Initialize(owner, skillModule);
++            _laneRotation = Quaternion.Euler(0f, owner.transform.eulerAngles.y, 0f);
++            _spawnLocal = rootSpawnPoint != null
++                ? Quaternion.Inverse(_laneRotation) * (rootSpawnPoint.position - owner.transform.position)
++                : Vector3.zero;
++        }
++
++        private Vector3 SpawnPoint(Vector3 origin) => origin + _laneRotation * _spawnLocal;
+ 
+         protected override IEnumerator Execute()
+         {
+             if (!IsTransition || Boss == null)
+                 yield break;
+ 
+-            Quaternion rotation = _enemy.transform.rotation;
++            Quaternion rotation = _laneRotation;
+             Vector3 origin = _enemy.transform.position;
+             int safeLane = Random.Range(0, rootCount);
+ 
+@@ -75,7 +88,7 @@ namespace Members.JJH._02_Scripts.Agents.Enemies.SkillSystem.Skills.BossSkills
+                     continue;
+ 
+                 float offset = (i - (rootCount - 1) * 0.5f) * laneWidth;
+-                Vector3 center = rootSpawnPoint.position + right * offset + forward * (range * 0.5f);
++                Vector3 center = SpawnPoint(origin) + right * offset + forward * (range * 0.5f);
+ 
+                 _skillModule.AreaVisualizer.Show(AttackArea.Box(AttackAreaKind.EnemyWarning,
+                     center, rotation, new Vector3(laneWidth, 0f, range), SkillSetting.PrepareTime));
+@@ -96,7 +109,7 @@ namespace Members.JJH._02_Scripts.Agents.Enemies.SkillSystem.Skills.BossSkills
+                     continue;
+ 
+                 float offset = (i - (rootCount - 1) * 0.5f) * rootWidth;
+-                Vector3 position = rootSpawnPoint.position + right * offset;
++                Vector3 position = SpawnPoint(origin) + right * offset;
+ 
+                 if (_poolInitializer == null)
+                     _poolInitializer = FindFirstObjectByType<PoolInitializer>();

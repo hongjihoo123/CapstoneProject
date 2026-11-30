@@ -18,6 +18,7 @@ namespace Assets.Members.HJH._02.Scripts.Char.Character
         private float _hitAt;
         private int _shot;
         private bool _prepared;
+        private bool _lockLogged;
 
         private static readonly float[] ShotTimes = { 1.4f, 2.6f, 3.5f, 6.8f };
 
@@ -58,9 +59,22 @@ namespace Assets.Members.HJH._02.Scripts.Char.Character
                     return;
                 }
 
+                if (_boss && UiFocusService.IsUiFocused)
+                {
+                    if (!_lockLogged)
+                    {
+                        _lockLogged = true;
+                        Debug.Log($"[ResultDemo] 인트로 중 t={t:0.0} 조작가능={player.ControlFsm.IsGameplayAlive}");
+                        Shoot("intro");
+                    }
+                    return;
+                }
+
                 if (_boss && !_prepared)
                 {
                     _prepared = true;
+                    _start = Time.unscaledTime - 2f;
+                    Debug.Log($"[ResultDemo] 인트로 끝 t={t:0.0} 조작가능={player.ControlFsm.IsGameplayAlive} 커서={Cursor.lockState}");
                     boss.Health.TakeDamage(boss.Health.CurrentHealth * 0.6f);
                     return;
                 }

@@ -11,3 +11,6 @@
 *.physicsMaterial2D   merge=unityyamlmerge
 *.meta                merge=unityyamlmerge
 LightingData.asset    binary
+
+# 동적 TMP 폰트는 자동 병합하면 글자가 깨지므로 한쪽을 통째로 고름
+*SDF.asset -merge

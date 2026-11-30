@@ -26,7 +26,7 @@ namespace Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module.ElementSkill
             IDamageable first = Nearest(cast, cursor, aimAssist, null);
             if (first == null)
             {
-                Vector3 from = cast.Position + Vector3.up * 1.1f;
+                Vector3 from = cast.Muzzle;
                 Fx.Beam(from, cursor + Vector3.up * 0.3f, cast.Color, beamWidth * 0.7f, 0.15f);
                 cast.PlayImpact(cast.Ground(cursor), 0.6f);
                 cast.Feel(0);
@@ -84,7 +84,7 @@ namespace Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module.ElementSkill
                 _skill = skill;
                 _cast = cast;
                 _next = first;
-                _from = cast.Position + Vector3.up * 1.1f;
+                _from = cast.Muzzle;
             }
 
             public bool Tick(float deltaTime)
