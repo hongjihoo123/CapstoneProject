@@ -9,7 +9,7 @@ namespace Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module.Gunner
     [CreateAssetMenu(menuName = "Skill/Gunner/Dash Blast")]
     public class DashBlastSkillData : SkillData
     {
-        [Header("대쉬")]
+        [Header("대시")]
         [SerializeField] private float dashSpeed = 24f;
         [SerializeField] private float dashTime = 0.18f;
 
@@ -41,7 +41,7 @@ namespace Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module.Gunner
         public override void DescribeStats(System.Collections.Generic.List<SkillStat> stats)
         {
             stats.Add(new SkillStat("피해량", $"{damage:0}"));
-            stats.Add(new SkillStat("대쉬 거리", $"{dashSpeed * dashTime:0.#}m"));
+            stats.Add(new SkillStat("대시 거리", $"{dashSpeed * dashTime:0.#}m"));
             stats.Add(new SkillStat("충격포", $"{blastRange:0.#}m / {blastAngle:0}°"));
             base.DescribeStats(stats);
         }

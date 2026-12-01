@@ -91,7 +91,10 @@ namespace Assets.Members.HJH._02.Scripts.UI
                 }
 
                 if (_seenAlive)
+                {
                     RunSoul.Settle();
+                    FirstRunReward.Pay();
+                }
 
                 if (_deadSince < 0f)
                     _deadSince = Time.unscaledTime;

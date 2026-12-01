@@ -23,6 +23,7 @@ namespace HJH.EditorTools
             Backup();
             Apply(TutorialDefaults.PickName, TutorialDefaults.CreatePick());
             Apply(TutorialDefaults.StageName, TutorialDefaults.CreateStage(dummy));
+            Apply(TutorialDefaults.UpgradeName, TutorialDefaults.CreateUpgrade());
             AssetDatabase.SaveAssets();
         }
 

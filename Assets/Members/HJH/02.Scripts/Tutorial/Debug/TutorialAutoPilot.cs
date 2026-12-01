@@ -207,12 +207,31 @@ namespace Assets.Members.HJH._02.Scripts.Tutorial
                         {
                             if (ctx.TryGetSlotFor(element, out SkillSlotId slot))
                                 yield return Cast(ctx, slot);
-                            yield return Wait(1.0f);
+                            yield return Wait(0.4f);
+                            Shot($"combo_{element}");
+                            yield return Wait(0.6f);
                         }
                         Log($"  콤보 성공 수={ctx.CombosLanded}");
                     }
-                    yield return KillTargets(ctx);
-                    yield return Wait(2f);
+                    yield return Wait(2.5f);
+                    break;
+
+                case HealStep:
+                {
+                    var shrine = FindFirstObjectByType<Quest.HealShrine>();
+                    if (shrine != null && ctx.Player != null)
+                        ctx.Player.Teleport(shrine.transform.position + new Vector3(-1.5f, 0.3f, -1.5f));
+                    yield return Wait(1.5f);
+                    Shot("heal_near");
+                    shrine?.TryHeal();
+                    yield return Wait(1.5f);
+                    break;
+                }
+
+                case InfoStep:
+                    yield return Wait(1f);
+                    ctx.Input.DebugPress(confirm: true);
+                    yield return Wait(1f);
                     break;
 
                 case ComboBindStep:

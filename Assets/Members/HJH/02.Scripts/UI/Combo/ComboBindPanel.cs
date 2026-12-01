@@ -600,7 +600,7 @@ namespace Assets.Members.HJH._02.Scripts.UI
 
             _saved = true;
             Refresh(null);
-            ShowMessage("바인딩 완료!", Good);
+            ShowMessage("저장됨", Good);
             DOVirtual.DelayedCall(0.5f, Close).SetUpdate(true);
             return true;
         }

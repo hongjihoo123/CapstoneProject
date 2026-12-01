@@ -10,7 +10,13 @@ namespace Assets.Members.HJH._02.Scripts.Tutorial
     [CreateAssetMenu(menuName = "HJH/Tutorial/Step - Combo", fileName = "Step_Combo")]
     public class ComboStep : TargetPracticeStep
     {
+        [SerializeField, Min(1)] private int repeats = 3;
+        [SerializeField, Min(0.2f)] private float refreshDelay = 1.2f;
+
         [System.NonSerialized] private int _start;
+        [System.NonSerialized] private int _seen;
+        [System.NonSerialized] private float _refreshAt;
+        [System.NonSerialized] private float _respawnAt;
         [System.NonSerialized] private string _comboLine;
         [System.NonSerialized] private ElementComboBook.Recipe _recipe;
 
@@ -20,30 +26,58 @@ namespace Assets.Members.HJH._02.Scripts.Tutorial
 
         public override void Begin(TutorialContext ctx)
         {
-            _start = ctx.CombosLanded;
+            _start = _seen = ctx.CombosLanded;
+            _refreshAt = _respawnAt = 0f;
             _comboLine = TryPick(ctx, out _recipe) ? Describe(ctx, _recipe) : "";
             base.Begin(ctx);
         }
 
-        public override bool IsResumeInput(TutorialContext ctx) => ctx.Input.ConfirmPressed;
-
-        public override bool IsDone(TutorialContext ctx) => ctx.CombosLanded > _start && TargetDown;
-
-        public override string Progress(TutorialContext ctx)
+        public override bool IsDone(TutorialContext ctx)
         {
-            if (ctx.CombosLanded > _start)
-                return TargetDown ? "<color=#D6B878>콤보 성공!</color>" : "<color=#D6B878>콤보 성공!</color>   ·   " + TargetProgress;
+            if (ctx.CombosLanded - _start >= repeats)
+                return true;
 
-            if (ctx.Hud != null && ctx.Hud.TryGetNextCombo(out ElementType next, out ElementComboBook.Recipe combo, out int progress))
-                return $"{combo.Name} {progress}/{combo.Length}   다음 {TutorialContext.Key(TutorialContext.PrettyKey(ctx.Hud.KeyFor(next)))}";
-            return _comboLine;
+            RefreshAfterAttempt(ctx);
+            RespawnTarget(ctx);
+            return false;
         }
 
-        public override string GoalText(TutorialContext ctx)
+        private void RefreshAfterAttempt(TutorialContext ctx)
         {
-            string goal = base.GoalText(ctx);
-            return string.IsNullOrEmpty(_comboLine) ? goal : _comboLine + "   " + goal;
+            bool idle = ctx.Hud.ComboInputs.Count == 0;
+            if (ctx.CombosLanded != _seen)
+            {
+                _seen = ctx.CombosLanded;
+                _refreshAt = Time.time + refreshDelay;
+            }
+            else if (_refreshAt > 0f && Time.time >= _refreshAt)
+            {
+                ctx.RefreshCooldowns();
+                _refreshAt = 0f;
+            }
+            else if (_refreshAt <= 0f && idle && Time.frameCount % 30 == 0)
+            {
+                ctx.RefreshCooldowns();
+            }
         }
+
+        private void RespawnTarget(TutorialContext ctx)
+        {
+            if (!TargetDown)
+                _respawnAt = 0f;
+            else if (_respawnAt <= 0f)
+                _respawnAt = Time.time + 1f;
+            else if (Time.time >= _respawnAt)
+            {
+                SpawnPracticeTarget(ctx);
+                _respawnAt = 0f;
+            }
+        }
+
+        public override string Progress(TutorialContext ctx) =>
+            $"{Mathf.Clamp(ctx.CombosLanded - _start, 0, repeats)} / {repeats}";
+
+        public override string GoalText(TutorialContext ctx) => _comboLine;
 
         private static bool TryPick(TutorialContext ctx, out ElementComboBook.Recipe best)
         {
@@ -98,11 +132,10 @@ namespace Assets.Members.HJH._02.Scripts.Tutorial
         private static string Describe(TutorialContext ctx, ElementComboBook.Recipe recipe)
         {
             var sb = new StringBuilder();
-            sb.Append("<color=#E8EFF7>").Append(recipe.Name).Append("</color>  ");
             for (int i = 0; i < recipe.Length; i++)
             {
                 if (i > 0)
-                    sb.Append(" → ");
+                    sb.Append("  ›  ");
                 ElementType element = recipe.Sequence[i];
                 sb.Append(ElementComboBook.KoreanName(element)).Append(' ')
                   .Append(TutorialContext.Key(TutorialContext.PrettyKey(ctx.Hud.KeyFor(element))));

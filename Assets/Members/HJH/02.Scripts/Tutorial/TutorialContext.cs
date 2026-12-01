@@ -399,7 +399,7 @@ namespace Assets.Members.HJH._02.Scripts.Tutorial
             return System.Text.RegularExpressions.Regex.Replace(text, @"\{([^{}]+)\}", m => Key(m.Groups[1].Value));
         }
 
-        public static string Key(string label) => $"<color=#D6B878>[{label}]</color>";
+        public static string Key(string label) => $"<color=#F2C14E><b>{label}</b></color>";
 
         internal void Dispose() => HoldStageSpawners(false);
 

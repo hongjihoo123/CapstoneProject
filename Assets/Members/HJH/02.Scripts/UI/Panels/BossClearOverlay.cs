@@ -85,6 +85,7 @@ namespace Assets.Members.HJH._02.Scripts.UI
                 return;
 
             RunSoul.Settle();
+            FirstRunReward.Pay();
             if (screen == null)
                 return;
 

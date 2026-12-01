@@ -41,13 +41,6 @@ namespace Assets.Members.HJH._02.Scripts.Tutorial
             return _healed;
         }
 
-        public override string Progress(TutorialContext ctx)
-        {
-            if (_shrine != null && _shrine.PlayerNear)
-                return TutorialContext.Key("F") + " 골드로 체력 회복";
-            return "화살표 쪽 회복 재단으로 가세요";
-        }
-
         public override void End(TutorialContext ctx)
         {
             HealShrine.Healed -= OnHealed;

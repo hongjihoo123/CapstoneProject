@@ -32,6 +32,11 @@ namespace Assets.Members.HJH._02.Scripts.Tutorial
             if (!spawnTarget)
                 return;
 
+            SpawnPracticeTarget(ctx);
+        }
+
+        protected void SpawnPracticeTarget(TutorialContext ctx)
+        {
             _target = ctx.SpawnTarget(targetPrefab, targetDistance, stationary);
             _hadTarget = _target != null;
             if (_hadTarget)
@@ -39,8 +44,6 @@ namespace Assets.Members.HJH._02.Scripts.Tutorial
         }
 
         protected bool TargetDown => !_hadTarget || _target == null || !_target.IsAlive;
-
-        protected string TargetProgress => _hadTarget ? (TargetDown ? "<color=#D6B878>처치 완료</color>" : "적 처치 0 / 1") : null;
 
         public override void End(TutorialContext ctx)
         {

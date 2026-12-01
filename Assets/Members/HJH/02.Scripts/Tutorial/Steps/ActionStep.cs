@@ -55,18 +55,13 @@ namespace Assets.Members.HJH._02.Scripts.Tutorial
 
         public override string Progress(TutorialContext ctx)
         {
-            int used = Mathf.Min(Used(ctx), uses);
-            string use = used >= uses ? "<color=#D6B878>사용 완료</color>" : $"사용 {used} / {uses}";
-
-            if (kind == ActionKind.Skill && used < uses && ctx.Hud != null)
+            if (kind == ActionKind.Skill && Used(ctx) < uses && ctx.Hud != null)
             {
                 var info = ctx.Hud.GetSlot(slot);
                 if (!info.IsReady && info.CooldownRemaining > 0f)
-                    use = $"준비 중 {info.CooldownRemaining:0.0}s";
+                    return $"{info.CooldownRemaining:0.0}초";
             }
-
-            string target = TargetProgress;
-            return target != null ? $"{use}   ·   {target}" : use;
+            return null;
         }
     }
 }

@@ -157,7 +157,7 @@ namespace Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module.ElementSkill
                     SelfEffectKind.AttackSpeed => new SkillStat("공격 속도", $"+{e.value:0}% · {e.duration:0.#}초"),
                     SelfEffectKind.Damage => new SkillStat("공격력", $"+{e.value:0}% · {e.duration:0.#}초"),
                     SelfEffectKind.CooldownSpeed => new SkillStat("쿨타임 가속", $"+{e.value:0}% · {e.duration:0.#}초"),
-                    SelfEffectKind.DashCharge => new SkillStat("대쉬 충전", $"{e.value:0}회"),
+                    SelfEffectKind.DashCharge => new SkillStat("대시 충전", $"{e.value:0}회"),
                     SelfEffectKind.Shield => new SkillStat("쉴드", $"{e.value:0}"),
                     SelfEffectKind.Vulnerability => new SkillStat("받는 피해", $"+{e.value:0}% · {e.duration:0.#}초"),
                     _ => default

@@ -24,7 +24,11 @@ namespace Assets.Members.HJH._02.Scripts.Tutorial
         private static void TryStart()
         {
             if (!TutorialSession.Active)
+            {
+                if (UpgradeHint.Pending && Object.FindFirstObjectByType<CharacterPickScreen>() != null)
+                    TutorialDirector.Run(TutorialDefaults.Load(TutorialDefaults.UpgradeName));
                 return;
+            }
 
             if (Object.FindFirstObjectByType<CharacterPickScreen>() != null)
             {
