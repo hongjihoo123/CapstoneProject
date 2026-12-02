@@ -1,0 +1,88 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46871d6ce18b1d5418c101714a6f411b, type: 3}
+  m_Name: BossFxSet
+  m_EditorClassIdentifier: Assembly-CSharp::HJH.Fx.BossFxSet
+  hits:
+  - {fileID: 1926305397481244310, guid: 5ed0999bc13602a45a222d8e636a0e62, type: 3}
+  - {fileID: 4920878497093666579, guid: 1f3f5ccc213439547a5d59fb515e6644, type: 3}
+  - {fileID: 1027567854745620253, guid: dbe9af63fe23b1944af9a205568b6494, type: 3}
+  criticalHit: {fileID: 6078858115814217112, guid: 17d6579e1168c0942a7c2a1b3c4f7e54, type: 3}
+  hitInterval: 0.07
+  breakBurst: {fileID: 6442493313880225781, guid: 96e172ff8cbb04e43bb8e4063dc53c9d, type: 3}
+  rageBurst: {fileID: 592891236498276390, guid: 351407c191313b847bcce3f16ce7ecd3, type: 3}
+  rageAura: {fileID: 5866047042751824490, guid: e612d50f5754437478ee1171eeedde5f, type: 3}
+  rootEruption: {fileID: 7560634895817080963, guid: 49e884c8f9661d64fb2bd51929a7d900, type: 3}
+  deathPops:
+  - {fileID: 8484837046436416758, guid: f1804432b64523443bb2a7df582560e2, type: 3}
+  - {fileID: 1487016740567507085, guid: 030e8272b67b0da48abd5938f682dd78, type: 3}
+  - {fileID: 843909054297716043, guid: 374e063ef9302ff45a0908c1adfb87a6, type: 3}
+  deathFinale: {fileID: 1150443965273514236, guid: 73420ec3f3875d24fab77723d063a4ac, type: 3}
+  awakenAura: {fileID: 7353484663945805609, guid: 1ee5d8d4a92409244807d3a6f9303a12, type: 3}
+  awakenStop: 8.6
+  intro:
+  - time: 0.7
+    prefab: {fileID: 7532689591664526367, guid: 61c964c6b277ac34986c5c48017aa392, type: 3}
+    offset: {x: 0, y: 0, z: 0}
+    scale: 1
+    ringCount: 0
+    ringRadius: 0
+    shake: 0.15
+  - time: 2.2
+    prefab: {fileID: 7532689591664526367, guid: 61c964c6b277ac34986c5c48017aa392, type: 3}
+    offset: {x: 0, y: 0, z: 0}
+    scale: 0.8
+    ringCount: 5
+    ringRadius: 5
+    shake: 0.2
+  - time: 3.8
+    prefab: {fileID: 7560634895817080963, guid: 49e884c8f9661d64fb2bd51929a7d900, type: 3}
+    offset: {x: 0, y: 0, z: 0}
+    scale: 0.55
+    ringCount: 3
+    ringRadius: 7.5
+    shake: 0.3
+  - time: 5.2
+    prefab: {fileID: 7532689591664526367, guid: 61c964c6b277ac34986c5c48017aa392, type: 3}
+    offset: {x: 0, y: 0, z: 0}
+    scale: 1.3
+    ringCount: 6
+    ringRadius: 4
+    shake: 0.35
+  - time: 6.7
+    prefab: {fileID: 4293996407889209794, guid: 109554818ce7b9d4195458fcaed5c76e, type: 3}
+    offset: {x: 0, y: 2.5, z: 0}
+    scale: 1
+    ringCount: 0
+    ringRadius: 0
+    shake: 0.1
+  - time: 7.75
+    prefab: {fileID: 6084090620373855623, guid: fe89b94c5cf6aee4eb94e48be66b7a60, type: 3}
+    offset: {x: 0, y: 0, z: 0}
+    scale: 1
+    ringCount: 0
+    ringRadius: 0
+    shake: 0.9
+  - time: 7.8
+    prefab: {fileID: 7560634895817080963, guid: 49e884c8f9661d64fb2bd51929a7d900, type: 3}
+    offset: {x: 0, y: 0, z: 0}
+    scale: 0.7
+    ringCount: 5
+    ringRadius: 8.5
+    shake: 0
+  - time: 8.5
+    prefab: {fileID: 6442493313880225781, guid: 96e172ff8cbb04e43bb8e4063dc53c9d, type: 3}
+    offset: {x: 0, y: 0, z: 0}
+    scale: 0.55
+    ringCount: 0
+    ringRadius: 0
+    shake: 0.45

@@ -203,19 +203,75 @@ namespace Assets.Members.HJH._02.Scripts.Tutorial
                     if (recipe.Sequence != null)
                     {
                         Log($"  콤보 {recipe.Name} 시도");
+                        var usedSlots = new System.Collections.Generic.List<SkillSlotId>();
                         foreach (ElementType element in recipe.Sequence)
                         {
-                            if (ctx.TryGetSlotFor(element, out SkillSlotId slot))
+                            if (SlotFor(ctx, element, usedSlots, out SkillSlotId slot))
+                            {
+                                usedSlots.Add(slot);
                                 yield return Cast(ctx, slot);
-                            yield return Wait(1.0f);
+                            }
+                            yield return Wait(0.4f);
+                            Shot($"combo_{element}");
+                            yield return Wait(0.6f);
                         }
                         Log($"  콤보 성공 수={ctx.CombosLanded}");
                     }
-                    yield return KillTargets(ctx);
-                    yield return Wait(2f);
+                    yield return Wait(2.5f);
                     break;
 
-                case ComboBindStep:
+                case SkillStatueStep:
+                {
+                    var swap = FindFirstObjectByType<SkillSwap.SkillSwapInteractor>();
+                    SkillSlotId[] targets = { SkillSlotId.Basic1, SkillSlotId.Basic2 };
+                    int next = 0;
+                    foreach (SkillSwap.SkillPickup pickup in new System.Collections.Generic.List<SkillSwap.SkillPickup>(SkillSwap.SkillPickup.All))
+                    {
+                        if (swap == null || pickup.Skill == null || next >= targets.Length)
+                            break;
+                        if (!pickup.Skill.TryGetElement(out ElementType e) || (e != ElementType.Electric && e != ElementType.Earth))
+                            continue;
+                        ctx.Player.Teleport(pickup.transform.position + new Vector3(-1f, 0.3f, -1f));
+                        yield return Wait(0.8f);
+                        Shot("statue_near");
+                        swap.DebugSwap(pickup, targets[next++]);
+                        yield return Wait(0.8f);
+                    }
+                    break;
+                }
+
+                case FinisherStep:
+                {
+                    var chain = FindFirstObjectByType<Element.ElementComboChain>();
+                    chain?.GetType().GetMethod("TryArm", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)?.Invoke(chain, null);
+                    yield return Wait(0.6f);
+                    Shot("finisher_armed");
+                    yield return Cast(ctx, SkillSlotId.Weapon);
+                    yield return Wait(0.8f);
+                    yield return KillTargets(ctx);
+                    yield return Wait(1.2f);
+                    break;
+                }
+
+                case HealStep:
+                {
+                    var shrine = FindFirstObjectByType<Quest.HealShrine>();
+                    if (shrine != null && ctx.Player != null)
+                        ctx.Player.Teleport(shrine.transform.position + new Vector3(-1.5f, 0.3f, -1.5f));
+                    yield return Wait(1.5f);
+                    Shot("heal_near");
+                    shrine?.TryHeal();
+                    yield return Wait(1.5f);
+                    break;
+                }
+
+                case InfoStep:
+                    yield return Wait(1f);
+                    ctx.Input.DebugPress(confirm: true);
+                    yield return Wait(1f);
+                    break;
+
+                case ComboBindStep binder:
                 {
                     var station = FindFirstObjectByType<Element.ComboBindStation>();
                     if (station != null && ctx.Player != null)
@@ -227,8 +283,8 @@ namespace Assets.Members.HJH._02.Scripts.Tutorial
                     {
                         while (panel.Sequence.Count > 0)
                             panel.RemoveLast();
-                        panel.Add(ElementType.Fire);
-                        panel.Add(ElementType.Water);
+                        foreach (ElementType e in binder.Recommended)
+                            panel.Add(e);
                         Shot("combo_bind");
                         yield return Wait(0.5f);
                         Log($"  콤보 바인딩 저장 {panel.Save()}");
@@ -251,6 +307,27 @@ namespace Assets.Members.HJH._02.Scripts.Tutorial
                     yield return null;
                     break;
             }
+        }
+
+        private static bool SlotFor(TutorialContext ctx, ElementType element, System.Collections.Generic.List<SkillSlotId> used, out SkillSlotId found)
+        {
+            SkillStateModule skills = ctx.Player != null ? ctx.Player.SkillFsm : null;
+            found = default;
+            bool any = false;
+            foreach (SkillSlotId slot in SkillSlots.All)
+            {
+                SkillData skill = skills != null ? skills.GetSkill(slot) : null;
+                if (skill == null || !skill.TryGetElement(out ElementType e) || e != element)
+                    continue;
+                if (!any || !used.Contains(slot))
+                {
+                    found = slot;
+                    any = true;
+                    if (!used.Contains(slot))
+                        break;
+                }
+            }
+            return any;
         }
 
         private IEnumerator Cast(TutorialContext ctx, SkillSlotId slot)

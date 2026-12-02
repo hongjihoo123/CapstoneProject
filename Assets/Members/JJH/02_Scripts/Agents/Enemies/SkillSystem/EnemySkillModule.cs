@@ -72,6 +72,9 @@ namespace Members.JJH._02_Scripts.Agents.Enemies.SkillSystem
             _wasSkillUsing = isSkillUsing;
         }
 
+        public bool HasSkill()
+                => _skillDict.Count > 0;
+
         public IEnemySkill GetTransitionSkill()
         {
             return _skillDict.Values.FirstOrDefault(skill => skill is ITransitionSkill);

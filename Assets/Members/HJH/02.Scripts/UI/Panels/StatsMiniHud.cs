@@ -62,8 +62,11 @@ namespace Assets.Members.HJH._02.Scripts.UI
         [SerializeField, Tooltip("공격/방어/이동 제목 줄 (펼쳤을 때만)")] private GameObject[] groupObjects;
         [SerializeField, Tooltip("Ctrl 전체 보기 안내 (접혔을 때만)")] private GameObject hint;
 
+        [SerializeField, Tooltip("펼쳤을 때만 켜지는 어두운 바탕")] private GameObject backdrop;
+
         private bool _expanded;
         private bool _listening;
+        private int _restingIndex = -1;
 
         private void Awake() => Apply(false);
 
@@ -150,7 +153,43 @@ namespace Assets.Members.HJH._02.Scripts.UI
             }
             if (hint != null)
                 hint.SetActive(!expanded);
+            if (backdrop != null)
+                backdrop.SetActive(expanded);
+            BringToFront(expanded);
         }
+
+        private void BringToFront(bool front)
+        {
+            if (front && _restingIndex < 0)
+            {
+                _restingIndex = transform.GetSiblingIndex();
+                transform.SetAsLastSibling();
+            }
+            else if (!front && _restingIndex >= 0)
+            {
+                transform.SetSiblingIndex(_restingIndex);
+                _restingIndex = -1;
+            }
+        }
+
+#if UNITY_EDITOR
+        public void EnsureBackdrop()
+        {
+            if (backdrop != null)
+                return;
+
+            Image back = HudUiKit.NewImage("Backdrop", transform, HudUiKit.Load("panel_9slice"), new Color(1f, 1f, 1f, 1f), Image.Type.Sliced);
+            back.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            HudUiKit.Stretch(back.rectTransform);
+            back.rectTransform.offsetMin = new Vector2(-18f, -12f);
+            back.rectTransform.offsetMax = new Vector2(8f, 14f);
+            Image fill = HudUiKit.NewImage("Fill", back.transform, null, new Color(0.02f, 0.035f, 0.07f, 0.98f));
+            HudUiKit.Stretch(fill.rectTransform, 3f);
+            back.transform.SetAsFirstSibling();
+            backdrop = back.gameObject;
+            backdrop.SetActive(false);
+        }
+#endif
 
         public bool IsBakeStale
         {
@@ -235,6 +274,7 @@ namespace Assets.Members.HJH._02.Scripts.UI
             HudUiKit.Stretch(hintText.rectTransform);
             hint = hintRow.gameObject;
 
+            EnsureBackdrop();
             _map = null;
             Apply(false);
 #endif

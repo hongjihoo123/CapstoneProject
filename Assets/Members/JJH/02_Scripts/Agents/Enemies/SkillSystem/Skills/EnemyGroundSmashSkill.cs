@@ -36,9 +36,11 @@ namespace Members.JJH._02_Scripts.Agents.Enemies.SkillSystem.Skills
             yield break;
         }
 
+#if UNITY_EDITOR
         protected override void DrawRangeGizmo()
         {
             Gizmos.DrawWireSphere(_enemy.transform.position, SkillSetting.Range);
         }
+#endif
     }
 }

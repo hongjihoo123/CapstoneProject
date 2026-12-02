@@ -566,7 +566,7 @@ namespace Assets.Members.HJH._02.Scripts.UI
 
             comboHint.text = options.Count == 0
                 ? "이 캐릭터는 우클릭/궁극기에 원소가 없어 시작 콤보가 없습니다."
-                : "튜토리얼과 초반에는 이 콤보 하나로 싸웁니다. 효과는 원소마다 정해진 능력치 + 순서 보너스입니다.";
+                : string.Empty;
         }
 
         private RectTransform OutUpgradeButton()
@@ -931,7 +931,7 @@ namespace Assets.Members.HJH._02.Scripts.UI
             HudUiKit.BuildHeader(column, "시작 콤보", ColumnWidth);
 
             TMP_Text guide = HudUiKit.NewText("Guide", column,
-                "우클릭 스킬과 궁극기 원소로 만든 콤보 중 하나를 들고 갑니다.\n게임 중 상점에서 새 콤보를 바인딩할 수 있습니다.", 16f, HudUiKit.Label);
+                "우클릭 + 궁극기", 16f, HudUiKit.Label);
             HudUiKit.Place(guide.rectTransform, new Vector2(0f, 1f), new Vector2(0f, -52f), new Vector2(ColumnWidth, 46f));
 
             const float rowHeight = 116f;

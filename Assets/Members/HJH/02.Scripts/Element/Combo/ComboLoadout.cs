@@ -108,7 +108,7 @@ namespace Assets.Members.HJH._02.Scripts.Element
             }
             if (_bounds.Count >= MaxBound)
             {
-                reason = $"바인딩한 콤보는 {MaxBound}개까지입니다. 위 목록에서 지우고 다시 하세요.";
+                reason = $"만든 콤보는 {MaxBound}개까지. 목록에서 지우고 다시 저장";
                 return false;
             }
             return Gate.CanBind(sequence, out reason);
@@ -155,6 +155,13 @@ namespace Assets.Members.HJH._02.Scripts.Element
 
         public static string EffectOf(string comboName) =>
             _effects.TryGetValue(comboName, out ComboEffect effect) ? effect.Summary() : string.Empty;
+
+        public static string ListEffectOf(string comboName)
+        {
+            string[] parts = EffectOf(comboName).Split(new[] { ", " }, StringSplitOptions.None);
+            return string.Join("\n", Enumerable.Range(0, (parts.Length + 1) / 2)
+                .Select(line => string.Join(", ", parts.Skip(line * 2).Take(2))));
+        }
 
         public static IReadOnlyList<ComboStatBuff.Mod> ModsOf(string comboName) =>
             _effects.TryGetValue(comboName, out ComboEffect effect) ? effect.Total : Array.Empty<ComboStatBuff.Mod>();

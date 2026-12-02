@@ -13,8 +13,6 @@ namespace Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module.Gunner
         [SerializeField] private float chargeTime = 0.3f;
         [SerializeField] private float barrelLength = 2.2f;
         [SerializeField] private float barrelWidth = 0.7f;
-        [SerializeField, Tooltip("Barrel starts this far in front of the player (at the pistols).")]
-        private float barrelOffset = 0.4f;
 
         [Header("Shell")]
         [SerializeField] private float shellSpeed = 35f;
@@ -91,9 +89,7 @@ namespace Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module.Gunner
 
             private (Vector3 start, Vector3 tip) Barrel()
             {
-                Vector3 origin = _context.Transform.position + Vector3.up;
-                GroundTrace.Trace(_context, origin, _direction, _data.barrelOffset, _path);
-                Vector3 start = _path[_path.Count - 1];
+                Vector3 start = SkillMuzzle.Of(_context);
                 GroundTrace.Trace(_context, start, _direction, _data.barrelLength, _path);
                 return (start, _path[_path.Count - 1]);
             }

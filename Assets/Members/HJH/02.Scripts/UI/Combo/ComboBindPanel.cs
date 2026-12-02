@@ -481,7 +481,7 @@ namespace Assets.Members.HJH._02.Scripts.UI
                 break;
             }
             const string gold = "#D6B878";
-            string dot = $"  <color={GrayHex}>·</color>  ";
+            string dot = "   ";
             string Up(string v) => $"<color=#8CF29A>{v}</color>";
             string Down(string v) => $"<color=#FF8C73>{v}</color>";
             string Row(string name, string when, string what) => $"<color={gold}>{name}</color><pos=64>{when}{dot}{what}";
@@ -512,7 +512,7 @@ namespace Assets.Members.HJH._02.Scripts.UI
                 foreach (Mod mod in effect.mods)
                     stats.Add($"{ComboEffect.StatName(mod.stat)} <color=#D6B878>{ComboEffect.Amount(mod)}</color>");
             }
-            return $"<nobr>{Colored(element)}   {string.Join($"  <color={GrayHex}>·</color>  ", stats)}</nobr>";
+            return $"<nobr>{Colored(element)}   {string.Join("   ", stats)}</nobr>";
         }
 
 #if UNITY_EDITOR
@@ -586,7 +586,7 @@ namespace Assets.Members.HJH._02.Scripts.UI
             if (_sequence.Count == 0)
                 return;
             _sequence.Clear();
-            Refresh($"전체 초기화  <color={GrayHex}>·  아래 원소를 눌러 다시 채우세요.</color>");
+            Refresh($"전체 초기화  <color={GrayHex}>아래 원소를 눌러 다시 채우세요.</color>");
         }
 
         public bool Save()
@@ -600,7 +600,7 @@ namespace Assets.Members.HJH._02.Scripts.UI
 
             _saved = true;
             Refresh(null);
-            ShowMessage("바인딩 완료!", Good);
+            ShowMessage("저장됨", Good);
             DOVirtual.DelayedCall(0.5f, Close).SetUpdate(true);
             return true;
         }
@@ -662,7 +662,7 @@ namespace Assets.Members.HJH._02.Scripts.UI
             text.Append($"{Colored(element)} {(added ? "추가" : "취소")}");
             if (own != null && own.mods.Length > 0)
             {
-                text.Append($"  <color={GrayHex}>·</color>  원소 효과 ");
+                text.Append("   원소 효과 ");
                 for (int i = 0; i < own.mods.Length; i++)
                     text.Append(i > 0 ? ", " : "").Append(ComboEffect.Describe(own.mods[i]));
             }
@@ -717,7 +717,7 @@ namespace Assets.Members.HJH._02.Scripts.UI
             totalText.text = total.Length > 0 ? total.ToString() : "효과 없음";
             float seconds = table != null ? table.Duration : 10f;
             totalNoteText.text = table != null && _sequence.Count >= table.MinLength
-                ? $"<color=#D6B878>×{effect.Scale:0.##}</color> ({_sequence.Count}칸)  ·  {seconds:0}초"
+                ? $"<color=#D6B878>×{effect.Scale:0.##}</color> ({_sequence.Count}칸)   {seconds:0}초"
                 : $"{seconds:0}초";
         }
 

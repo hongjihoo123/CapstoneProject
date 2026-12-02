@@ -8,18 +8,17 @@ namespace Assets.Members.HJH._02.Scripts.Tutorial
 {
     public sealed class TutorialView : MonoBehaviour, IUiBake
     {
-        private const float CardWidth = 600f;
-        private static readonly Color Glass = new(0.02f, 0.035f, 0.07f, 0.86f);
+        private const float CardWidth = 560f;
+        private static readonly Color Backing = new(0f, 0f, 0f, 0.42f);
+        private static readonly Color Accent = new(0.95f, 0.76f, 0.31f, 1f);
 
         private TutorialContext _ctx;
 
         [SerializeField] private RectTransform _root;
-        [SerializeField] private Image _dim;
         [SerializeField] private RectTransform _card;
         [SerializeField] private CanvasGroup _cardGroup;
-        [SerializeField] private TMP_Text _tag, _count, _title, _body, _hint, _progress, _skip;
-        [SerializeField] private Image _divider;
-        [SerializeField] private RectTransform _continue;
+        [SerializeField] private Image _back;
+        [SerializeField] private TMP_Text _title, _goal, _progress, _skip;
         [SerializeField] private Image _skipFill;
         [SerializeField] private RectTransform _highlight;
         [SerializeField] private CanvasGroup _highlightGroup;
@@ -27,12 +26,10 @@ namespace Assets.Members.HJH._02.Scripts.Tutorial
         [SerializeField] private RectTransform _edgeArrow;
         [SerializeField] private TMP_Text _edgeDistance;
 
-        private bool _full;
         private RectTransform _anchor;
         private Transform _worldTarget;
         private bool _guideMode;
         private bool _banner;
-        private TutorialStep _step;
         private bool _cardSaved;
         private Vector2 _cardAnchor, _cardPivot, _cardPosition;
 
@@ -55,14 +52,11 @@ namespace Assets.Members.HJH._02.Scripts.Tutorial
         public void Detach()
         {
             Hide();
-            SetPaused(false);
             _ctx = null;
             if (_guidePoint != null)
                 Destroy(_guidePoint.gameObject);
             gameObject.SetActive(false);
         }
-
-        public void OnContinueClicked() => _ctx?.Input.Click();
 
         [ContextMenu("레이아웃 굽기 (자식 다시 만들기)")]
         public void BakeLayout()
@@ -81,9 +75,6 @@ namespace Assets.Members.HJH._02.Scripts.Tutorial
                 gameObject.AddComponent<GraphicRaycaster>();
             _root = (RectTransform)transform;
 
-            _dim = HudUiKit.NewImage("Dim", _root, null, new Color(0f, 0.005f, 0.02f, 0f));
-            HudUiKit.Stretch(_dim.rectTransform);
-
             BuildHighlight();
             BuildMarker();
             BuildCard();
@@ -95,70 +86,50 @@ namespace Assets.Members.HJH._02.Scripts.Tutorial
 
         private void BuildCard()
         {
-            _card = HudUiKit.NewRect("Card", _root);
-            HudUiKit.Place(_card, new Vector2(0.5f, 1f), new Vector2(0f, -92f), new Vector2(CardWidth, 230f), new Vector2(0.5f, 1f));
+            _card = HudUiKit.NewRect("Objective", _root);
+            HudUiKit.Place(_card, new Vector2(0f, 1f), new Vector2(36f, -150f), new Vector2(CardWidth, 120f), new Vector2(0f, 1f));
             _cardGroup = _card.gameObject.AddComponent<CanvasGroup>();
             _cardGroup.alpha = 0f;
 
-            Image glow = HudUiKit.NewImage("Glow", _card, HudUiKit.Load("soft_glow"), new Color(0.3f, 0.6f, 1f, 0.08f));
-            HudUiKit.Stretch(glow.rectTransform, -60f);
-            Image panel = HudUiKit.NewImage("Panel", _card, HudUiKit.Load("panel_9slice"), Color.white, Image.Type.Sliced);
-            HudUiKit.Stretch(panel.rectTransform);
-            Image back = HudUiKit.NewImage("Glass", _card, null, Glass);
-            HudUiKit.Stretch(back.rectTransform, 2f);
-            back.transform.SetSiblingIndex(panel.transform.GetSiblingIndex());
+            _back = _card.gameObject.AddComponent<Image>();
+            _back.color = Backing;
+            _back.raycastTarget = false;
 
-            Image eye = HudUiKit.NewImage("Eye", _card, HudUiKit.Load("eye_icon"), Color.white);
-            HudUiKit.Place(eye.rectTransform, new Vector2(0f, 1f), new Vector2(22f, -16f), new Vector2(46f, 19f));
+            var layout = _card.gameObject.AddComponent<VerticalLayoutGroup>();
+            layout.padding = new RectOffset(20, 18, 12, 14);
+            layout.spacing = 4f;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = true;
+            layout.childForceExpandHeight = false;
+            var fitter = _card.gameObject.AddComponent<ContentSizeFitter>();
+            fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
-            _tag = HudUiKit.NewText("Tag", _card, "TUTORIAL", 15f, HudUiKit.Cyan, TextAlignmentOptions.MidlineLeft, 6f);
-            HudUiKit.Place(_tag.rectTransform, new Vector2(0f, 1f), new Vector2(76f, -12f), new Vector2(300f, 26f));
-
-            _count = HudUiKit.NewText("Count", _card, "", 16f, HudUiKit.Gold, TextAlignmentOptions.MidlineRight, 2f);
-            HudUiKit.Place(_count.rectTransform, new Vector2(1f, 1f), new Vector2(-22f, -12f), new Vector2(64f, 26f));
-
-            _title = HudUiKit.NewText("Title", _card, "", 30f, HudUiKit.Title, TextAlignmentOptions.MidlineLeft, 3f);
-            _title.richText = true;
-            HudUiKit.Place(_title.rectTransform, new Vector2(0f, 1f), new Vector2(22f, -44f), new Vector2(CardWidth - 44f, 42f));
-
-            _progress = HudUiKit.NewText("Progress", _card, "", 18f, HudUiKit.Cyan, TextAlignmentOptions.MidlineRight, 1f);
-            _progress.richText = true;
-            HudUiKit.Place(_progress.rectTransform, new Vector2(1f, 0f), new Vector2(-22f, 12f), new Vector2(360f, 30f));
-
-            _divider = HudUiKit.NewImage("Line", _card, HudUiKit.Load("divider"), new Color(1f, 1f, 1f, 0.45f));
-            HudUiKit.Place(_divider.rectTransform, new Vector2(0f, 1f), new Vector2(22f, -88f), new Vector2(CardWidth - 44f, 12f));
-
-            _body = HudUiKit.NewText("Body", _card, "", 20f, HudUiKit.Label, TextAlignmentOptions.TopLeft);
-            _body.richText = true;
-            _body.textWrappingMode = TextWrappingModes.Normal;
-            _body.lineSpacing = 8f;
-            HudUiKit.Place(_body.rectTransform, new Vector2(0f, 1f), new Vector2(22f, -106f), new Vector2(CardWidth - 44f, 80f));
-
-            _hint = HudUiKit.NewText("Hint", _card, "", 19f, HudUiKit.Title, TextAlignmentOptions.MidlineRight, 2f);
-            _hint.richText = true;
-            HudUiKit.Place(_hint.rectTransform, new Vector2(1f, 0f), new Vector2(-196f, 16f), new Vector2(380f, 36f));
-
-            Image button = HudUiKit.NewImage("Continue", _card, HudUiKit.Load("button_hover"), Color.white);
-            HudUiKit.Place(button.rectTransform, new Vector2(1f, 0f), new Vector2(-18f, 12f), new Vector2(160f, 44f));
-            button.raycastTarget = true;
-            TMP_Text label = HudUiKit.NewText("Label", button.transform, "계속", 20f, HudUiKit.Title, TextAlignmentOptions.Center, 4f);
-            HudUiKit.Stretch(label.rectTransform);
-            var click = button.gameObject.AddComponent<Button>();
-            click.targetGraphic = button;
-            click.transition = Selectable.Transition.None;
-            UnityEditor.Events.UnityEventTools.AddPersistentListener(click.onClick, OnContinueClicked);
-            _continue = button.rectTransform;
-
-            _skip = HudUiKit.NewText("Skip", _card, "<color=#D6B878>[Tab]</color> 건너뛰기 · 길게: 종료", 14f,
-                new Color(HudUiKit.Label.r, HudUiKit.Label.g, HudUiKit.Label.b, 0.75f), TextAlignmentOptions.MidlineRight);
-            _skip.richText = true;
-            HudUiKit.Place(_skip.rectTransform, new Vector2(1f, 1f), new Vector2(-96f, -12f), new Vector2(240f, 26f));
+            _title = Line("Title", 34f, HudUiKit.Title);
+            _title.fontStyle = FontStyles.Bold;
+            _goal = Line("Goal", 24f, HudUiKit.Value);
+            _progress = Line("Progress", 24f, Accent);
+            _skip = Line("Skip", 15f, new Color(HudUiKit.Label.r, HudUiKit.Label.g, HudUiKit.Label.b, 0.7f));
+            _skip.text = "Backspace 건너뛰기, 길게 눌러 종료";
 
             Image skipBack = HudUiKit.NewImage("SkipBar", _card, null, new Color(1f, 1f, 1f, 0.08f));
-            HudUiKit.Place(skipBack.rectTransform, new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(CardWidth, 3f));
-            _skipFill = HudUiKit.NewImage("Fill", skipBack.transform, null, HudUiKit.Gold);
+            skipBack.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            skipBack.rectTransform.anchorMin = Vector2.zero;
+            skipBack.rectTransform.anchorMax = new Vector2(1f, 0f);
+            skipBack.rectTransform.pivot = new Vector2(0.5f, 0f);
+            skipBack.rectTransform.anchoredPosition = Vector2.zero;
+            skipBack.rectTransform.sizeDelta = new Vector2(0f, 3f);
+            _skipFill = HudUiKit.NewImage("Fill", skipBack.transform, null, Accent);
             HudUiKit.Stretch(_skipFill.rectTransform);
             _skipFill.rectTransform.anchorMax = new Vector2(0f, 1f);
+        }
+
+        private TMP_Text Line(string name, float size, Color color)
+        {
+            TMP_Text text = HudUiKit.NewText(name, _card, "", size, color, TextAlignmentOptions.TopLeft);
+            text.richText = true;
+            text.textWrappingMode = TextWrappingModes.Normal;
+            return text;
         }
 
         private void BuildHighlight()
@@ -169,32 +140,8 @@ namespace Assets.Members.HJH._02.Scripts.Tutorial
             _highlightGroup = _highlight.gameObject.AddComponent<CanvasGroup>();
             _highlightGroup.alpha = 0f;
 
-            Image glow = HudUiKit.NewImage("Glow", _highlight, HudUiKit.Load("soft_glow"), new Color(HudUiKit.Gold.r, HudUiKit.Gold.g, HudUiKit.Gold.b, 0.22f));
-            HudUiKit.Stretch(glow.rectTransform, -40f);
-
-            const float t = 2f;
-            Line(new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, t));
-            Line(new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0f, t));
-            Line(new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(t, 0f));
-            Line(new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(t, 0f));
-            foreach (Vector2 corner in new[] { Vector2.zero, Vector2.right, Vector2.up, Vector2.one })
-            {
-                Image h = HudUiKit.NewImage("CornerH", _highlight, null, HudUiKit.Gold);
-                HudUiKit.Place(h.rectTransform, corner, Vector2.zero, new Vector2(22f, 4f), corner);
-                Image v = HudUiKit.NewImage("CornerV", _highlight, null, HudUiKit.Gold);
-                HudUiKit.Place(v.rectTransform, corner, Vector2.zero, new Vector2(4f, 22f), corner);
-            }
-        }
-
-        private void Line(Vector2 min, Vector2 max, Vector2 thickness)
-        {
-            Image line = HudUiKit.NewImage("Edge", _highlight, null, new Color(HudUiKit.Gold.r, HudUiKit.Gold.g, HudUiKit.Gold.b, 0.85f));
-            RectTransform r = line.rectTransform;
-            r.anchorMin = min;
-            r.anchorMax = max;
-            r.pivot = new Vector2(0.5f, 0.5f);
-            r.sizeDelta = thickness;
-            r.anchoredPosition = Vector2.zero;
+            Image glow = HudUiKit.NewImage("Glow", _highlight, null, new Color(1f, 1f, 1f, 0.1f));
+            HudUiKit.Stretch(glow.rectTransform);
         }
 
         private void BuildMarker()
@@ -231,58 +178,13 @@ namespace Assets.Members.HJH._02.Scripts.Tutorial
 
         public void ShowFull(TutorialStep step, bool waiting = true)
         {
-            _full = waiting;
             SetTexts(step);
-            _skip.gameObject.SetActive(true);
-            if (_banner)
-            {
-                LayoutBanner();
-                PopIn();
-                return;
-            }
-
-            _body.gameObject.SetActive(true);
-            _divider.gameObject.SetActive(true);
-            _hint.gameObject.SetActive(waiting);
-            _continue.gameObject.SetActive(waiting);
-            _hint.text = waiting ? step.ResumeHint(_ctx) : "";
-            _progress.text = "";
-
-            float bodyHeight = Mathf.Max(30f, _body.GetPreferredValues(_body.text, CardWidth - 44f, 0f).y);
-            _body.rectTransform.sizeDelta = new Vector2(CardWidth - 44f, bodyHeight);
-            _card.sizeDelta = new Vector2(CardWidth, 106f + bodyHeight + (waiting ? 74f : 46f));
-
             PopIn();
         }
 
         public void ShowObjective(TutorialStep step, bool pop)
         {
-            _full = false;
             SetTexts(step);
-            _skip.gameObject.SetActive(true);
-            if (_banner)
-            {
-                LayoutBanner();
-                return;
-            }
-
-            _body.gameObject.SetActive(false);
-            _divider.gameObject.SetActive(false);
-            _hint.gameObject.SetActive(false);
-            _continue.gameObject.SetActive(false);
-            _card.sizeDelta = new Vector2(CardWidth, 156f);
-
-            _hint.gameObject.SetActive(true);
-            _hint.alignment = TextAlignmentOptions.MidlineLeft;
-            _hint.rectTransform.anchorMin = _hint.rectTransform.anchorMax = new Vector2(0f, 0f);
-            _hint.rectTransform.pivot = new Vector2(0f, 0f);
-            _hint.rectTransform.anchoredPosition = new Vector2(22f, 40f);
-            _hint.rectTransform.sizeDelta = new Vector2(CardWidth - 44f, 30f);
-            _hint.fontSize = 18f;
-            _hint.color = HudUiKit.Label;
-            string goal = step.GoalText(_ctx);
-            _hint.text = string.IsNullOrEmpty(goal) ? FirstLine(step.BodyText(_ctx)) : goal;
-
             if (pop)
                 PopIn();
         }
@@ -300,9 +202,7 @@ namespace Assets.Members.HJH._02.Scripts.Tutorial
                 return;
 
             _banner = banner;
-            Transform glass = _card.Find("Glass");
-            if (glass != null)
-                glass.GetComponent<Image>().color = banner ? new Color(Glass.r, Glass.g, Glass.b, 1f) : Glass;
+            _back.color = banner ? new Color(0f, 0f, 0f, 0.94f) : Backing;
             Canvas canvas = GetComponent<Canvas>();
             canvas.overrideSorting = true;
             canvas.sortingOrder = banner ? 1100 : 900;
@@ -313,58 +213,25 @@ namespace Assets.Members.HJH._02.Scripts.Tutorial
                 _cardPivot = _card.pivot;
                 _cardPosition = _card.anchoredPosition;
                 _cardSaved = true;
+                _card.anchorMin = _card.anchorMax = _card.pivot = new Vector2(1f, 0f);
+                _card.anchoredPosition = new Vector2(-112f, 292f);
+                _card.sizeDelta = new Vector2(440f, _card.sizeDelta.y);
             }
             else if (_cardSaved)
             {
                 _card.anchorMin = _card.anchorMax = _cardAnchor;
                 _card.pivot = _cardPivot;
                 _card.anchoredPosition = _cardPosition;
+                _card.sizeDelta = new Vector2(CardWidth, _card.sizeDelta.y);
                 _cardSaved = false;
             }
-
-            if (_step != null)
-                ShowFull(_step, waiting: false);
         }
 
-        private void LayoutBanner()
-        {
-            const float width = 860f;
-            _card.anchorMin = _card.anchorMax = new Vector2(0.5f, 1f);
-            _card.pivot = new Vector2(0.5f, 1f);
-            _card.anchoredPosition = new Vector2(-195f, -8f);
-            _card.sizeDelta = new Vector2(width, 124f);
-
-            _body.gameObject.SetActive(false);
-            _divider.gameObject.SetActive(false);
-            _continue.gameObject.SetActive(false);
-            _skip.gameObject.SetActive(false);
-
-            _hint.gameObject.SetActive(true);
-            _hint.alignment = TextAlignmentOptions.MidlineLeft;
-            _hint.rectTransform.anchorMin = _hint.rectTransform.anchorMax = Vector2.zero;
-            _hint.rectTransform.pivot = Vector2.zero;
-            _hint.rectTransform.anchoredPosition = new Vector2(22f, 12f);
-            _hint.rectTransform.sizeDelta = new Vector2(width - 260f, 30f);
-            _hint.fontSize = 18f;
-            _hint.color = HudUiKit.Label;
-            _hint.alpha = 1f;
-            _hint.text = _step.GoalText(_ctx);
-        }
-
-        public void SetProgress(string text)
-        {
-            text ??= "";
-            if (_progress.text != text)
-                _progress.text = text;
-        }
-
-        public void SetPaused(bool paused)
-        {
-            _dim.DOKill();
-            _dim.DOFade(paused ? 0.42f : 0f, 0.2f).SetUpdate(true);
-        }
+        public void SetProgress(string text) => SetLine(_progress, text);
 
         public void SetAnchor(RectTransform anchor) => _anchor = anchor;
+
+        public void SetPaused(bool paused) { }
 
         public void SetWorldTarget(Transform target, bool guide)
         {
@@ -395,16 +262,13 @@ namespace Assets.Members.HJH._02.Scripts.Tutorial
 
         public void FlashDone()
         {
-            _tag.text = "COMPLETE";
-            _tag.color = HudUiKit.Gold;
-            _card.DOKill(true);
-            _card.DOPunchScale(Vector3.one * 0.04f, 0.3f, 6, 0.6f).SetUpdate(true);
+            _title.color = Accent;
+            SetLine(_progress, "완료");
         }
 
         public void Hide()
         {
             SetBanner(false);
-            _step = null;
             _cardGroup.DOKill();
             _cardGroup.DOFade(0f, 0.2f).SetUpdate(true);
             _anchor = null;
@@ -416,9 +280,6 @@ namespace Assets.Members.HJH._02.Scripts.Tutorial
             float pulse = 0.55f + 0.45f * Mathf.Sin(Time.unscaledTime * 5f);
             UpdateHighlight(pulse);
             UpdateMarker(pulse);
-
-            if (_full && !_banner && _hint != null)
-                _hint.alpha = 0.6f + 0.4f * pulse;
         }
 
         private void UpdateHighlight(float pulse)
@@ -507,41 +368,27 @@ namespace Assets.Members.HJH._02.Scripts.Tutorial
 
         private void SetTexts(TutorialStep step)
         {
-            _tag.text = "TUTORIAL";
-            _tag.color = HudUiKit.Cyan;
-            _count.text = $"{_ctx.StepIndex + 1} / {_ctx.StepCount}";
-            _title.text = step.TitleText(_ctx);
-            _step = step;
-            string goalLine = step.GoalText(_ctx);
-            _body.text = string.IsNullOrEmpty(goalLine)
-                ? step.BodyText(_ctx)
-                : step.BodyText(_ctx) + "\n\n<color=#D6B878>할 일</color>   " + goalLine;
+            _title.color = HudUiKit.Title;
+            SetLine(_title, step.TitleText(_ctx));
+            SetLine(_goal, step.GoalText(_ctx));
+            SetLine(_progress, null);
+        }
 
-            _hint.alignment = TextAlignmentOptions.MidlineRight;
-            _hint.rectTransform.anchorMin = _hint.rectTransform.anchorMax = new Vector2(1f, 0f);
-            _hint.rectTransform.pivot = new Vector2(1f, 0f);
-            _hint.rectTransform.anchoredPosition = new Vector2(-196f, 16f);
-            _hint.rectTransform.sizeDelta = new Vector2(380f, 36f);
-            _hint.fontSize = 19f;
-            _hint.color = HudUiKit.Title;
+        private static void SetLine(TMP_Text label, string text)
+        {
+            text ??= "";
+            if (label.text != text)
+                label.text = text;
+            bool show = text.Length > 0;
+            if (label.gameObject.activeSelf != show)
+                label.gameObject.SetActive(show);
         }
 
         private void PopIn()
         {
             _cardGroup.DOKill();
-            _card.DOKill(true);
             _cardGroup.alpha = 0f;
-            _cardGroup.DOFade(1f, 0.22f).SetUpdate(true);
-            _card.localScale = Vector3.one * 0.96f;
-            _card.DOScale(1f, 0.25f).SetEase(Ease.OutBack).SetUpdate(true);
-        }
-
-        private static string FirstLine(string text)
-        {
-            if (string.IsNullOrEmpty(text))
-                return "";
-            int n = text.IndexOf('\n');
-            return n < 0 ? text : text.Substring(0, n);
+            _cardGroup.DOFade(1f, 0.2f).SetUpdate(true);
         }
 
         private void OnDestroy()
@@ -550,7 +397,6 @@ namespace Assets.Members.HJH._02.Scripts.Tutorial
                 Destroy(_guidePoint.gameObject);
             DOTween.Kill(_card);
             DOTween.Kill(_cardGroup);
-            DOTween.Kill(_dim);
         }
     }
 }

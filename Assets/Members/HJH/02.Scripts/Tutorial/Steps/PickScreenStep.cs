@@ -41,8 +41,8 @@ namespace Assets.Members.HJH._02.Scripts.Tutorial
 
         public override string Progress(TutorialContext ctx) => task switch
         {
-            PickTask.Start => TutorialContext.Key("Enter") + " 게임 시작",
-            _ => (Count(ctx) > _start ? "<color=#D6B878>좋아요!</color>   " : "") + TutorialContext.Key("Space") + " 다음",
+            PickTask.Start => TutorialContext.Key("Enter"),
+            _ => TutorialContext.Key("Space") + " 다음",
         };
     }
 }

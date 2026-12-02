@@ -137,7 +137,9 @@ namespace Assets.Members.HJH._02.Scripts.Editor
             try
             {
                 var screen = go.AddComponent<SkillTreeScreen>();
+                SkillTreeLookMenu.Dress(screen);
                 screen.BakeLayout();
+                screen.SetRoutes(SkillTreeLookMenu.Routes());
                 PrefabUtility.SaveAsPrefabAsset(go, PrefabPath);
             }
             finally

@@ -14,6 +14,7 @@ namespace Members.JJH._02_Scripts.Agents.Enemies.SkillSystem
         LayerMask TargetLayer { get; }
         AbstractEnemy enemy { get; }
 
+        bool HasSkill();
         IEnemySkill GetTransitionSkill();
         bool UseSkill(Type skillType);
         void CancelAllSkills();

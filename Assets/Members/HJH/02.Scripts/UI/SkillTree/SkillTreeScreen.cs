@@ -15,7 +15,7 @@ namespace Assets.Members.HJH._02.Scripts.UI
 {
     public class SkillTreeScreen : MonoBehaviour, IUiBake
     {
-        private const float LineThickness = 3f;
+        private const float LineThickness = 4f;
         private const float BusGap = 40f;
 
         public static SkillTreeScreen Current { get; private set; }
@@ -52,13 +52,24 @@ namespace Assets.Members.HJH._02.Scripts.UI
         [SerializeField] private TMP_Text routeTitle;
         [SerializeField] private TMP_Text routeNext;
 
+        [Serializable]
+        private struct NamedIcon
+        {
+            public string name;
+            public Sprite sprite;
+        }
+
+        [Header("아이콘")]
+        [SerializeField] private List<NamedIcon> nodeIcons = new();
+        [SerializeField] private List<NamedIcon> tabIcons = new();
+        [SerializeField] private Image panelIcon;
+        [SerializeField] private Image panelIconFrame;
+
         [Header("색")]
-        [SerializeField] private Color lineColor = new(0.302f, 0.294f, 0.267f, 1f);
+        [SerializeField] private Color lineColor = new(0.33f, 0.32f, 0.285f, 1f);
         [SerializeField] private Color lineOnColor = new(0.847f, 0.827f, 0.769f, 1f);
-        [SerializeField] private Color tabOffColor = new(0.114f, 0.114f, 0.102f, 1f);
-        [SerializeField] private Color tabOnColor = new(0.914f, 0.902f, 0.863f, 1f);
-        [SerializeField] private Color tabOffText = new(0.914f, 0.902f, 0.863f, 1f);
-        [SerializeField] private Color tabOnText = new(0.078f, 0.078f, 0.071f, 1f);
+        [SerializeField] private Color tabOffText = new(0.6f, 0.585f, 0.535f, 1f);
+        [SerializeField] private Color tabOnText = new(0.96f, 0.945f, 0.9f, 1f);
         [SerializeField] private Color warnColor = new(0.91f, 0.5f, 0.42f, 1f);
         [SerializeField] private Color goodColor = new(0.42f, 0.77f, 0.56f, 1f);
 
@@ -71,7 +82,7 @@ namespace Assets.Members.HJH._02.Scripts.UI
 
         private readonly Dictionary<string, SkillTreeNodeView> _views = new();
         private readonly List<Edge> _edges = new();
-        private readonly List<(Button button, TMP_Text label, TMP_Text spent, Image bg)> _tabs = new();
+        private readonly List<(Button button, TMP_Text label, TMP_Text spent, Image icon, GameObject ring, GameObject underline)> _tabs = new();
         private List<string> _tabNames = new();
         private EnchantTree _tree;
         private string _tab;
@@ -89,10 +100,10 @@ namespace Assets.Members.HJH._02.Scripts.UI
 
         private static float RadiusOf(EnchantNodeKind kind) => kind switch
         {
-            EnchantNodeKind.Stat => 28f,
-            EnchantNodeKind.Ability => 31f,
-            EnchantNodeKind.Entry => 34f,
-            _ => 48f,
+            EnchantNodeKind.Stat => 31f,
+            EnchantNodeKind.Ability => 35f,
+            EnchantNodeKind.Entry => 41f,
+            _ => 51f,
         };
 
         public static SkillTreeScreen Open(SkillTreeScreen prefab, EnchantTree tree, string characterName, Action onClosed = null)
@@ -128,15 +139,13 @@ namespace Assets.Members.HJH._02.Scripts.UI
             tabTemplate.gameObject.SetActive(false);
 
             titleText.text = "스킬 트리";
-            subtitleText.text = tree != null
-                ? characterName + " · 소울로 노드를 배웁니다. 윗 노드를 먼저 배워야 아래가 열립니다."
-                : characterName;
+            subtitleText.text = characterName;
             _subtitleBase = subtitleText.text;
 
             if (tree == null || tree.Nodes.Count == 0)
             {
                 emptyText.gameObject.SetActive(true);
-                emptyText.text = "이 캐릭터의 스킬 트리는 아직 준비 중입니다.";
+                emptyText.text = "준비 중";
                 SetPanelEmpty();
                 RefreshSoul();
             }
@@ -238,7 +247,10 @@ namespace Assets.Members.HJH._02.Scripts.UI
                 TMP_Text[] texts = button.GetComponentsInChildren<TMP_Text>(true);
                 texts[0].text = string.IsNullOrEmpty(tabName) ? "전체" : tabName;
                 button.onClick.AddListener(() => SelectTab(tabName));
-                _tabs.Add((button, texts[0], texts[1], button.targetGraphic as Image));
+                Image icon = button.transform.Find("Icon").GetComponent<Image>();
+                icon.sprite = IconIn(tabIcons, tabName);
+                icon.enabled = icon.sprite != null;
+                _tabs.Add((button, texts[0], texts[1], icon, button.transform.Find("Ring").gameObject, button.transform.Find("Underline").gameObject));
             }
         }
 
@@ -246,11 +258,7 @@ namespace Assets.Members.HJH._02.Scripts.UI
         private string _subtitleBase;
 
         private static string UltimateRuleText() =>
-            $"궁극기 파편이 {CritSystem.UltDefaultWindow:0.#}초 안에 치명타를 {CritSystem.UltDefaultNeed}번 터뜨리면 궁극기가 초기화됩니다.";
-
-        private static string UltimateRuleDetail() =>
-            UltimateRuleText() + $"\n\n초기화된 뒤 {CritSystem.ChainBaseTime:0.#}초 안에 궁극기를 다시 쓰면 연쇄가 이어집니다 (기본 {CritSystem.UltDefaultChainCap}번까지).\n" +
-            "아래 노드로 필요한 횟수, 집계 시간, 연쇄 상한을 바꿀 수 있습니다.";
+            $"치명타 {CritSystem.UltDefaultNeed}회({CritSystem.UltDefaultWindow:0.#}초 안) → 궁극기 초기화, 최대{CritSystem.UltDefaultChainCap}회";
 
         private void SelectTab(string tab)
         {
@@ -291,7 +299,7 @@ namespace Assets.Members.HJH._02.Scripts.UI
                 view.gameObject.SetActive(true);
                 view.name = "Node_" + node.id;
                 ((RectTransform)view.transform).anchoredPosition = LocalOf(node);
-                view.Bind(node.id, node.displayName, node.kind, IsCooldownNode(node), IsWired(node));
+                view.Bind(node.id, node.displayName, node.kind, IconIn(nodeIcons, node.id), IsWired(node));
                 string id = node.id;
                 view.Button.onClick.AddListener(() => Select(id));
                 _views[node.id] = view;
@@ -300,18 +308,21 @@ namespace Assets.Members.HJH._02.Scripts.UI
 
         private static Vector2 LocalOf(EnchantTreeNode node) => new(node.position.x - 400f, -node.position.y);
 
-        private static bool IsCooldownNode(EnchantTreeNode node)
+        private static Sprite IconIn(List<NamedIcon> list, string name)
         {
-            if (node.SkillEffects.Count == 0)
-                return node.displayName != null && node.displayName.Contains("쿨");
-            if (node.SkillEffects.Count == 0)
-                return false;
-            foreach (EnchantSkillEffect effect in node.SkillEffects)
-            {
-                if (effect.kind != SkillUpgradeKind.Cooldown)
-                    return false;
-            }
-            return true;
+            foreach (NamedIcon icon in list)
+                if (icon.name == name)
+                    return icon.sprite;
+            return null;
+        }
+
+        private void ShowPanelIcon(Sprite sprite)
+        {
+            if (panelIcon == null)
+                return;
+            panelIcon.sprite = sprite;
+            panelIcon.enabled = sprite != null;
+            panelIconFrame.enabled = sprite != null;
         }
 
         private void DrawEdge(Edge edge, EnchantTreeNode parent, EnchantTreeNode child)
@@ -384,12 +395,13 @@ namespace Assets.Members.HJH._02.Scripts.UI
             {
                 bool on = SkillTreeProgress.SameTab(_tabNames[i], _tab);
                 var tab = _tabs[i];
-                tab.bg.color = on ? tabOnColor : tabOffColor;
-                tab.label.color = on ? tabOnText : tabOffText;
-                tab.spent.color = on ? tabOnText : tabOffText;
+                tab.ring.SetActive(on);
+                tab.underline.SetActive(on);
+                tab.label.color = tab.icon.color = on ? tabOnText : tabOffText;
                 EnchantTreeNode next = string.IsNullOrEmpty(_nextId) ? null : _tree.FindNode(_nextId);
                 bool recommended = next != null && SkillTreeProgress.SameTab(next.tab, _tabNames[i]);
-                tab.spent.text = SkillTreeProgress.SpentInTab(_tree, _tabNames[i]) + "점" + (recommended ? " · 추천" : "");
+                tab.spent.text = SkillTreeProgress.SpentInTab(_tree, _tabNames[i]).ToString();
+                tab.spent.color = recommended ? new Color(0.878f, 0.706f, 0.255f) : on ? tabOnText : tabOffText;
             }
 
             RefreshPanel();
@@ -402,30 +414,29 @@ namespace Assets.Members.HJH._02.Scripts.UI
                 return;
 
             _route.Count(out int done, out int total);
-            routeTitle.text = $"추천 경로 · {_route.Title}   <color=#9B978A>{done}/{total}</color>";
+            routeTitle.text = $"추천 경로 {_route.Title}   <color=#9B978A>{done}/{total}</color>";
             if (!_route.TryGetNext(out SkillRoute.Step step))
             {
-                routeNext.text = done >= total ? "추천 경로를 모두 배웠습니다!" : "다른 선택을 해서 이어갈 추천이 없습니다.";
+                routeNext.text = done >= total ? "추천 완료" : "이어지는 추천 없음";
                 return;
             }
 
             _nextId = step.nodeId;
             EnchantTreeNode node = _tree.FindNode(step.nodeId);
             bool short_ = SkillTreeProgress.Soul < node.cost;
-            routeNext.text = $"다음  <color=#E0B441>{node.tab} → {node.displayName}</color>  ({node.cost} 소울{(short_ ? ", 부족" : "")})";
+            routeNext.text = $"다음  <color=#E0B441>{node.tab} {node.displayName}</color>  ({node.cost} 소울{(short_ ? ", 부족" : "")})";
         }
 
         private void RefreshSoul() => soulText.text = "소울  <color=#E0B441>" + SkillTreeProgress.Soul + "</color>";
 
         private void SetPanelEmpty()
         {
-            nodeName.text = "노드를 누르세요";
+            nodeName.text = "노드 선택";
+            ShowPanelIcon(null);
             nodeKind.text = string.Empty;
             nodeRank.text = string.Empty;
             nodeEffect.text = string.Empty;
-            nodeDesc.text = SkillTreeProgress.SameTab(_tab, UltimateTab)
-                ? UltimateRuleDetail()
-                : "누르면 여기에 효과와 비용이 나옵니다.";
+            nodeDesc.text = SkillTreeProgress.SameTab(_tab, UltimateTab) ? UltimateRuleText() : string.Empty;
             nodeMessage.text = string.Empty;
             learnButton.gameObject.SetActive(false);
             refundButton.gameObject.SetActive(false);
@@ -443,16 +454,16 @@ namespace Assets.Members.HJH._02.Scripts.UI
             int rank = SkillTreeProgress.Rank(_tree, node);
             int max = Mathf.Max(1, node.maxRank);
             nodeName.text = node.displayName;
+            ShowPanelIcon(IconIn(nodeIcons, node.id));
             nodeKind.text = KindLabel(node.kind);
-            nodeDesc.text = node.description;
-            if (_route != null && _route.TryGetReason(node.id, out string reason))
-            {
-                nodeKind.text += $"   ·   추천 {_route.OrderOf(node.id)}번째";
-                nodeDesc.text += $"\n\n<color=#E0B441>추천 이유</color>  {reason}";
-            }
+            bool repeats = IsWired(node) && (node.kind == EnchantNodeKind.Entry || node.kind == EnchantNodeKind.Stat)
+                && (node.description == null || !node.description.Contains("("));
+            nodeDesc.text = repeats ? string.Empty : node.description;
+            if (_route != null && _route.OrderOf(node.id) > 0)
+                nodeKind.text += $"   추천 {_route.OrderOf(node.id)}";
 
-            nodeRank.text = $"랭크 {rank}/{max}   ·   랭크당 비용 <color=#E0B441>{node.cost}</color>";
-            nodeEffect.text = IsWired(node) ? EffectLines(node, rank, max) : "<color=#9B978A>효과 준비 중 - 아직 게임에 적용되지 않는 노드입니다.</color>";
+            nodeRank.text = $"랭크 {rank}/{max}   랭크당 비용 <color=#E0B441>{node.cost}</color>";
+            nodeEffect.text = IsWired(node) ? EffectLines(node, rank, max) : "<color=#9B978A>준비 중</color>";
 
             EnchantLearnResult result = SkillTreeProgress.CanLearn(_tree, node);
             learnButton.gameObject.SetActive(true);
@@ -465,10 +476,10 @@ namespace Assets.Members.HJH._02.Scripts.UI
             nodeMessage.color = result == EnchantLearnResult.Ok ? goodColor : warnColor;
             nodeMessage.text = result switch
             {
-                EnchantLearnResult.Ok => "배울 수 있습니다.",
-                EnchantLearnResult.Locked => "윗 노드를 먼저 배워야 합니다.",
-                EnchantLearnResult.NotEnoughCurrency => $"소울이 부족합니다. (필요 {node.cost}, 보유 {SkillTreeProgress.Soul})",
-                EnchantLearnResult.Exclusive => "같은 그룹의 다른 노드를 이미 배웠습니다.",
+                EnchantLearnResult.Ok => string.Empty,
+                EnchantLearnResult.Locked => "선행 노드 필요",
+                EnchantLearnResult.NotEnoughCurrency => $"소울 부족 {SkillTreeProgress.Soul} / {node.cost}",
+                EnchantLearnResult.Exclusive => "택일 노드",
                 EnchantLearnResult.MaxRank => string.Empty,
                 _ => string.Empty,
             };
@@ -480,12 +491,12 @@ namespace Assets.Members.HJH._02.Scripts.UI
         {
             var text = new StringBuilder();
             if (rank > 0)
-                text.Append("<color=#9B978A>지금</color>   ").Append(EnchantText.Effects(node, rank, "  ·  "));
+                text.Append("<color=#9B978A>지금</color>   ").Append(EnchantText.Effects(node, rank, ", "));
             if (rank < max)
             {
                 if (text.Length > 0)
                     text.Append('\n');
-                text.Append("<color=#9B978A>다음</color>   ").Append(EnchantText.Effects(node, rank + 1, "  ·  "));
+                text.Append("<color=#9B978A>다음</color>   ").Append(EnchantText.Effects(node, rank + 1, ", "));
             }
             return text.ToString();
         }
@@ -505,20 +516,39 @@ namespace Assets.Members.HJH._02.Scripts.UI
         private const float GraphWidth = 1240f;
         private const float GraphHeight = 812f;
         private const float SideWidth = 480f;
+        private const string Art = "Assets/Members/HJH/UI/Icons/SkillTree/";
 
-        private static readonly Color Dim = new(0.04f, 0.04f, 0.035f, 0.9f);
-        private static readonly Color BgColor = new(0.078f, 0.078f, 0.071f, 1f);
-        private static readonly Color PanelColor = new(0.114f, 0.114f, 0.102f, 1f);
-        private static readonly Color EdgeColor = new(0.302f, 0.294f, 0.267f, 1f);
+        private static readonly Color Dim = new(0.02f, 0.02f, 0.018f, 0.93f);
+        private static readonly Color BgColor = new(0.066f, 0.064f, 0.058f, 1f);
+        private static readonly Color PlateColor = new(0.05f, 0.048f, 0.043f, 0.85f);
+        private static readonly Color EdgeColor = new(0.36f, 0.35f, 0.31f, 1f);
         private static readonly Color Fg = new(0.914f, 0.902f, 0.863f, 1f);
         private static readonly Color Muted = new(0.608f, 0.592f, 0.541f, 1f);
         private static readonly Color GoldColor = new(0.878f, 0.706f, 0.255f, 1f);
-        private static readonly Color NodeFill = new(0.149f, 0.149f, 0.133f, 1f);
+
+        private static Sprite Sprite(string name)
+        {
+            var sprite = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>(Art + name + ".png");
+            if (sprite == null)
+                Debug.LogError("[SkillTreeScreen] 그림이 없습니다: " + Art + name + ".png");
+            return sprite;
+        }
+
+        public void SetIcons(Dictionary<string, string> nodes, Dictionary<string, string> tabs)
+        {
+            nodeIcons = new List<NamedIcon>();
+            foreach (var pair in nodes)
+                nodeIcons.Add(new NamedIcon { name = pair.Key, sprite = Sprite("icon_" + pair.Value) });
+            tabIcons = new List<NamedIcon>();
+            foreach (var pair in tabs)
+                tabIcons.Add(new NamedIcon { name = pair.Key, sprite = Sprite("icon_" + pair.Value) });
+        }
 
         [ContextMenu("레이아웃 굽기 (자식 다시 만들기)")]
         public void BakeLayout()
         {
             HudUiKit.ClearChildren(transform);
+            routeBox = null;
 
             var canvas = GetComponent<Canvas>() ? GetComponent<Canvas>() : gameObject.AddComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
@@ -539,31 +569,30 @@ namespace Assets.Members.HJH._02.Scripts.UI
             panel.raycastTarget = true;
             window = panel.rectTransform;
             windowGroup = panel.gameObject.AddComponent<CanvasGroup>();
-            Outline(window, EdgeColor, 2f);
 
-            titleText = Label("Title", window, "스킬 트리", 42f, Fg, TextAlignmentOptions.TopLeft, new Vector2(0f, 1f), new Vector2(Pad, -30f), new Vector2(700f, 54f));
-            subtitleText = Label("Subtitle", window, "", 20f, Muted, TextAlignmentOptions.TopLeft, new Vector2(0f, 1f), new Vector2(Pad, -86f), new Vector2(1100f, 30f));
-            soulText = Label("Soul", window, "소울  60", 32f, Fg, TextAlignmentOptions.TopRight, new Vector2(1f, 1f), new Vector2(-Pad - 200f, -38f), new Vector2(360f, 44f));
-            Button close = TextButton("Close", window, "닫기  ESC", new Vector2(1f, 1f), new Vector2(-Pad, -34f), new Vector2(170f, 54f), 20f, null, out _);
+            titleText = Label("Title", window, "스킬 트리", 40f, Fg, TextAlignmentOptions.TopLeft, new Vector2(0f, 1f), new Vector2(Pad, -30f), new Vector2(300f, 52f));
+            titleText.fontStyle = FontStyles.Bold;
+            subtitleText = Label("Subtitle", window, "", 19f, Muted, TextAlignmentOptions.TopLeft, new Vector2(0f, 1f), new Vector2(Pad + 230f, -48f), new Vector2(900f, 30f));
+            soulText = Label("Soul", window, "소울  60", 34f, Fg, TextAlignmentOptions.TopRight, new Vector2(1f, 1f), new Vector2(-Pad - 200f, -34f), new Vector2(360f, 48f));
+            Button close = TextButton("Close", window, "ESC  닫기", new Vector2(1f, 1f), new Vector2(-Pad, -32f), new Vector2(170f, 50f), 19f, null, out _);
             Wire(close, Close);
 
             tabRow = HudUiKit.NewRect("Tabs", window);
-            HudUiKit.Place(tabRow, new Vector2(0f, 1f), new Vector2(Pad, -128f), new Vector2(GraphWidth, 64f));
+            HudUiKit.Place(tabRow, new Vector2(0f, 1f), new Vector2(Pad, -112f), new Vector2(GraphWidth, 82f));
             var tabs = tabRow.gameObject.AddComponent<HorizontalLayoutGroup>();
-            tabs.spacing = 8f;
+            tabs.spacing = 4f;
             tabs.childAlignment = TextAnchor.MiddleLeft;
             tabs.childControlWidth = false;
             tabs.childControlHeight = false;
             tabs.childForceExpandWidth = false;
             tabs.childForceExpandHeight = false;
 
-            Image graph = HudUiKit.NewImage("Graph", window, null, PanelColor);
+            Image graph = HudUiKit.NewImage("Graph", window, Sprite("bg_paper"), Color.white);
             HudUiKit.Place(graph.rectTransform, new Vector2(0f, 1f), new Vector2(Pad, -204f), new Vector2(GraphWidth, GraphHeight));
             graph.raycastTarget = true;
-            Outline(graph.rectTransform, EdgeColor, 2f);
             graph.gameObject.AddComponent<RectMask2D>();
             graphContent = HudUiKit.NewRect("Content", graph.transform);
-            HudUiKit.Place(graphContent, new Vector2(0.5f, 1f), new Vector2(0f, -24f), new Vector2(10f, 10f));
+            HudUiKit.Place(graphContent, new Vector2(0.5f, 1f), new Vector2(0f, -12f), new Vector2(10f, 10f));
             emptyText = Label("Empty", graph.transform, "", 28f, Muted, TextAlignmentOptions.Center, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(900f, 60f));
             emptyText.gameObject.SetActive(false);
 
@@ -576,31 +605,55 @@ namespace Assets.Members.HJH._02.Scripts.UI
 
         private void BuildSide()
         {
-            Image side = HudUiKit.NewImage("Side", window, null, PanelColor);
+            Image side = HudUiKit.NewImage("Side", window, Sprite("bg_paper"), new Color(0.82f, 0.82f, 0.82f, 1f));
             HudUiKit.Place(side.rectTransform, new Vector2(1f, 1f), new Vector2(-Pad, -128f), new Vector2(SideWidth, GraphHeight + 76f));
             side.raycastTarget = true;
-            Outline(side.rectTransform, EdgeColor, 2f);
             RectTransform s = side.rectTransform;
             const float w = SideWidth - 56f;
 
-            nodeName = Label("NodeName", s, "", 34f, Fg, TextAlignmentOptions.TopLeft, new Vector2(0f, 1f), new Vector2(28f, -28f), new Vector2(w, 46f));
-            nodeKind = Label("NodeKind", s, "", 19f, GoldColor, TextAlignmentOptions.TopLeft, new Vector2(0f, 1f), new Vector2(28f, -78f), new Vector2(w, 28f));
-            nodeRank = Label("NodeRank", s, "", 21f, Fg, TextAlignmentOptions.TopLeft, new Vector2(0f, 1f), new Vector2(28f, -116f), new Vector2(w, 30f));
-            nodeEffect = Label("NodeEffect", s, "", 22f, Fg, TextAlignmentOptions.TopLeft, new Vector2(0f, 1f), new Vector2(28f, -166f), new Vector2(w, 100f));
+            Image frame = HudUiKit.NewImage("IconFrame", s, Sprite("frame_square"), EdgeColor);
+            HudUiKit.Place(frame.rectTransform, new Vector2(0f, 1f), new Vector2(24f, -24f), new Vector2(112f, 112f));
+            panelIconFrame = frame;
+            panelIcon = HudUiKit.NewImage("Icon", frame.transform, null, Fg);
+            HudUiKit.Place(panelIcon.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(66f, 66f));
+
+            nodeName = Label("NodeName", s, "", 30f, Fg, TextAlignmentOptions.BottomLeft, new Vector2(0f, 1f), new Vector2(152f, -34f), new Vector2(SideWidth - 176f, 50f));
+            nodeName.fontStyle = FontStyles.Bold;
+            nodeName.enableAutoSizing = true;
+            nodeName.fontSizeMin = 20f;
+            nodeName.fontSizeMax = 30f;
+            nodeKind = Label("NodeKind", s, "", 18f, GoldColor, TextAlignmentOptions.TopLeft, new Vector2(0f, 1f), new Vector2(152f, -92f), new Vector2(SideWidth - 176f, 28f));
+
+            Image rule = HudUiKit.NewImage("Rule", s, null, new Color(EdgeColor.r, EdgeColor.g, EdgeColor.b, 0.6f));
+            HudUiKit.Place(rule.rectTransform, new Vector2(0f, 1f), new Vector2(28f, -160f), new Vector2(w, 2f));
+
+            nodeRank = Label("NodeRank", s, "", 21f, Fg, TextAlignmentOptions.TopLeft, new Vector2(0f, 1f), new Vector2(28f, -182f), new Vector2(w, 30f));
+            nodeEffect = Label("NodeEffect", s, "", 22f, Fg, TextAlignmentOptions.TopLeft, new Vector2(0f, 1f), new Vector2(28f, -232f), new Vector2(w, 100f));
             nodeEffect.textWrappingMode = TextWrappingModes.Normal;
-            nodeDesc = Label("NodeDesc", s, "", 20f, Muted, TextAlignmentOptions.TopLeft, new Vector2(0f, 1f), new Vector2(28f, -290f), new Vector2(w, 170f));
+            nodeDesc = Label("NodeDesc", s, "", 20f, Muted, TextAlignmentOptions.TopLeft, new Vector2(0f, 1f), new Vector2(28f, -350f), new Vector2(w, 140f));
             nodeDesc.textWrappingMode = TextWrappingModes.Normal;
-            nodeMessage = Label("NodeMessage", s, "", 19f, warnColor, TextAlignmentOptions.TopLeft, new Vector2(0f, 1f), new Vector2(28f, -480f), new Vector2(w, 60f));
+            nodeMessage = Label("NodeMessage", s, "", 19f, warnColor, TextAlignmentOptions.TopLeft, new Vector2(0f, 1f), new Vector2(28f, -510f), new Vector2(w, 60f));
             nodeMessage.textWrappingMode = TextWrappingModes.Normal;
 
-            Image learn = ActionButton("Learn", s, "button_hover", "배우기", new Vector2(0.5f, 0f), new Vector2(0f, 150f), new Vector2(w, 70f), 28f, out learnLabel);
-            learnButton = learn.GetComponent<Button>();
+            Image learn = HudUiKit.NewImage("Learn", s, null, Fg);
+            HudUiKit.Place(learn.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 150f), new Vector2(w, 70f));
+            learn.raycastTarget = true;
+            learnLabel = HudUiKit.NewText("Label", learn.transform, "배우기", 28f, BgColor, TextAlignmentOptions.Center, 3f);
+            learnLabel.fontStyle = FontStyles.Bold;
+            HudUiKit.Stretch(learnLabel.rectTransform);
+            learnButton = learn.gameObject.AddComponent<Button>();
+            learnButton.targetGraphic = learn;
+            ColorBlock colors = learnButton.colors;
+            colors.highlightedColor = new Color(1f, 0.95f, 0.8f, 1f);
+            colors.disabledColor = new Color(1f, 1f, 1f, 0.22f);
+            learnButton.colors = colors;
+            learn.gameObject.AddComponent<HoverScale>().Scale = 1.02f;
             Wire(learnButton, OnLearnClicked);
-            Image refund = ActionButton("Refund", s, "button_normal", "되돌리기", new Vector2(0.5f, 0f), new Vector2(0f, 76f), new Vector2(w, 58f), 22f, out refundLabel);
-            refundButton = refund.GetComponent<Button>();
+
+            refundButton = TextButton("Refund", s, "되돌리기", new Vector2(0.5f, 0f), new Vector2(0f, 76f), new Vector2(w, 56f), 21f, null, out refundLabel);
             Wire(refundButton, OnRefundClicked);
-            TextButton("RefundAll", s, "찍은 것 전부 되돌리기", new Vector2(0.5f, 0f), new Vector2(0f, 20f), new Vector2(w, 42f), 17f, null, out _);
-            Wire(s.Find("RefundAll").GetComponent<Button>(), OnRefundAllClicked);
+            Button all = TextButton("RefundAll", s, "전체 초기화", new Vector2(0.5f, 0f), new Vector2(0f, 20f), new Vector2(w, 42f), 17f, null, out _);
+            Wire(all, OnRefundAllClicked);
         }
 
         private void BuildTemplates()
@@ -612,17 +665,26 @@ namespace Assets.Members.HJH._02.Scripts.UI
             HudUiKit.Place(line.rectTransform, new Vector2(0.5f, 1f), Vector2.zero, new Vector2(LineThickness, LineThickness), new Vector2(0.5f, 0.5f));
             lineTemplate = line;
 
-            Image tab = HudUiKit.NewImage("TabTemplate", templates, null, PanelColor);
-            HudUiKit.Place(tab.rectTransform, new Vector2(0f, 0.5f), Vector2.zero, new Vector2(150f, 60f));
+            Image tab = HudUiKit.NewImage("TabTemplate", templates, null, Color.clear);
+            HudUiKit.Place(tab.rectTransform, new Vector2(0f, 0.5f), Vector2.zero, new Vector2(157f, 82f));
             tab.raycastTarget = true;
             tabTemplate = tab.gameObject.AddComponent<Button>();
             tabTemplate.targetGraphic = tab;
             tabTemplate.transition = Selectable.Transition.None;
-            Outline(tab.rectTransform, EdgeColor, 2f);
-            TMP_Text tabLabel = Label("Label", tab.transform, "탭", 24f, Fg, TextAlignmentOptions.Center, new Vector2(0.5f, 1f), new Vector2(0f, -6f), new Vector2(150f, 32f));
-            tabLabel.rectTransform.pivot = new Vector2(0.5f, 1f);
-            TMP_Text tabSpent = Label("Spent", tab.transform, "0점", 15f, Fg, TextAlignmentOptions.Center, new Vector2(0.5f, 0f), new Vector2(0f, 6f), new Vector2(150f, 20f));
-            tabSpent.rectTransform.pivot = new Vector2(0.5f, 0f);
+
+            Image ring = HudUiKit.NewImage("Ring", tab.transform, Sprite("brush_ring"), GoldColor);
+            HudUiKit.Place(ring.rectTransform, new Vector2(0f, 0.5f), new Vector2(3f, 0f), new Vector2(62f, 62f), new Vector2(0f, 0.5f));
+            Image tabIcon = HudUiKit.NewImage("Icon", tab.transform, null, Fg);
+            HudUiKit.Place(tabIcon.rectTransform, new Vector2(0f, 0.5f), new Vector2(14f, 0f), new Vector2(40f, 40f), new Vector2(0f, 0.5f));
+            Image under = HudUiKit.NewImage("Underline", tab.transform, null, GoldColor);
+            HudUiKit.Place(under.rectTransform, new Vector2(0f, 0f), new Vector2(72f, 12f), new Vector2(76f, 3f), new Vector2(0f, 0f));
+
+            TMP_Text tabLabel = Label("Label", tab.transform, "탭", 20f, Fg, TextAlignmentOptions.Left, new Vector2(0f, 0.5f), new Vector2(72f, 11f), new Vector2(84f, 28f));
+            tabLabel.fontStyle = FontStyles.Bold;
+            tabLabel.enableAutoSizing = true;
+            tabLabel.fontSizeMin = 15f;
+            tabLabel.fontSizeMax = 20f;
+            Label("Spent", tab.transform, "0", 22f, Muted, TextAlignmentOptions.Left, new Vector2(0f, 0.5f), new Vector2(72f, -15f), new Vector2(84f, 26f));
             tab.gameObject.AddComponent<HoverScale>().Scale = 1.03f;
 
             nodeTemplate = BuildNodeTemplate(templates);
@@ -633,23 +695,25 @@ namespace Assets.Members.HJH._02.Scripts.UI
             bool changed = false;
             if (routeBox == null)
             {
-                Image box = HudUiKit.NewImage("Route", window, null, PanelColor);
-                HudUiKit.Place(box.rectTransform, new Vector2(0f, 1f), new Vector2(Pad + 806f, -128f), new Vector2(GraphWidth - 806f, 64f));
+                const float left = 812f;
+                Image box = HudUiKit.NewImage("Route", window, null, PlateColor);
+                HudUiKit.Place(box.rectTransform, new Vector2(0f, 1f), new Vector2(Pad + left, -122f), new Vector2(GraphWidth - left, 64f));
                 box.raycastTarget = true;
-                Outline(box.rectTransform, GoldColor, 2f);
+                Image bar = HudUiKit.NewImage("Accent", box.transform, null, GoldColor);
+                HudUiKit.Place(bar.rectTransform, new Vector2(0f, 0.5f), Vector2.zero, new Vector2(4f, 64f), new Vector2(0f, 0.5f));
                 var button = box.gameObject.AddComponent<Button>();
                 button.targetGraphic = box;
                 button.transition = Selectable.Transition.None;
                 Wire(button, ShowNextRecommended);
                 box.gameObject.AddComponent<HoverScale>().Scale = 1.02f;
-                float width = GraphWidth - 806f - 24f;
-                routeTitle = Label("Title", box.transform, "추천 경로", 18f, Fg, TextAlignmentOptions.TopLeft, new Vector2(0f, 1f), new Vector2(12f, -8f), new Vector2(width, 24f));
-                routeNext = Label("Next", box.transform, "다음", 17f, Muted, TextAlignmentOptions.TopLeft, new Vector2(0f, 1f), new Vector2(12f, -35f), new Vector2(width, 22f));
+                float width = GraphWidth - left - 28f;
+                routeTitle = Label("Title", box.transform, "추천 경로", 18f, Fg, TextAlignmentOptions.TopLeft, new Vector2(0f, 1f), new Vector2(16f, -8f), new Vector2(width, 24f));
+                routeNext = Label("Next", box.transform, "다음", 17f, Muted, TextAlignmentOptions.TopLeft, new Vector2(0f, 1f), new Vector2(16f, -35f), new Vector2(width, 22f));
                 routeNext.overflowMode = TextOverflowModes.Ellipsis;
                 routeBox = box.rectTransform;
                 changed = true;
             }
-            return nodeTemplate.BakeRouteBadge() || changed;
+            return changed;
         }
 
         public bool SetRoutes(List<SkillRoute> list)
@@ -663,30 +727,46 @@ namespace Assets.Members.HJH._02.Scripts.UI
         private SkillTreeNodeView BuildNodeTemplate(Transform parent)
         {
             RectTransform root = HudUiKit.NewRect("NodeTemplate", parent);
-            HudUiKit.Place(root, new Vector2(0.5f, 1f), Vector2.zero, new Vector2(150f, 130f), new Vector2(0.5f, 0.5f));
+            HudUiKit.Place(root, new Vector2(0.5f, 1f), Vector2.zero, new Vector2(88f, 88f), new Vector2(0.5f, 0.5f));
             Image hit = root.gameObject.AddComponent<Image>();
-            hit.color = new Color(0f, 0f, 0f, 0f);
+            hit.color = Color.clear;
             hit.raycastTarget = true;
             var button = root.gameObject.AddComponent<Button>();
             button.targetGraphic = hit;
             button.transition = Selectable.Transition.None;
             var group = root.gameObject.AddComponent<CanvasGroup>();
-            root.gameObject.AddComponent<HoverScale>().Scale = 1.06f;
+            root.gameObject.AddComponent<HoverScale>().Scale = 1.1f;
 
-            Sprite circleSprite = UnityEditor.AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/Knob.psd");
-            SkillTreeNodeView.Shape diamond = BuildShape(root, "Diamond", 46f, 5f, null, 45f, EdgeColor);
-            SkillTreeNodeView.Shape circle = BuildShape(root, "Circle", 62f, 5f, circleSprite, 0f, EdgeColor);
-            SkillTreeNodeView.Shape entry = BuildShape(root, "Entry", 66f, 5f, null, 0f, EdgeColor);
-            SkillTreeNodeView.Shape key = BuildShape(root, "Key", 90f, 6f, null, 0f, GoldColor);
+            Image glow = HudUiKit.NewImage("Glow", root, Sprite("brush_ring"), GoldColor);
+            HudUiKit.Place(glow.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(124f, 124f));
 
-            Image plate = HudUiKit.NewImage("LabelPlate", root, null, PanelColor);
-            HudUiKit.Place(plate.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, -57f), new Vector2(146f, 42f));
-            TMP_Text glyph = Label("Glyph", root, "+", 26f, Fg, TextAlignmentOptions.Center, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(80f, 40f));
-            TMP_Text rank = Label("Rank", root, "0/5", 15f, Muted, TextAlignmentOptions.Center, new Vector2(0.5f, 0.5f), new Vector2(0f, -64f), new Vector2(140f, 20f));
-            TMP_Text nameLabel = Label("Name", root, "노드", 15f, Fg, TextAlignmentOptions.Center, new Vector2(0.5f, 0.5f), new Vector2(0f, -57f), new Vector2(142f, 40f));
-            nameLabel.textWrappingMode = TextWrappingModes.Normal;
+            SkillTreeNodeView.Shape diamond = BuildShape(root, "Diamond", 72f, "diamond");
+            SkillTreeNodeView.Shape circle = BuildShape(root, "Circle", 78f, "circle");
+            SkillTreeNodeView.Shape entry = BuildShape(root, "Entry", 94f, "square");
+            SkillTreeNodeView.Shape key = BuildShape(root, "Key", 116f, "key");
+
+            Image icon = HudUiKit.NewImage("Icon", root, null, Fg);
+            HudUiKit.Place(icon.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(34f, 34f));
+
+            Image plate = HudUiKit.NewImage("NamePlate", root, null, PlateColor);
+            HudUiKit.Place(plate.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, -52f), new Vector2(96f, 20f));
+            TMP_Text nameLabel = Label("Name", root, "노드", 14f, Fg, TextAlignmentOptions.Center, new Vector2(0.5f, 0.5f), new Vector2(0f, -52f), new Vector2(96f, 20f));
+            nameLabel.enableAutoSizing = true;
+            nameLabel.fontSizeMin = 11f;
+            nameLabel.fontSizeMax = 14f;
             nameLabel.overflowMode = TextOverflowModes.Ellipsis;
-            nameLabel.lineSpacing = 0f;
+
+            Image chip = HudUiKit.NewImage("RankChip", root, null, PlateColor);
+            HudUiKit.Place(chip.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(24f, -24f), new Vector2(34f, 18f));
+            TMP_Text rank = HudUiKit.NewText("Rank", chip.transform, "0/5", 13f, Fg, TextAlignmentOptions.Center);
+            HudUiKit.Stretch(rank.rectTransform);
+
+            Image badge = HudUiKit.NewImage("RouteBadge", root, null, GoldColor);
+            HudUiKit.Place(badge.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(30f, 30f), new Vector2(24f, 22f), new Vector2(0.5f, 0.5f));
+            TMP_Text number = HudUiKit.NewText("Number", badge.transform, "1", 14f, BgColor, TextAlignmentOptions.Center);
+            number.fontStyle = FontStyles.Bold;
+            HudUiKit.Stretch(number.rectTransform);
+            badge.gameObject.SetActive(false);
 
             var view = root.gameObject.AddComponent<SkillTreeNodeView>();
             var so = new UnityEditor.SerializedObject(view);
@@ -694,28 +774,30 @@ namespace Assets.Members.HJH._02.Scripts.UI
             SetShape(so, "circle", circle);
             SetShape(so, "entry", entry);
             SetShape(so, "key", key);
-            so.FindProperty("plate").objectReferenceValue = plate.gameObject;
-            so.FindProperty("glyph").objectReferenceValue = glyph;
+            so.FindProperty("glow").objectReferenceValue = glow;
+            so.FindProperty("icon").objectReferenceValue = icon;
+            so.FindProperty("lockSprite").objectReferenceValue = Sprite("icon_lock");
+            so.FindProperty("rankChip").objectReferenceValue = chip.rectTransform;
             so.FindProperty("rankText").objectReferenceValue = rank;
+            so.FindProperty("plate").objectReferenceValue = plate.gameObject;
             so.FindProperty("nameText").objectReferenceValue = nameLabel;
             so.FindProperty("button").objectReferenceValue = button;
             so.FindProperty("group").objectReferenceValue = group;
+            so.FindProperty("routeBadge").objectReferenceValue = badge.rectTransform;
+            so.FindProperty("routeNumber").objectReferenceValue = number;
             so.ApplyModifiedPropertiesWithoutUndo();
             return view;
         }
 
-        private static SkillTreeNodeView.Shape BuildShape(RectTransform parent, string name, float size, float stroke, Sprite sprite, float rotation, Color outlineColor)
+        private static SkillTreeNodeView.Shape BuildShape(RectTransform parent, string name, float size, string art)
         {
             RectTransform group = HudUiKit.NewRect(name, parent);
             HudUiKit.Place(group, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
 
-            Image outline = HudUiKit.NewImage("Outline", group, sprite, outlineColor);
+            Image fill = HudUiKit.NewImage("Fill", group, Sprite("fill_" + art), Color.white);
+            HudUiKit.Place(fill.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(size - 4f, size - 4f));
+            Image outline = HudUiKit.NewImage("Outline", group, Sprite("frame_" + art), EdgeColor);
             HudUiKit.Place(outline.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(size, size));
-            outline.rectTransform.localRotation = Quaternion.Euler(0f, 0f, rotation);
-
-            Image fill = HudUiKit.NewImage("Fill", group, sprite, NodeFill);
-            HudUiKit.Place(fill.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(size - stroke * 2f, size - stroke * 2f));
-            fill.rectTransform.localRotation = Quaternion.Euler(0f, 0f, rotation);
 
             return new SkillTreeNodeView.Shape { root = group.gameObject, outline = outline, fill = fill };
         }
@@ -728,24 +810,6 @@ namespace Assets.Members.HJH._02.Scripts.UI
             p.FindPropertyRelative("fill").objectReferenceValue = shape.fill;
         }
 
-        private static void Outline(RectTransform target, Color color, float thickness)
-        {
-            RectTransform frame = HudUiKit.NewRect("Edge", target);
-            HudUiKit.Stretch(frame);
-            void Bar(string name, Vector2 min, Vector2 max, Vector2 offMin, Vector2 offMax)
-            {
-                Image bar = HudUiKit.NewImage(name, frame, null, color);
-                bar.rectTransform.anchorMin = min;
-                bar.rectTransform.anchorMax = max;
-                bar.rectTransform.offsetMin = offMin;
-                bar.rectTransform.offsetMax = offMax;
-            }
-            Bar("T", new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, -thickness), Vector2.zero);
-            Bar("B", Vector2.zero, new Vector2(1f, 0f), Vector2.zero, new Vector2(0f, thickness));
-            Bar("L", Vector2.zero, new Vector2(0f, 1f), Vector2.zero, new Vector2(thickness, 0f));
-            Bar("R", new Vector2(1f, 0f), Vector2.one, new Vector2(-thickness, 0f), Vector2.zero);
-        }
-
         private static TMP_Text Label(string name, Transform parent, string text, float size, Color color, TextAlignmentOptions align, Vector2 anchor, Vector2 pos, Vector2 boxSize)
         {
             TMP_Text label = HudUiKit.NewText(name, parent, text, size, color, align);
@@ -755,11 +819,9 @@ namespace Assets.Members.HJH._02.Scripts.UI
 
         private Button TextButton(string name, Transform parent, string text, Vector2 anchor, Vector2 pos, Vector2 size, float fontSize, string sprite, out TMP_Text label)
         {
-            Image image = HudUiKit.NewImage(name, parent, sprite != null ? HudUiKit.Load(sprite) : null, PanelColor);
+            Image image = HudUiKit.NewImage(name, parent, null, PlateColor);
             HudUiKit.Place(image.rectTransform, anchor, pos, size);
             image.raycastTarget = true;
-            if (sprite == null)
-                Outline(image.rectTransform, EdgeColor, 2f);
             label = HudUiKit.NewText("Label", image.transform, text, fontSize, Fg, TextAlignmentOptions.Center);
             HudUiKit.Stretch(label.rectTransform);
             var button = image.gameObject.AddComponent<Button>();
@@ -767,23 +829,6 @@ namespace Assets.Members.HJH._02.Scripts.UI
             button.transition = Selectable.Transition.None;
             image.gameObject.AddComponent<HoverScale>().Scale = 1.03f;
             return button;
-        }
-
-        private Image ActionButton(string name, Transform parent, string sprite, string text, Vector2 anchor, Vector2 pos, Vector2 size, float fontSize, out TMP_Text label)
-        {
-            Image image = HudUiKit.NewImage(name, parent, HudUiKit.Load(sprite), Color.white);
-            HudUiKit.Place(image.rectTransform, anchor, pos, size);
-            image.raycastTarget = true;
-            label = HudUiKit.NewText("Label", image.transform, text, fontSize, HudUiKit.Title, TextAlignmentOptions.Center, 3f);
-            HudUiKit.Stretch(label.rectTransform);
-            var button = image.gameObject.AddComponent<Button>();
-            button.targetGraphic = image;
-            button.transition = Selectable.Transition.ColorTint;
-            ColorBlock colors = button.colors;
-            colors.disabledColor = new Color(1f, 1f, 1f, 0.35f);
-            button.colors = colors;
-            image.gameObject.AddComponent<HoverScale>().Scale = 1.02f;
-            return image;
         }
 
         private static void Wire(Button button, UnityEngine.Events.UnityAction action) =>

@@ -198,7 +198,7 @@ namespace Assets.Members.HJH._02.Scripts.Element
         private static void RefreshStackViews()
         {
             foreach (ElementStackView view in FindObjectsByType<ElementStackView>(FindObjectsInactive.Include, FindObjectsSortMode.None))
-                view.RebuildComboList(true, ComboLoadout.EffectOf);
+                view.RebuildComboList(true, ComboLoadout.ListEffectOf);
         }
 
         private void Update()

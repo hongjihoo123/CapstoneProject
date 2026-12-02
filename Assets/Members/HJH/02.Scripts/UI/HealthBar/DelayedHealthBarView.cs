@@ -15,6 +15,10 @@ namespace Assets.Members.HJH._02.Scripts.UI.HealthBar
         [Header("색")]
         [SerializeField] private Color highColor = new(0.32f, 0.82f, 0.38f, 1f);
         [SerializeField] private Color lowColor = new(0.86f, 0.22f, 0.18f, 1f);
+        [SerializeField] private Color enemyColor = new(0.80f, 0.19f, 0.22f, 1f);
+        [SerializeField] private Image cap;
+        [SerializeField] private Color playerCapColor = new(0.5f, 0.88f, 1f, 1f);
+        [SerializeField] private Color enemyCapColor = new(0.79f, 0.65f, 0.35f, 1f);
         [SerializeField, Tooltip("깎인 양 잔상 색 (밝게)")] private Color damageGhostColor = new(1f, 0.93f, 0.62f, 1f);
         [SerializeField, Tooltip("회복 예고 바 색")] private Color healGhostColor = new(0.78f, 1f, 0.72f, 0.95f);
 
@@ -30,6 +34,7 @@ namespace Assets.Members.HJH._02.Scripts.UI.HealthBar
         [SerializeField, Tooltip("히트스톱·슬로모션 중에도 같은 속도로 움직이게")] private bool unscaledTime = true;
 
         private IHealthSignal _signal;
+        private bool _isPlayer = true;
         private float _shown = 1f;
         private float _target = 1f;
         private float _ghost = 1f;
@@ -45,6 +50,9 @@ namespace Assets.Members.HJH._02.Scripts.UI.HealthBar
         private void OnEnable()
         {
             _signal = GetComponentInParent<IHealthSignal>();
+            _isPlayer = HealthReader.For(this).IsPlayer;
+            if (cap != null)
+                cap.color = _isPlayer ? playerCapColor : enemyCapColor;
             if (_signal == null)
                 return;
 
@@ -148,7 +156,7 @@ namespace Assets.Members.HJH._02.Scripts.UI.HealthBar
             if (fill != null)
             {
                 fill.fillAmount = _shown;
-                fill.color = Color.Lerp(lowColor, highColor, _shown);
+                fill.color = _isPlayer ? Color.Lerp(lowColor, highColor, _shown) : enemyColor;
             }
 
             if (damageGhost != null)

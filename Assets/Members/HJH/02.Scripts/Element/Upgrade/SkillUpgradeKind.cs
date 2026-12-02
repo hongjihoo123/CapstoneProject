@@ -90,7 +90,7 @@ namespace Assets.Members.HJH._02.Scripts.Element.Upgrade
             SkillUpgradeScope.Earth => "땅",
             SkillUpgradeScope.Attack => "평타",
             SkillUpgradeScope.Charged => "충전탄",
-            SkillUpgradeScope.Dash => "대쉬",
+            SkillUpgradeScope.Dash => "대시",
             SkillUpgradeScope.Shock => "충격파",
             SkillUpgradeScope.Ultimate => "궁극기",
             _ => "모든 원소",
@@ -126,12 +126,13 @@ namespace Assets.Members.HJH._02.Scripts.Element.Upgrade
                     return plus + n + "개";
                 case SkillUpgradeKind.UltCritNeed:
                     return minus + n + "회";
-                case SkillUpgradeKind.GuaranteedCrits:
                 case SkillUpgradeKind.ChargeDouble:
                 case SkillUpgradeKind.DoubleBlast:
                 case SkillUpgradeKind.ChainReset:
                 case SkillUpgradeKind.ShrapnelDense:
                 case SkillUpgradeKind.UltCountAny:
+                    return string.Empty;
+                case SkillUpgradeKind.GuaranteedCrits:
                 case SkillUpgradeKind.DashCharge:
                 case SkillUpgradeKind.ChainCap:
                     return plus + n + "회";
@@ -145,7 +146,7 @@ namespace Assets.Members.HJH._02.Scripts.Element.Upgrade
             SkillUpgradeKind.Damage => "스킬 피해",
             SkillUpgradeKind.Cooldown => "재사용 대기시간",
             SkillUpgradeKind.StatusPower => "상태이상 강도",
-            SkillUpgradeKind.Support => "회복·쉴드·방어량",
+            SkillUpgradeKind.Support => "회복, 쉴드, 방어량",
             SkillUpgradeKind.Range => "폭발 범위",
             SkillUpgradeKind.ComboPower => "콤보 효과",
             SkillUpgradeKind.ComboDuration => "콤보 지속시간",
@@ -154,7 +155,7 @@ namespace Assets.Members.HJH._02.Scripts.Element.Upgrade
             SkillUpgradeKind.CritDamage => "치명 피해",
             SkillUpgradeKind.AttackSpeed => "공격 속도",
             SkillUpgradeKind.ChargeNeed => "충전 필요 발수",
-            SkillUpgradeKind.CritRefundDash => "치명 시 대쉬 쿨 감소",
+            SkillUpgradeKind.CritRefundDash => "치명 시 대시 쿨 감소",
             SkillUpgradeKind.CritRefundSkill => "치명 시 기본 스킬 쿨 감소",
             SkillUpgradeKind.CritRefundUlt => "치명 시 궁극기 쿨 감소",
             SkillUpgradeKind.CritRefundSelf => "치명 시 쿨 감소",
@@ -179,7 +180,7 @@ namespace Assets.Members.HJH._02.Scripts.Element.Upgrade
             SkillUpgradeKind.CritFar => "먼 적 치명 피해(최대)",
             SkillUpgradeKind.DashCritDamage => "직후 치명 피해",
             SkillUpgradeKind.GuaranteedCrits => "직후 치명 확정 발수",
-            SkillUpgradeKind.DashGauge => "대쉬 시 충전탄 게이지",
+            SkillUpgradeKind.DashGauge => "대시 시 충전탄 게이지",
             SkillUpgradeKind.ChargeExplosion => "적중 폭발 피해 비율",
             SkillUpgradeKind.ChargeDouble => "2연발",
             SkillUpgradeKind.DoubleBlast => "반대 방향 추가 충격파",
@@ -190,7 +191,7 @@ namespace Assets.Members.HJH._02.Scripts.Element.Upgrade
             SkillUpgradeKind.MarkCritChance => "표식 적 평타 치명 확률",
             SkillUpgradeKind.MarkCritDamage => "표식 적 치명 피해",
             SkillUpgradeKind.ShrapnelDense => "파편 수 2배, 한 발 피해 -35%",
-            SkillUpgradeKind.UltCountAny => "평타·충격파 치명도 집계",
+            SkillUpgradeKind.UltCountAny => "평타, 충격파 치명도 집계",
             SkillUpgradeKind.ChainHaste => "연쇄 중 쿨타임 감소",
             SkillUpgradeKind.ChainTime => "연쇄 유지 시간",
             SkillUpgradeKind.ChainStageCritDamage => "연쇄 단계당 치명 피해",

@@ -26,6 +26,7 @@ namespace Assets.Members.HJH.Environment
             public Renderer Renderer;
             public Bounds Bounds;
             public float Alpha = 1f;
+            public bool OnlyBehind;
         }
 
         [Tooltip("스킬이 터진 자리 위 나무를 반투명하게 두는 시간 (초)")]
@@ -150,6 +151,9 @@ namespace Assets.Members.HJH.Environment
                         break;
                     }
                 }
+
+                if (blocking && e.OnlyBehind)
+                    blocking = Vector3.Dot(target.position - e.Bounds.center, Vector3.ProjectOnPlane(transform.forward, Vector3.up)) > 0f;
 
                 float goal = blocking ? fadedAlpha : 1f;
                 if (Mathf.Approximately(e.Alpha, goal))
@@ -319,7 +323,7 @@ namespace Assets.Members.HJH.Environment
                 if (HasFade(r))
                 {
                     _known.Add(r);
-                    _entries.Add(new Entry { Renderer = r, Bounds = r.bounds });
+                    _entries.Add(new Entry { Renderer = r, Bounds = r.bounds, OnlyBehind = r.GetComponent<FadeOnlyBehind>() != null });
                 }
                 else if (!_rockRejected.Contains(r))
                 {

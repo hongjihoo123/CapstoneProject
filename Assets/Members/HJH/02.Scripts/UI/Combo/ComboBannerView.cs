@@ -57,16 +57,16 @@ namespace Assets.Members.HJH._02.Scripts.UI
         }
 
         private void OnUltimateChained(int chain) =>
-            Show($"CHAIN  ×{chain}", "궁극기 초기화", "바로 다시 쓸 수 있어요", string.Empty, HudUiKit.Gold);
+            Show($"CHAIN  ×{chain}", "궁극기 초기화", string.Empty, string.Empty, HudUiKit.Gold);
 
         private void OnComboLanded(ElementComboBook.Recipe combo) =>
-            Show("COMBO", combo.Name, ComboLoadout.EffectOf(combo.Name), KeySequence(combo.Sequence), HudUiKit.Cyan);
+            Show("콤보!", ComboLoadout.EffectOf(combo.Name), string.Empty, string.Empty, HudUiKit.Gold);
 
         private void OnFinisherArmed(int stacks, float scale) =>
             Show("READY", "피니시 준비", $"다음 스킬 ×{scale:0.0#}", string.Empty, FinisherAccent);
 
         private void OnFinisherExpired() =>
-            Show("MISS", "피니시 시간 끝", string.Empty, string.Empty, HudUiKit.Label);
+            Show(string.Empty, "피니시 시간 끝", string.Empty, string.Empty, HudUiKit.Label);
 
         private void OnFinisherReleased(SkillSlotId slot, float scale)
         {

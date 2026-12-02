@@ -140,12 +140,14 @@ namespace Assets.Members.HJH._02.Scripts.Quest
             yield return new WaitForSeconds(openDelay);
 
             _locked = false;
+            var guideTargets = new List<Transform>();
             foreach (Portal portal in _portals)
             {
                 if (portal.trigger == null)
                     continue;
 
                 portal.trigger.enabled = true;
+                guideTargets.Add(portal.trigger.transform);
                 foreach ((Renderer renderer, Vector3 scale) in portal.energy)
                 {
                     if (renderer == null)
@@ -161,6 +163,8 @@ namespace Assets.Members.HJH._02.Scripts.Quest
 
                 Fx.Shockwave(portal.trigger.transform.position, burstColor, 3.5f);
             }
+
+            PortalGuide.Begin(guideTargets);
 
             if (_notice != null)
                 _notice.ShowText(openedMessage, HudUiKit.Gold, 2.2f);

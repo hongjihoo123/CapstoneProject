@@ -21,9 +21,12 @@ namespace Assets.Members.HJH._02.Scripts.UI
         [SerializeField] private Shape circle = new();
         [SerializeField] private Shape entry = new();
         [SerializeField] private Shape key = new();
-        [SerializeField] private GameObject plate;
-        [SerializeField] private TMP_Text glyph;
+        [SerializeField] private Image glow;
+        [SerializeField] private Image icon;
+        [SerializeField] private Sprite lockSprite;
+        [SerializeField] private RectTransform rankChip;
         [SerializeField] private TMP_Text rankText;
+        [SerializeField] private GameObject plate;
         [SerializeField] private TMP_Text nameText;
         [SerializeField] private Button button;
         [SerializeField] private CanvasGroup group;
@@ -31,44 +34,57 @@ namespace Assets.Members.HJH._02.Scripts.UI
         [SerializeField] private TMP_Text routeNumber;
 
         [Header("색")]
-        [SerializeField] private Color fillColor = new(0.149f, 0.149f, 0.133f, 1f);
-        [SerializeField] private Color lineColor = new(0.302f, 0.294f, 0.267f, 1f);
-        [SerializeField] private Color lineOnColor = new(0.847f, 0.827f, 0.769f, 1f);
+        [SerializeField] private Color fillColor = new(0.17f, 0.17f, 0.155f, 1f);
+        [SerializeField] private Color fillOnColor = new(0.36f, 0.34f, 0.27f, 1f);
+        [SerializeField] private Color lineColor = new(0.45f, 0.44f, 0.39f, 1f);
+        [SerializeField] private Color lineOnColor = new(0.87f, 0.84f, 0.74f, 1f);
         [SerializeField] private Color goldColor = new(0.878f, 0.706f, 0.255f, 1f);
         [SerializeField] private Color textColor = new(0.914f, 0.902f, 0.863f, 1f);
-        [SerializeField] private Color mutedColor = new(0.608f, 0.592f, 0.541f, 1f);
+        [SerializeField] private Color mutedColor = new(0.55f, 0.535f, 0.49f, 1f);
         [SerializeField] private Color darkColor = new(0.078f, 0.078f, 0.071f, 1f);
+
+        private EnchantNodeKind _kind;
+        private Sprite _icon;
+        private bool _wired = true;
 
         public string NodeId { get; private set; }
         public Button Button => button;
 
-        public void Bind(string id, string displayName, EnchantNodeKind kind, bool cooldownNode, bool wired = true)
+        public void Bind(string id, string displayName, EnchantNodeKind kind, Sprite sprite, bool wired = true)
         {
             NodeId = id;
             _wired = wired;
-            nameText.text = displayName;
+            _kind = kind;
+            _icon = sprite;
             diamond.root.SetActive(kind == EnchantNodeKind.Stat);
             circle.root.SetActive(kind == EnchantNodeKind.Ability);
             entry.root.SetActive(kind == EnchantNodeKind.Entry);
             key.root.SetActive(kind == EnchantNodeKind.Key);
-            _kind = kind;
-            glyph.text = kind switch
+
+            float size = kind switch
             {
-                EnchantNodeKind.Stat => cooldownNode ? "CD" : "+",
-                EnchantNodeKind.Ability => "특",
-                EnchantNodeKind.Entry => "입",
-                _ => "핵",
+                EnchantNodeKind.Stat => 30f,
+                EnchantNodeKind.Ability => 38f,
+                EnchantNodeKind.Entry => 48f,
+                _ => 60f,
             };
-            glyph.fontSize = kind == EnchantNodeKind.Stat ? 15f : 20f;
-            rankText.gameObject.SetActive(false);
-            if (kind == EnchantNodeKind.Key)
+            icon.rectTransform.sizeDelta = new Vector2(size, size);
+
+            float half = kind switch
             {
-                glyph.gameObject.SetActive(false);
-                plate.SetActive(false);
-                nameText.rectTransform.anchoredPosition = Vector2.zero;
-                nameText.rectTransform.sizeDelta = new Vector2(82f, 44f);
-                nameText.fontSize = 14f;
-            }
+                EnchantNodeKind.Stat => 32f,
+                EnchantNodeKind.Ability => 35f,
+                EnchantNodeKind.Entry => 42f,
+                _ => 52f,
+            };
+            rankChip.anchoredPosition = new Vector2(half - 8f, -half + 8f);
+
+            bool named = kind != EnchantNodeKind.Stat;
+            plate.SetActive(named);
+            nameText.gameObject.SetActive(named);
+            nameText.text = displayName;
+            ((RectTransform)plate.transform).anchoredPosition = new Vector2(0f, -half - 12f);
+            nameText.rectTransform.anchoredPosition = new Vector2(0f, -half - 12f);
         }
 
         public void ShowRoute(int order, bool next)
@@ -81,31 +97,12 @@ namespace Assets.Members.HJH._02.Scripts.UI
                 return;
 
             routeNumber.text = next ? "다음" : order.ToString();
-            routeBadge.sizeDelta = new Vector2(next ? 52f : 28f, 28f);
+            routeBadge.sizeDelta = new Vector2(next ? 46f : 24f, 22f);
             routeBadge.DOKill();
             routeBadge.localScale = Vector3.one;
             if (next)
                 routeBadge.DOScale(1.18f, 0.5f).SetLoops(-1, LoopType.Yoyo).SetUpdate(true).SetLink(routeBadge.gameObject);
         }
-
-#if UNITY_EDITOR
-        public bool BakeRouteBadge()
-        {
-            if (routeBadge != null)
-                return false;
-
-            Image badge = HudUiKit.NewImage("RouteBadge", transform, null, goldColor);
-            routeBadge = badge.rectTransform;
-            HudUiKit.Place(routeBadge, new Vector2(0.5f, 0.5f), new Vector2(40f, 34f), new Vector2(28f, 28f), new Vector2(0.5f, 0.5f));
-            routeNumber = HudUiKit.NewText("Number", routeBadge, "1", 17f, darkColor, TextAlignmentOptions.Center);
-            HudUiKit.Stretch(routeNumber.rectTransform);
-            badge.gameObject.SetActive(false);
-            return true;
-        }
-#endif
-
-        private EnchantNodeKind _kind;
-        private bool _wired = true;
 
         private static Color WithAlpha(Color c, float a) => new(c.r, c.g, c.b, a);
 
@@ -114,6 +111,7 @@ namespace Assets.Members.HJH._02.Scripts.UI
             bool full = rank >= max;
             bool learned = rank > 0;
             bool locked = !learned && !open && _kind != EnchantNodeKind.Entry;
+            bool gold = _kind == EnchantNodeKind.Key;
 
             Shape shape = _kind switch
             {
@@ -123,25 +121,20 @@ namespace Assets.Members.HJH._02.Scripts.UI
                 _ => key,
             };
 
-            bool gold = _kind == EnchantNodeKind.Key;
-            Color stroke = selected ? goldColor : gold ? goldColor : learned ? lineOnColor : lineColor;
-            shape.outline.color = stroke;
-            shape.fill.color = learned && full ? (gold ? goldColor : lineOnColor) : fillColor;
-            glyph.color = learned && full ? darkColor : gold ? goldColor : textColor;
+            Color stroke = gold ? goldColor : learned ? lineOnColor : lineColor;
+            shape.outline.color = locked ? WithAlpha(stroke, 0.4f) : stroke;
+            shape.fill.color = learned && full ? (gold ? goldColor : lineOnColor) : learned ? fillOnColor : locked ? WithAlpha(fillColor, 0.75f) : fillColor;
 
+            icon.sprite = locked && lockSprite != null ? lockSprite : _icon;
+            icon.enabled = icon.sprite != null;
+            Color tint = learned && full ? darkColor : gold ? goldColor : textColor;
+            icon.color = locked ? WithAlpha(mutedColor, 0.55f) : !_wired && !(learned && full) ? mutedColor : tint;
+
+            glow.enabled = selected;
+            rankChip.gameObject.SetActive(max > 1);
             rankText.text = rank + "/" + max;
-            if (_kind == EnchantNodeKind.Stat)
-                glyph.text = rank + "/" + max;
-            rankText.color = full && learned ? goldColor : mutedColor;
-            nameText.color = locked || !_wired ? mutedColor : textColor;
-            if (_kind == EnchantNodeKind.Key && learned && full)
-                nameText.color = darkColor;
-            if (locked)
-            {
-                shape.outline.color = WithAlpha(shape.outline.color, 0.45f);
-                shape.fill.color = WithAlpha(shape.fill.color, 0.6f);
-                glyph.color = WithAlpha(glyph.color, 0.45f);
-            }
+            rankText.color = full && learned ? goldColor : locked ? mutedColor : textColor;
+            nameText.color = selected ? goldColor : locked || !_wired ? mutedColor : textColor;
             if (group != null)
                 group.alpha = 1f;
         }

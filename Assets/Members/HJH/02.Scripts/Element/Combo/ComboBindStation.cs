@@ -12,19 +12,20 @@ namespace Assets.Members.HJH._02.Scripts.Element
         [SerializeField] private float interactRadius = 2.5f;
         [SerializeField] private Key interactKey = Key.F;
         [SerializeField, Tooltip("머리 위 안내 글자 (프리팹 자식 Prompt). 폰트·크기는 거기서 수정")] private TextMeshPro prompt;
-        [SerializeField] private string usedPromptText = "콤보 바인딩 완료";
+        [SerializeField] private string usedPromptText = "콤보 만들기 완료";
         [SerializeField, Tooltip("바인딩 창 프리팹 (05.Data/Prefab/UI/ComboBindPanel)")] private ComboBindPanel panelPrefab;
         [SerializeField, Tooltip("화면 위 안내 프리팹 (05.Data/Prefab/UI/ScreenNotice)")] private ScreenNotice noticePrefab;
 
         private PlayerAgent _player;
         private SkillStateModule _skills;
         private bool _used;
+        private string _openPromptText;
 
         public bool PlayerNear { get; private set; }
         public bool Used => _used;
         public ComboBindPanel PanelPrefab => panelPrefab;
 
-        public const string UsedMessage = "기회를 소진하셨습니다.";
+        public const string UsedMessage = "이 상점에서는 이미 만들었음";
 
         private void OnDestroy()
         {
@@ -77,7 +78,17 @@ namespace Assets.Members.HJH._02.Scripts.Element
         {
             _used = true;
             if (prompt != null)
+            {
+                _openPromptText ??= prompt.text;
                 prompt.text = usedPromptText;
+            }
+        }
+
+        public void ResetUsed()
+        {
+            _used = false;
+            if (prompt != null && _openPromptText != null)
+                prompt.text = _openPromptText;
         }
 
         public bool Intercepts(SkillSlotId slot) => ComboBindPanel.IsOpen;
@@ -110,7 +121,7 @@ namespace Assets.Members.HJH._02.Scripts.Element
             prompt = go.AddComponent<TextMeshPro>();
             if (HudUiKit.Font != null)
                 prompt.font = HudUiKit.Font;
-            prompt.text = $"<color=#FFD36B>{interactKey}</color>  콤보 바인딩";
+            prompt.text = $"<color=#FFD36B>{interactKey}</color>  콤보 만들기";
             prompt.fontSize = 5f;
             prompt.alignment = TextAlignmentOptions.Center;
             prompt.textWrappingMode = TextWrappingModes.NoWrap;

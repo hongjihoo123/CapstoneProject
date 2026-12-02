@@ -63,13 +63,13 @@ namespace Assets.Members.HJH._02.Scripts.Tutorial
             if (k == null || _finished)
                 return;
 
-            if (k.tabKey.isPressed)
+            if (k.backspaceKey.isPressed)
             {
                 _tabHeld += Time.unscaledDeltaTime;
                 _view.SetSkipFill(_tabHeld / SkipAllHold);
                 if (_tabHeld >= SkipAllHold)
                 {
-                    Debug.Log("[Tutorial] Tab 길게 → 튜토리얼 종료");
+                    Debug.Log("[Tutorial] Backspace 길게 → 튜토리얼 종료");
                     TutorialSession.Abort();
                     Shutdown();
                 }
@@ -155,6 +155,13 @@ namespace Assets.Members.HJH._02.Scripts.Tutorial
         {
             _finished = true;
             _view.Hide();
+
+            if (_sequence.name == TutorialDefaults.UpgradeName)
+            {
+                UpgradeHint.MarkSeen();
+                Shutdown();
+                return;
+            }
 
             string next = _sequence.SceneWhenFinished;
             if (string.IsNullOrEmpty(next))

@@ -68,6 +68,7 @@ namespace Assets.Members.HJH._02.Scripts.Char.Visual
         private HoldPose _cur = new();
         private float _aim;
         private float _blend;
+        private float _left = 1f;
         private bool _poseInit;
 
         private void Awake()
@@ -107,7 +108,10 @@ namespace Assets.Members.HJH._02.Scripts.Char.Visual
             bool lowered = hold == CharacterAnimator.GunHold.Idle || hold == CharacterAnimator.GunHold.Run;
             bool aiming = hold == CharacterAnimator.GunHold.Aim || hold == CharacterAnimator.GunHold.Shoot;
             float target = lowered || hold == CharacterAnimator.GunHold.Aim ? weight : 0f;
-            _blend = Mathf.MoveTowards(_blend, target, blendTime > 0f ? Time.deltaTime / blendTime : 1f);
+            float blendStep = blendTime > 0f ? Time.deltaTime / blendTime : 1f;
+            _blend = Mathf.MoveTowards(_blend, target, blendStep);
+            bool leftFree = _anim != null && _anim.LeftHandBusy;
+            _left = Mathf.MoveTowards(_left, leftFree ? 0f : 1f, blendStep);
 
             HoldPose wanted = hold == CharacterAnimator.GunHold.Run ? run : idle;
             if (!_poseInit)
@@ -254,6 +258,7 @@ namespace Assets.Members.HJH._02.Scripts.Char.Visual
             Vector3 gunRight = Vector3.Cross(_upLocal, _axLocal);
             Vector3 leftLocal = (_axLocal * leftGrip.x + _upLocal * leftGrip.y + gunRight * leftGrip.z) * u;
 
+            bool withLeft = _left > 0.5f;
             Vector3 pivot = _chest.position;
             float needed = 0f;
             for (float a = 0f; a <= maxTwist + 0.01f; a += 4f)
@@ -263,7 +268,7 @@ namespace Assets.Members.HJH._02.Scripts.Char.Visual
                 Vector3 ls = pivot + q * (_lUpper.position - pivot);
                 needed = a;
                 Targets(rs, ls, frame, sway, u, s, leftLocal, rReach, lReach, false, out Vector3 g, out Quaternion rr, out Vector3 lp);
-                if ((lp - ls).magnitude <= lReach * 1.01f && (g - rs).magnitude <= rReach * 1.01f)
+                if ((!withLeft || (lp - ls).magnitude <= lReach * 1.01f) && (g - rs).magnitude <= rReach * 1.01f)
                     break;
             }
             _twist = Mathf.Lerp(_twist, needed, 1f - Mathf.Exp(-poseSharpness * Time.deltaTime));
@@ -277,13 +282,14 @@ namespace Assets.Members.HJH._02.Scripts.Char.Visual
                 if (_head != null) _head.rotation = Quaternion.AngleAxis(-ang * 0.5f, Vector3.up) * _head.rotation;
             }
 
-            Targets(_rUpper.position, _lUpper.position, frame, sway, u, s, leftLocal, rReach, lReach, true, out Vector3 grip, out Quaternion rRot, out Vector3 lPos);
+            Targets(_rUpper.position, _lUpper.position, frame, sway, u, s, leftLocal, rReach, withLeft ? lReach : float.MaxValue, true, out Vector3 grip, out Quaternion rRot, out Vector3 lPos);
             Quaternion lRot = rRot * _lHandRotInRHand * Quaternion.Euler(leftWristEuler);
             Vector3 rPole = _rUpper.position + frame * (rightElbowHint * u);
             Vector3 lPole = _lUpper.position + frame * (leftElbowHint * u);
 
             Solve(_rUpper, _rFore, _rHand, grip, rRot * Quaternion.Euler(rightWristEuler), rPole, w);
-            Solve(_lUpper, _lFore, _lHand, lPos, lRot, lPole, w);
+            if (_left > 0.001f)
+                Solve(_lUpper, _lFore, _lHand, lPos, lRot, lPole, w * _left);
             ExtendIndex(rRot * _axLocal, w);
         }
 

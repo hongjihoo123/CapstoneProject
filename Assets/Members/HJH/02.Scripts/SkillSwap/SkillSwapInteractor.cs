@@ -65,6 +65,12 @@ namespace Assets.Members.HJH._02.Scripts.SkillSwap
                 _nearest.SetHighlighted(true, _choosing != null ? null : $"<color=#FFD36B>{InteractKeyLabel}</color>  교체");
         }
 
+        public void DebugSwap(SkillPickup pickup, SkillSlotId slot)
+        {
+            SetChoosing(pickup);
+            OnInterceptedPress(slot);
+        }
+
         public bool Intercepts(SkillSlotId slot) => _choosing != null && SkillSlots.IsSwappable(slot);
 
         public void OnInterceptedPress(SkillSlotId slot)

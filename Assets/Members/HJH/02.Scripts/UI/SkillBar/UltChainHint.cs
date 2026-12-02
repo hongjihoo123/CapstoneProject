@@ -115,7 +115,7 @@ namespace Assets.Members.HJH._02.Scripts.UI
             tipText.text =
                 $"<color=#{gold}>치명 연쇄</color>\n" +
                 $"궁극기 파편이 <color=#{gold}>{rule.Window:0.#}초</color> 안에 치명타를 <color=#{gold}>{rule.Need}번</color> 터뜨리면 궁극기가 초기화돼요.\n" +
-                $"<size=80%><color=#{label}>초기화 뒤 {rule.ChainTime:0.#}초 안에 다시 쓰면 연쇄가 이어져요  ·  연쇄 {rule.Stage}/{rule.Cap}</color></size>";
+                $"<size=80%><color=#{label}>초기화 뒤 {rule.ChainTime:0.#}초 안에 다시 쓰면 연쇄가 이어져요 (연쇄 {rule.Stage}/{rule.Cap})</color></size>";
 
             tip.gameObject.SetActive(true);
             tip.SetAsLastSibling();

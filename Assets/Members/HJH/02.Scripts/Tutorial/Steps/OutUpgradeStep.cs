@@ -10,7 +10,7 @@ namespace Assets.Members.HJH._02.Scripts.Tutorial
         public enum UpgradeTask { Open, Learn, Close }
 
         [SerializeField] private UpgradeTask task = UpgradeTask.Open;
-        [SerializeField, Min(1), Tooltip("Learn 단계에서 배워야 하는 추천 랭크 수")] private int ranksToLearn = 3;
+        [SerializeField, Min(1), Tooltip("Learn 단계에서 배워야 하는 추천 랭크 수")] private int ranksToLearn = 1;
 
         [System.NonSerialized] private int _start;
 
@@ -65,8 +65,8 @@ namespace Assets.Members.HJH._02.Scripts.Tutorial
             if (task != UpgradeTask.Learn)
                 return null;
             if (!SkillTreeScreen.IsOpen)
-                return "아웃 업그레이드를 다시 여세요";
-            return $"배움 {Mathf.Clamp(Learned() - _start, 0, ranksToLearn)} / {ranksToLearn}";
+                return "아웃 업그레이드 다시 열기";
+            return null;
         }
 
         public override void End(TutorialContext ctx)

@@ -76,6 +76,11 @@ namespace Assets.Members.HJH._02.Scripts.Char.Debugging
                 Log("player killed");
                 yield break;
             }
+            if (_mode == "hpbar")
+            {
+                yield return HpBarShot();
+                yield break;
+            }
             if (_mode == "cc")
             {
                 yield return CcTest();
@@ -126,6 +131,44 @@ namespace Assets.Members.HJH._02.Scripts.Char.Debugging
             yield return new WaitForSecondsRealtime(1.5f);
             yield return StrongTest(player, enemies[3], 9002, new[] { 0.85f, 0.3f }, "85% by raw dmg then skill 30% kill (cast total <70%)", false);
             Log("selftest done");
+        }
+
+        private IEnumerator HpBarShot()
+        {
+            foreach (var spawner in FindObjectsByType<global::Members.KYR._01.Scripts.Spawner.EnemySpawner>(FindObjectsSortMode.None))
+                spawner.Begin();
+            AbstractEnemy[] enemies = System.Array.Empty<AbstractEnemy>();
+            float until = Time.time + 25f;
+            while (enemies.Length == 0 && Time.time < until)
+            {
+                yield return new WaitForSeconds(0.5f);
+                enemies = FindObjectsByType<AbstractEnemy>(FindObjectsSortMode.None);
+            }
+            PlayerAgent player = FindFirstObjectByType<PlayerAgent>();
+            Log($"hpbar enemies {enemies.Length}");
+            if (enemies.Length == 0 || player == null) yield break;
+            yield return new WaitForSeconds(1f);
+            System.Array.Sort(enemies, (a, b) => Dist(a.transform, player.transform).CompareTo(Dist(b.transform, player.transform)));
+            foreach (AbstractEnemy e in enemies)
+                Freeze(e);
+            Vector3[] spots = { new(2.5f, 0f, 1.5f), new(-2.5f, 0f, 1.2f), new(0.5f, 0f, 3f) };
+            for (int i = 0; i < enemies.Length && i < spots.Length; i++)
+            {
+                Vector3 to = player.transform.position + spots[i];
+                if (enemies[i].TryGetComponent(out NavMeshAgent agent) && agent.enabled) agent.Warp(to);
+                else enemies[i].transform.position = to;
+            }
+            enemies[0].name = "SELFTEST_A";
+            for (int i = 0; i < enemies.Length; i++)
+                enemies[i].TakeDamage(HealthReader.For(enemies[i]).Max * (0.2f + 0.15f * (i % 4)), null);
+            player.TakeDamage(player.Health.MaxHealth * 0.3f, null);
+            Log($"hpbar damaged at {Time.time:F2}");
+            for (int k = 0; k < 20; k++)
+            {
+                yield return new WaitForSeconds(0.5f);
+                foreach (AbstractEnemy e in enemies)
+                    if (e != null) e.TakeDamage(0.01f, null);
+            }
         }
 
         private IEnumerator CcTest()

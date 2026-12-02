@@ -10,6 +10,7 @@ namespace Assets.Members.HJH._02.Scripts.Tutorial
         [SerializeField] private GameObject targetPrefab;
         [SerializeField, Min(1), Tooltip("자리가 없을 때 세우는 수")] private int fallbackCount = 4;
         [SerializeField, Min(2f)] private float fallbackRadius = 6f;
+        [SerializeField, Min(1), Tooltip("자리가 더 많아도 이만큼만 세움")] private int maxTargets = 4;
 
         [System.NonSerialized] private readonly List<AbstractEnemy> _targets = new();
 
@@ -21,10 +22,11 @@ namespace Assets.Members.HJH._02.Scripts.Tutorial
             ctx.RefreshCooldowns();
 
             TrainingDummySpot[] spots = Object.FindObjectsByType<TrainingDummySpot>(FindObjectsSortMode.None);
+            System.Array.Sort(spots, (a, b) => string.CompareOrdinal(a.name, b.name));
             if (spots.Length > 0)
             {
-                foreach (TrainingDummySpot spot in spots)
-                    Add(ctx.SpawnTargetAt(targetPrefab, spot.transform.position));
+                for (int i = 0; i < spots.Length && i < maxTargets; i++)
+                    Add(ctx.SpawnTargetAt(targetPrefab, spots[i].transform.position));
                 return;
             }
 

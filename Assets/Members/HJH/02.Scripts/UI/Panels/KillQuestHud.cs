@@ -1,3 +1,4 @@
+using Assets.Members.HJH._02.Scripts.Char.Visual;
 using Assets.Members.HJH._02.Scripts.Quest;
 using DG.Tweening;
 using TMPro;
@@ -70,6 +71,8 @@ namespace Assets.Members.HJH._02.Scripts.UI
             Refresh();
             ((RectTransform)transform).DOKill(true);
             ((RectTransform)transform).DOPunchScale(Vector3.one * 0.12f, 0.35f, 6, 0.6f).SetUpdate(true).SetLink(gameObject);
+            if (!BossClearOverlay.IsPlaying)
+                RoomClearFx.Play();
         }
 
         private void ShowCleared()
@@ -93,7 +96,7 @@ namespace Assets.Members.HJH._02.Scripts.UI
 #if UNITY_EDITOR
             HudUiKit.ClearChildren(transform);
             var size = new Vector2(360f, 84f);
-            HudUiKit.Place((RectTransform)transform, new Vector2(1f, 1f), new Vector2(-40f, -250f), size);
+            HudUiKit.Place((RectTransform)transform, new Vector2(1f, 1f), new Vector2(-40f, -258f), size);
             group = GetComponent<CanvasGroup>() ? GetComponent<CanvasGroup>() : gameObject.AddComponent<CanvasGroup>();
             group.alpha = 0f;
             tracker = GetComponent<RoomClearTracker>() ? GetComponent<RoomClearTracker>() : gameObject.AddComponent<RoomClearTracker>();

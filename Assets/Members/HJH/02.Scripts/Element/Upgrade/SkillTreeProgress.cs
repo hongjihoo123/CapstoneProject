@@ -39,6 +39,7 @@ namespace Assets.Members.HJH._02.Scripts.Element.Upgrade
             public int soul;
             public bool soulMoved;
             public int startGiven;
+            public bool awaitingFirstRun;
             public string applied;
             public List<TreeSave> trees = new();
         }
@@ -66,19 +67,41 @@ namespace Assets.Members.HJH._02.Scripts.Element.Upgrade
             if (_save.started && !_save.soulMoved)
                 SetSoul(wallet, _save.soul);
 
-            int given = _save.startGiven > 0 ? _save.startGiven : _save.started ? FirstStartingSoul : 0;
-            if (!_save.started || !_save.soulMoved || given < StartingSoul)
+            if (!_save.started)
             {
-                if (given < StartingSoul)
-                    wallet.Add(CurrencyType.MetaSoul, StartingSoul - given);
                 _save.started = true;
                 _save.soulMoved = true;
-                _save.startGiven = Mathf.Max(given, StartingSoul);
+                _save.awaitingFirstRun = true;
                 Persist();
+            }
+            else if (!_save.awaitingFirstRun)
+            {
+                int given = _save.startGiven > 0 ? _save.startGiven : FirstStartingSoul;
+                if (!_save.soulMoved || given < StartingSoul)
+                {
+                    if (given < StartingSoul)
+                        wallet.Add(CurrencyType.MetaSoul, StartingSoul - given);
+                    _save.soulMoved = true;
+                    _save.startGiven = Mathf.Max(given, StartingSoul);
+                    Persist();
+                }
             }
 
             Hook(wallet);
             PushApplied();
+        }
+
+        public static void CompleteFirstRun()
+        {
+            EnsureLoaded();
+            if (_save.awaitingFirstRun)
+            {
+                _save.awaitingFirstRun = false;
+                _save.startGiven = StartingSoul;
+                Persist();
+                Wallet.Add(CurrencyType.MetaSoul, StartingSoul);
+            }
+            Tutorial.UpgradeHint.Request();
         }
 
         private static CurrencyService Wallet
@@ -267,6 +290,26 @@ namespace Assets.Members.HJH._02.Scripts.Element.Upgrade
             Commit(tree);
         }
 
+        public static int ResetFull(EnchantTree tree)
+        {
+            EnsureLoaded();
+            TreeSave save = tree != null ? Find(tree, false) : null;
+            if (save == null)
+                return 0;
+
+            int back = 0;
+            for (int i = 0; i < save.ids.Count; i++)
+            {
+                EnchantTreeNode node = tree.FindNode(save.ids[i]);
+                back += node != null ? Mathf.Max(0, node.cost) * save.ranks[i] : 0;
+            }
+            save.ids.Clear();
+            save.ranks.Clear();
+            Refund(back);
+            Commit(tree);
+            return back;
+        }
+
         public static void Apply(EnchantTree tree)
         {
             EnsureLoaded();
@@ -423,6 +466,7 @@ namespace Assets.Members.HJH._02.Scripts.Element.Upgrade
         public static void WipeAll()
         {
             PlayerPrefs.DeleteKey(SaveKey);
+            Tutorial.UpgradeHint.Clear();
             SkillUpgrades.Board.Clear(BoardSource);
             _save = null;
             SetSoul(Wallet, 0);

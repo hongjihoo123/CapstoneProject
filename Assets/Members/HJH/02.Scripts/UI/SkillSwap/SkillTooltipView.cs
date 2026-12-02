@@ -32,8 +32,8 @@ namespace Assets.Members.HJH._02.Scripts.UI
 
         public static string ElementLine(SkillData data) =>
             data != null && data.TryGetElement(out ElementType element)
-                ? $"{ElementComboBook.KoreanName(element)} 속성 · 콤보 입력"
-                : "무속성 · 콤보 없음";
+                ? $"{ElementComboBook.KoreanName(element)} 속성, 콤보 입력"
+                : "무속성, 콤보 없음";
 
         public void Show(SkillData data, ElementPalette palette, RectTransform anchor, string footer)
         {
