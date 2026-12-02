@@ -27,6 +27,23 @@ namespace HJH.EditorTools
             AssetDatabase.SaveAssets();
         }
 
+        public static void SyncStage(GameObject dummy)
+        {
+            if (dummy == null)
+            {
+                Debug.LogError("[Tutorial] 훈련 더미 프리팹이 없어 튜토리얼 에셋을 갱신하지 않았습니다.");
+                return;
+            }
+
+            Directory.CreateDirectory(StepDir);
+            Backup();
+            foreach (string file in Directory.GetFiles(StepDir, TutorialDefaults.StageName + "_*.asset"))
+                AssetDatabase.DeleteAsset(file.Replace('\\', '/'));
+            AssetDatabase.Refresh();
+            Apply(TutorialDefaults.StageName, TutorialDefaults.CreateStage(dummy));
+            AssetDatabase.SaveAssets();
+        }
+
         private static void Backup()
         {
             string target = "_RemovedBackup/" + System.DateTime.Now.ToString("yyyy-MM-dd_HHmmss") + "/Tutorial/";

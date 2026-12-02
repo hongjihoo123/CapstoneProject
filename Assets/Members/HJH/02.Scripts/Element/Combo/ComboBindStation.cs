@@ -19,6 +19,7 @@ namespace Assets.Members.HJH._02.Scripts.Element
         private PlayerAgent _player;
         private SkillStateModule _skills;
         private bool _used;
+        private string _openPromptText;
 
         public bool PlayerNear { get; private set; }
         public bool Used => _used;
@@ -77,7 +78,17 @@ namespace Assets.Members.HJH._02.Scripts.Element
         {
             _used = true;
             if (prompt != null)
+            {
+                _openPromptText ??= prompt.text;
                 prompt.text = usedPromptText;
+            }
+        }
+
+        public void ResetUsed()
+        {
+            _used = false;
+            if (prompt != null && _openPromptText != null)
+                prompt.text = _openPromptText;
         }
 
         public bool Intercepts(SkillSlotId slot) => ComboBindPanel.IsOpen;

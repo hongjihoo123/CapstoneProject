@@ -36,6 +36,17 @@ namespace Assets.Members.HJH._02.Scripts.Tutorial
 
         public void DebugCountBasicAttack() => BasicAttacks++;
 
+        private readonly Dictionary<string, int> _comboCounts = new();
+
+        private void OnComboLanded(Assets.Members.HJH._02.Scripts.Element.ElementComboBook.Recipe recipe)
+        {
+            CombosLanded++;
+            string key = recipe.Name ?? "";
+            _comboCounts[key] = CombosLandedNamed(key) + 1;
+        }
+
+        public int CombosLandedNamed(string comboName) => _comboCounts.TryGetValue(comboName ?? "", out int n) ? n : 0;
+
         public int SkillUses(SkillSlotId slot) => _skillUses.TryGetValue(slot, out int n) ? n : 0;
 
         public PlayerAgent Player
@@ -58,7 +69,7 @@ namespace Assets.Members.HJH._02.Scripts.Tutorial
                     if (_hud != null)
                     {
                         _hud.SkillUsed += (slot, _) => _skillUses[slot] = SkillUses(slot) + 1;
-                        _hud.ComboLanded += _ => CombosLanded++;
+                        _hud.ComboLanded += OnComboLanded;
                     }
                 }
                 return _hud;

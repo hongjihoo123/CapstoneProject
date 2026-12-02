@@ -1,4 +1,5 @@
 using Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module;
+using Members.JJH._02_Scripts.ElementsSystem;
 using UnityEngine;
 
 namespace Assets.Members.HJH._02.Scripts.Tutorial
@@ -40,6 +41,8 @@ namespace Assets.Members.HJH._02.Scripts.Tutorial
         private static TutorialStep Upgrade(OutUpgradeStep.UpgradeTask task, string title, string goal, string anchor) =>
             Step<OutUpgradeStep>().Set(task).Configure(title, "", anchor, pauseTime: false).Goal(goal);
 
+        public static readonly ElementType[] RecommendedCombo = { ElementType.Earth, ElementType.Electric, ElementType.Electric, ElementType.Fire };
+
         public static TutorialSequence CreateStage(GameObject targetPrefab)
         {
             ActionStep basic = Action(ActionStep.ActionKind.BasicAttack, SkillSlotId.Weapon, "평타", "{Fire} 더미 부수기");
@@ -48,29 +51,36 @@ namespace Assets.Members.HJH._02.Scripts.Tutorial
             ActionStep weapon = Action(ActionStep.ActionKind.Skill, SkillSlotId.Weapon, "우클릭 스킬", "{Weapon} 더미 부수기");
             weapon.SetTarget(targetPrefab);
 
-            ActionStep dash = Action(ActionStep.ActionKind.Skill, SkillSlotId.Dash, "대시", "{Dash} 로 공격 예고 장판 회피");
-            dash.SetTarget(null, spawn: false);
-
             ActionStep ultimate = Action(ActionStep.ActionKind.Skill, SkillSlotId.Ultimate, "궁극기", "{Ultimate} 더미 부수기");
             ultimate.SetTarget(targetPrefab);
 
             ComboStep combo = Step<ComboStep>();
             combo.Configure("콤보", "", pauseTime: false);
+            combo.Prefer(1, RecommendedCombo);
             combo.SetTarget(targetPrefab);
 
+            FinisherStep finisher = Step<FinisherStep>();
+            finisher.Configure("피니시", "", pauseTime: false);
+            finisher.SetTarget(targetPrefab);
+
             TargetWaveStep wave = Step<TargetWaveStep>();
-            wave.Configure("실전", "", pauseTime: false).Goal("더미 전부 부수기");
+            wave.Configure("실전", "", pauseTime: false).Goal("더미 4개 부수기");
             wave.SetTarget(targetPrefab);
 
+            ComboBindStep bind = Step<ComboBindStep>();
+            bind.Configure("콤보 만들기", "", pauseTime: false);
+            bind.SetRecommended(RecommendedCombo);
+
             return TutorialSequence.Create(MainMenuScene, false,
-                Step<MoveStep>().Configure("이동", "", pauseTime: false).Goal("{WASD} 이동, 마우스로 조준"),
                 basic,
                 weapon,
-                dash,
                 ultimate,
+                Step<SkillStatueStep>().Configure("스킬 석상", "", pauseTime: false),
+                bind,
                 combo,
+                finisher,
                 wave,
-                Step<HealStep>().Configure("회복", "", pauseTime: false).Goal("회복 재단 {F}, 1골드당 체력 1"),
+                Step<HealStep>().Configure("회복", "", pauseTime: false).Goal("회복 석상 {F}, 1골드당 체력 1"),
                 Step<InfoStep>().Configure("훈련 완료", "", pauseTime: false, resumeHint: "{Confirm} 메인 화면으로"));
         }
 
