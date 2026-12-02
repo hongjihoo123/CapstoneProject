@@ -73,7 +73,7 @@ namespace Members.JJH._02_Scripts.Agents.Enemies.SkillSystem
         }
 
         public bool HasSkill()
-            => _skillDict.Values.Count <= 0;
+                => _skillDict.Count > 0;
 
         public IEnemySkill GetTransitionSkill()
         {
