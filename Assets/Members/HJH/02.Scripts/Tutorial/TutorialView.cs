@@ -96,7 +96,7 @@ namespace Assets.Members.HJH._02.Scripts.Tutorial
             _back.raycastTarget = false;
 
             var layout = _card.gameObject.AddComponent<VerticalLayoutGroup>();
-            layout.padding = new RectOffset(24, 18, 12, 14);
+            layout.padding = new RectOffset(20, 18, 12, 14);
             layout.spacing = 4f;
             layout.childControlWidth = true;
             layout.childControlHeight = true;
@@ -105,20 +105,12 @@ namespace Assets.Members.HJH._02.Scripts.Tutorial
             var fitter = _card.gameObject.AddComponent<ContentSizeFitter>();
             fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
-            Image bar = HudUiKit.NewImage("Accent", _card, null, Accent);
-            bar.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
-            bar.rectTransform.anchorMin = Vector2.zero;
-            bar.rectTransform.anchorMax = new Vector2(0f, 1f);
-            bar.rectTransform.pivot = new Vector2(0f, 0.5f);
-            bar.rectTransform.anchoredPosition = Vector2.zero;
-            bar.rectTransform.sizeDelta = new Vector2(5f, 0f);
-
             _title = Line("Title", 34f, HudUiKit.Title);
             _title.fontStyle = FontStyles.Bold;
             _goal = Line("Goal", 24f, HudUiKit.Value);
             _progress = Line("Progress", 24f, Accent);
             _skip = Line("Skip", 15f, new Color(HudUiKit.Label.r, HudUiKit.Label.g, HudUiKit.Label.b, 0.7f));
-            _skip.text = "Backspace 건너뛰기 · 길게 종료";
+            _skip.text = "Backspace 건너뛰기, 길게 눌러 종료";
 
             Image skipBack = HudUiKit.NewImage("SkipBar", _card, null, new Color(1f, 1f, 1f, 0.08f));
             skipBack.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
@@ -148,22 +140,8 @@ namespace Assets.Members.HJH._02.Scripts.Tutorial
             _highlightGroup = _highlight.gameObject.AddComponent<CanvasGroup>();
             _highlightGroup.alpha = 0f;
 
-            const float t = 2f;
-            Edge(new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, t));
-            Edge(new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0f, t));
-            Edge(new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(t, 0f));
-            Edge(new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(t, 0f));
-        }
-
-        private void Edge(Vector2 min, Vector2 max, Vector2 thickness)
-        {
-            Image line = HudUiKit.NewImage("Edge", _highlight, null, Accent);
-            RectTransform r = line.rectTransform;
-            r.anchorMin = min;
-            r.anchorMax = max;
-            r.pivot = new Vector2(0.5f, 0.5f);
-            r.sizeDelta = thickness;
-            r.anchoredPosition = Vector2.zero;
+            Image glow = HudUiKit.NewImage("Glow", _highlight, null, new Color(1f, 1f, 1f, 0.1f));
+            HudUiKit.Stretch(glow.rectTransform);
         }
 
         private void BuildMarker()

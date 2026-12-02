@@ -87,7 +87,7 @@ namespace Assets.Members.HJH._02.Scripts.Element
             }
         }
 
-        public string Summary(string separator = " · ")
+        public string Summary(string separator = ", ")
         {
             if (_total.Count == 0)
                 return "효과 없음";

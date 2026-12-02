@@ -158,9 +158,9 @@ namespace Assets.Members.HJH._02.Scripts.Element
 
         public static string ListEffectOf(string comboName)
         {
-            string[] parts = EffectOf(comboName).Split(new[] { " · " }, StringSplitOptions.None);
+            string[] parts = EffectOf(comboName).Split(new[] { ", " }, StringSplitOptions.None);
             return string.Join("\n", Enumerable.Range(0, (parts.Length + 1) / 2)
-                .Select(line => string.Join(" · ", parts.Skip(line * 2).Take(2))));
+                .Select(line => string.Join(", ", parts.Skip(line * 2).Take(2))));
         }
 
         public static IReadOnlyList<ComboStatBuff.Mod> ModsOf(string comboName) =>

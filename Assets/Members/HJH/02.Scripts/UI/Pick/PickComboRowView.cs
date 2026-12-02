@@ -61,7 +61,7 @@ namespace Assets.Members.HJH._02.Scripts.UI
                 if (part.IsBonus)
                     parts.Add($"{part.Source}: {ComboEffect.Describe(part.Mod)}");
             }
-            return parts.Count == 0 ? "" : "<color=#D6B878>보너스</color>  " + string.Join("  ·  ", parts);
+            return parts.Count == 0 ? "" : "<color=#D6B878>보너스</color>  " + string.Join("   ", parts);
         }
 
         [ContextMenu("레이아웃 굽기 (자식 다시 만들기)")]
@@ -94,7 +94,7 @@ namespace Assets.Members.HJH._02.Scripts.UI
             nameText = HudUiKit.NewText("Name", root, "불 → 번개", 22f, HudUiKit.Title, TextAlignmentOptions.MidlineLeft);
             HudUiKit.Place(nameText.rectTransform, new Vector2(0f, 1f), new Vector2(110f, -12f), new Vector2(width - 120f, 34f));
 
-            effectText = HudUiKit.NewText("Effect", root, "공격력 +10% · 공격 속도 +10%", 18f, HudUiKit.Gold, TextAlignmentOptions.MidlineLeft);
+            effectText = HudUiKit.NewText("Effect", root, "공격력 +10%, 공격 속도 +10%", 18f, HudUiKit.Gold, TextAlignmentOptions.MidlineLeft);
             HudUiKit.Place(effectText.rectTransform, new Vector2(0f, 1f), new Vector2(18f, -54f), new Vector2(width - 28f, 26f));
 
             bonusText = HudUiKit.NewText("Detail", root, "", 15f, HudUiKit.Label, TextAlignmentOptions.MidlineLeft);

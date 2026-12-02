@@ -143,7 +143,7 @@ namespace Assets.Members.HJH._02.Scripts.UI
 
             string color = ColorUtility.ToHtmlStringRGB(icons != null ? icons.ColorOf(entry.Mod.stat) : HudUiKit.Cyan);
             tipText.text = $"<color=#{color}>{ComboEffect.Describe(entry.Mod)}</color>\n" +
-                           $"<size=80%><color=#{ColorUtility.ToHtmlStringRGB(HudUiKit.Label)}>{entry.Combo} · {Mathf.CeilToInt(entry.Left)}초</color></size>";
+                           $"<size=80%><color=#{ColorUtility.ToHtmlStringRGB(HudUiKit.Label)}>{entry.Combo} {Mathf.CeilToInt(entry.Left)}초</color></size>";
             tip.gameObject.SetActive(true);
             tip.SetAsLastSibling();
 
@@ -242,7 +242,7 @@ namespace Assets.Members.HJH._02.Scripts.UI
             edge.rectTransform.pivot = new Vector2(0f, 0.5f);
             edge.rectTransform.sizeDelta = new Vector2(2f, 0f);
             edge.rectTransform.anchoredPosition = Vector2.zero;
-            tipText = HudUiKit.NewText("Text", tip, "공격 속도 +20%\n불 → 번개 · 7초", 18f, HudUiKit.Value, TextAlignmentOptions.MidlineLeft);
+            tipText = HudUiKit.NewText("Text", tip, "공격 속도 +20%\n불 → 번개 7초", 18f, HudUiKit.Value, TextAlignmentOptions.MidlineLeft);
             tipText.lineSpacing = 6f;
             tipText.richText = true;
             tip.gameObject.SetActive(false);

@@ -26,8 +26,8 @@ namespace Assets.Members.HJH._02.Scripts.Tutorial
 
         public static TutorialSequence CreatePick() => TutorialSequence.Create("", true,
             Pick(PickScreenStep.PickTask.Character, "캐릭터 선택", "{1~3} 또는 초상화", TutorialAnchorIds.PickPortraits),
-            Pick(PickScreenStep.PickTask.Character, "스킬", "아이콘에 마우스를 올려 확인 · 색 = 원소", TutorialAnchorIds.PickSkills),
-            Pick(PickScreenStep.PickTask.Combo, "시작 콤보", "1개 선택 · 순서대로 쓰면 강화", TutorialAnchorIds.PickCombos),
+            Pick(PickScreenStep.PickTask.Character, "스킬", "아이콘에 마우스를 올려 확인, 색이 원소", TutorialAnchorIds.PickSkills),
+            Pick(PickScreenStep.PickTask.Combo, "시작 콤보", "1개 선택, 순서대로 쓰면 강화", TutorialAnchorIds.PickCombos),
             Pick(PickScreenStep.PickTask.Start, "게임 시작", "", TutorialAnchorIds.PickStart));
 
         public static TutorialSequence CreateUpgrade() => TutorialSequence.Create("", true,
@@ -48,7 +48,7 @@ namespace Assets.Members.HJH._02.Scripts.Tutorial
             ActionStep weapon = Action(ActionStep.ActionKind.Skill, SkillSlotId.Weapon, "우클릭 스킬", "{Weapon} 더미 부수기");
             weapon.SetTarget(targetPrefab);
 
-            ActionStep dash = Action(ActionStep.ActionKind.Skill, SkillSlotId.Dash, "대시", "{Dash} · 공격 예고 장판 회피");
+            ActionStep dash = Action(ActionStep.ActionKind.Skill, SkillSlotId.Dash, "대시", "{Dash} 로 공격 예고 장판 회피");
             dash.SetTarget(null, spawn: false);
 
             ActionStep ultimate = Action(ActionStep.ActionKind.Skill, SkillSlotId.Ultimate, "궁극기", "{Ultimate} 더미 부수기");
@@ -63,14 +63,14 @@ namespace Assets.Members.HJH._02.Scripts.Tutorial
             wave.SetTarget(targetPrefab);
 
             return TutorialSequence.Create(MainMenuScene, false,
-                Step<MoveStep>().Configure("이동", "", pauseTime: false).Goal("{WASD} 이동 · 마우스 조준"),
+                Step<MoveStep>().Configure("이동", "", pauseTime: false).Goal("{WASD} 이동, 마우스로 조준"),
                 basic,
                 weapon,
                 dash,
                 ultimate,
                 combo,
                 wave,
-                Step<HealStep>().Configure("회복", "", pauseTime: false).Goal("회복 재단 {F} · 1골드 = 체력 1"),
+                Step<HealStep>().Configure("회복", "", pauseTime: false).Goal("회복 재단 {F}, 1골드당 체력 1"),
                 Step<InfoStep>().Configure("훈련 완료", "", pauseTime: false, resumeHint: "{Confirm} 메인 화면으로"));
         }
 

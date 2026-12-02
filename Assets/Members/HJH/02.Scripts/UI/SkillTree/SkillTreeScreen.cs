@@ -258,7 +258,7 @@ namespace Assets.Members.HJH._02.Scripts.UI
         private string _subtitleBase;
 
         private static string UltimateRuleText() =>
-            $"치명타 {CritSystem.UltDefaultNeed}회({CritSystem.UltDefaultWindow:0.#}초 안) → 궁극기 초기화 · 최대 {CritSystem.UltDefaultChainCap}회";
+            $"치명타 {CritSystem.UltDefaultNeed}회({CritSystem.UltDefaultWindow:0.#}초 안) → 궁극기 초기화, 최대{CritSystem.UltDefaultChainCap}회";
 
         private void SelectTab(string tab)
         {
@@ -414,7 +414,7 @@ namespace Assets.Members.HJH._02.Scripts.UI
                 return;
 
             _route.Count(out int done, out int total);
-            routeTitle.text = $"추천 경로 · {_route.Title}   <color=#9B978A>{done}/{total}</color>";
+            routeTitle.text = $"추천 경로 {_route.Title}   <color=#9B978A>{done}/{total}</color>";
             if (!_route.TryGetNext(out SkillRoute.Step step))
             {
                 routeNext.text = done >= total ? "추천 완료" : "이어지는 추천 없음";
@@ -424,7 +424,7 @@ namespace Assets.Members.HJH._02.Scripts.UI
             _nextId = step.nodeId;
             EnchantTreeNode node = _tree.FindNode(step.nodeId);
             bool short_ = SkillTreeProgress.Soul < node.cost;
-            routeNext.text = $"다음  <color=#E0B441>{node.tab} · {node.displayName}</color>  ({node.cost} 소울{(short_ ? ", 부족" : "")})";
+            routeNext.text = $"다음  <color=#E0B441>{node.tab} {node.displayName}</color>  ({node.cost} 소울{(short_ ? ", 부족" : "")})";
         }
 
         private void RefreshSoul() => soulText.text = "소울  <color=#E0B441>" + SkillTreeProgress.Soul + "</color>";
@@ -460,9 +460,9 @@ namespace Assets.Members.HJH._02.Scripts.UI
                 && (node.description == null || !node.description.Contains("("));
             nodeDesc.text = repeats ? string.Empty : node.description;
             if (_route != null && _route.OrderOf(node.id) > 0)
-                nodeKind.text += $"   ·   추천 {_route.OrderOf(node.id)}";
+                nodeKind.text += $"   추천 {_route.OrderOf(node.id)}";
 
-            nodeRank.text = $"랭크 {rank}/{max}   ·   랭크당 비용 <color=#E0B441>{node.cost}</color>";
+            nodeRank.text = $"랭크 {rank}/{max}   랭크당 비용 <color=#E0B441>{node.cost}</color>";
             nodeEffect.text = IsWired(node) ? EffectLines(node, rank, max) : "<color=#9B978A>준비 중</color>";
 
             EnchantLearnResult result = SkillTreeProgress.CanLearn(_tree, node);
@@ -491,12 +491,12 @@ namespace Assets.Members.HJH._02.Scripts.UI
         {
             var text = new StringBuilder();
             if (rank > 0)
-                text.Append("<color=#9B978A>지금</color>   ").Append(EnchantText.Effects(node, rank, "  ·  "));
+                text.Append("<color=#9B978A>지금</color>   ").Append(EnchantText.Effects(node, rank, ", "));
             if (rank < max)
             {
                 if (text.Length > 0)
                     text.Append('\n');
-                text.Append("<color=#9B978A>다음</color>   ").Append(EnchantText.Effects(node, rank + 1, "  ·  "));
+                text.Append("<color=#9B978A>다음</color>   ").Append(EnchantText.Effects(node, rank + 1, ", "));
             }
             return text.ToString();
         }
