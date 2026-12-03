@@ -25770,6 +25770,14 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3120184537881387488, guid: 7fd7aee3ef1110a479346dfb76d7b959, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4294439144
+      objectReference: {fileID: 0}
+    - target: {fileID: 3120184537881387488, guid: 7fd7aee3ef1110a479346dfb76d7b959, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
     - target: {fileID: 3284935564810464696, guid: 7fd7aee3ef1110a479346dfb76d7b959, type: 3}
       propertyPath: m_AnchorMax.y
       value: 0
@@ -26442,6 +26450,14 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6376177953482856423, guid: 7fd7aee3ef1110a479346dfb76d7b959, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4291936176
+      objectReference: {fileID: 0}
+    - target: {fileID: 6376177953482856423, guid: 7fd7aee3ef1110a479346dfb76d7b959, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
     - target: {fileID: 6481542893847837981, guid: 7fd7aee3ef1110a479346dfb76d7b959, type: 3}
       propertyPath: m_LocalPosition.x
       value: 97.91072
@@ -27021,6 +27037,14 @@ PrefabInstance:
     - target: {fileID: 8535138813300907786, guid: 7fd7aee3ef1110a479346dfb76d7b959, type: 3}
       propertyPath: m_AnchoredPosition.y
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8565181369441457709, guid: 7fd7aee3ef1110a479346dfb76d7b959, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4294951638
+      objectReference: {fileID: 0}
+    - target: {fileID: 8565181369441457709, guid: 7fd7aee3ef1110a479346dfb76d7b959, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
       objectReference: {fileID: 0}
     - target: {fileID: 8567821443474691822, guid: 7fd7aee3ef1110a479346dfb76d7b959, type: 3}
       propertyPath: m_AnchorMax.y
@@ -48974,8 +48998,45 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 4109352927092835303, guid: b7b03c0688e20114fbdbff6e5e02117f, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 353089558}
   m_SourcePrefab: {fileID: 100100000, guid: b7b03c0688e20114fbdbff6e5e02117f, type: 3}
+--- !u!1 &353089557 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4109352927092835303, guid: b7b03c0688e20114fbdbff6e5e02117f, type: 3}
+  m_PrefabInstance: {fileID: 353089556}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &353089558
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 353089557}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.UniversalAdditionalLightData
+  m_UsePipelineSettings: 1
+  m_AdditionalLightsShadowResolutionTier: 2
+  m_CustomShadowLayers: 0
+  m_LightCookieSize: {x: 1, y: 1}
+  m_LightCookieOffset: {x: 0, y: 0}
+  m_SoftShadowQuality: 0
+  m_RenderingLayersMask:
+    serializedVersion: 0
+    m_Bits: 1
+  m_ShadowRenderingLayersMask:
+    serializedVersion: 0
+    m_Bits: 1
+  m_Version: 4
+  m_LightLayerMask: 1
+  m_ShadowLayerMask: 1
+  m_RenderingLayers: 1
+  m_ShadowRenderingLayers: 1
 --- !u!1 &355716685
 GameObject:
   m_ObjectHideFlags: 0
@@ -154824,6 +154885,22 @@ PrefabInstance:
       propertyPath: enemyPrefabs.Array.size
       value: 5
       objectReference: {fileID: 0}
+    - target: {fileID: 8092923880647457452, guid: d18c61cf9671e394b9c08c71bb912482, type: 3}
+      propertyPath: 'enemyPrefabs.Array.data[0]'
+      value: 
+      objectReference: {fileID: 6977966061365344412, guid: e24a00c7aeea1f544b5da37486d8b2f4, type: 3}
+    - target: {fileID: 8092923880647457452, guid: d18c61cf9671e394b9c08c71bb912482, type: 3}
+      propertyPath: 'enemyPrefabs.Array.data[1]'
+      value: 
+      objectReference: {fileID: 6962236216818172625, guid: f002405e7763a9444847ff57740055c3, type: 3}
+    - target: {fileID: 8092923880647457452, guid: d18c61cf9671e394b9c08c71bb912482, type: 3}
+      propertyPath: 'enemyPrefabs.Array.data[2]'
+      value: 
+      objectReference: {fileID: 8541734892472665447, guid: 5a8476a51e6502943b0af327be057eb0, type: 3}
+    - target: {fileID: 8092923880647457452, guid: d18c61cf9671e394b9c08c71bb912482, type: 3}
+      propertyPath: 'enemyPrefabs.Array.data[3]'
+      value: 
+      objectReference: {fileID: 7483468146085026323, guid: 00bb9d43e9f13894aa47c06e9f89c004, type: 3}
     - target: {fileID: 8092923880647457452, guid: d18c61cf9671e394b9c08c71bb912482, type: 3}
       propertyPath: 'enemyPrefabs.Array.data[4]'
       value: 
