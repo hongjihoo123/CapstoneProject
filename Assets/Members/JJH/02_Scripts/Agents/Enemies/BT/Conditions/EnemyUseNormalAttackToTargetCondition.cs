@@ -14,10 +14,16 @@ namespace Members.JJH._02_Scripts.Agents.Enemies.BT.Conditions
         public override bool IsTrue()
         {
             if (Enemy.Value == null || Target.Value == null || Enemy.Value.EnemyData == null)
+            {
+                Debug.Log(1);
                 return false;
+            }
 
             if (Enemy.Value.EnemyData.CanNormalAttack == false)
+            {
+                Debug.Log(2);
                 return false;
+            }
 
             Vector3 direction = Target.Value.transform.position - Enemy.Value.transform.position;
             direction.y = 0f;
@@ -25,7 +31,12 @@ namespace Members.JJH._02_Scripts.Agents.Enemies.BT.Conditions
 
             if (Enemy.Value.SkillModule.HasSkill() &&
                 Enemy.Value.SkillModule.HasAvailableSkill(distance))
+            {
+                Debug.Log(3);
                 return false;
+            }
+
+            Debug.Log(4 + distance <= Enemy.Value.EnemyData.AttackRange);
 
             return distance <= Enemy.Value.EnemyData.AttackRange;
         }
