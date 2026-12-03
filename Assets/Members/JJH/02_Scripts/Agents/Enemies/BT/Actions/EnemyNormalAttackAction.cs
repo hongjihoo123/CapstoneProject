@@ -13,8 +13,6 @@ namespace Members.JJH._02_Scripts.Agents.Enemies.BT.Actions
     {
         [SerializeReference] public BlackboardVariable<AbstractEnemy> Enemy;
 
-        [SerializeReference] public BlackboardVariable<AnimParamSO> AnimParam;
-
         private EnemyRenderer _enemyRenderer;
         private float _cooldownTimer = 0f;
         private bool _isAttacking;
@@ -23,7 +21,7 @@ namespace Members.JJH._02_Scripts.Agents.Enemies.BT.Actions
 
         protected override Status OnStart()
         {
-            if (Enemy.Value == null || Enemy.Value.EnemyData == null || AnimParam == null || AnimParam.Value == null)
+            if (Enemy.Value == null || Enemy.Value.EnemyData == null)
                 return Status.Failure;
 
             _enemyRenderer = Enemy.Value.Renderer as EnemyRenderer;
@@ -68,7 +66,7 @@ namespace Members.JJH._02_Scripts.Agents.Enemies.BT.Actions
             _isAttacking = true;
             _cooldownTimer = Time.time + Enemy.Value.EnemyData.AttackCooltime;
 
-            Enemy.Value.PlayAnimation(AnimParam.Value, 0.1f);
+            Enemy.Value.PlayAnimation(Enemy.Value.EnemyData.NormalAttackParam, 0.1f);
         }
 
         private void OnAttack()
