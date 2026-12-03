@@ -44,7 +44,7 @@ namespace Assets.Members.HJH._02.Scripts.Char.Visual
                 Instance.Stop(hitStop);
         }
 
-        public const float ShakeScale = 1.8f;
+        public const float ShakeScale = 1f;
 
         public static void Shake(float amplitude, float duration)
         {

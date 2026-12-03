@@ -22,6 +22,26 @@ namespace Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module.ElementSkill
             _statusTime = LongestCrowdControl(skill.OnHit);
         }
 
+        public static event System.Action<ElementSkillCast, IDamageable, Vector3> TargetHit;
+
+        private void RaiseTargetHit(IDamageable target, Vector3 push)
+        {
+            if (TargetHit == null)
+                return;
+
+            foreach (System.Delegate listener in TargetHit.GetInvocationList())
+            {
+                try
+                {
+                    ((System.Action<ElementSkillCast, IDamageable, Vector3>)listener)(this, target, push);
+                }
+                catch (System.Exception e)
+                {
+                    Debug.LogException(e);
+                }
+            }
+        }
+
         public ElementSkillBase Skill { get; }
         public ISkillContext Context { get; }
         public Color Color { get; }
@@ -40,6 +60,7 @@ namespace Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module.ElementSkill
         {
             HitTint.Mark(target, Color);
             SkillEffects.Apply(Context, Skill, Skill.OnHit, target, push);
+            RaiseTargetHit(target, push);
             if (target is not Component component)
                 return;
 

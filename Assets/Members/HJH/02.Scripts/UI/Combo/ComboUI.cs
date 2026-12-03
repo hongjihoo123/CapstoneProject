@@ -91,11 +91,21 @@ namespace Assets.Members.HJH._02.Scripts.UI
         private PlayerHudSource _hud;
         private Vector2 _bannerHome;
         private bool _breaking;
-        private bool _listOpen;
+        private const string ListHeader = "<color=#FFD54A>[Tab]</color> <color=#FFFFFF>콤보 리스트</color>";
+        private static bool _listOpen = true;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetListOpen() => _listOpen = true;
         private readonly List<ListRow> _rows = new();
         private readonly List<ElementType> _elements = new();
 
         private void Start()
+        {
+            SetListOpen(_listOpen);
+            TryBind();
+        }
+
+        private void TryBind()
         {
             _hud = PlayerHudSource.Instance;
             if (_hud == null)
@@ -111,7 +121,7 @@ namespace Assets.Members.HJH._02.Scripts.UI
                 bracket.gameObject.SetActive(false);
 
             BuildList();
-            SetListOpen(false);
+            SetListOpen(_listOpen);
 
             _hud.ComboInputAdded += OnInputAdded;
             _hud.ComboChanged += Redraw;
@@ -143,12 +153,16 @@ namespace Assets.Members.HJH._02.Scripts.UI
 
         private void Update()
         {
-            if (_hud == null)
-                return;
-
             Keyboard keyboard = Keyboard.current;
             if (keyboard != null && keyboard.tabKey.wasPressedThisFrame)
                 SetListOpen(!_listOpen);
+
+            if (_hud == null)
+            {
+                TryBind();
+                if (_hud == null)
+                    return;
+            }
 
             UpdateGauge();
 
@@ -542,8 +556,6 @@ namespace Assets.Members.HJH._02.Scripts.UI
                 order[i].background.transform.SetSiblingIndex(i + 1);
             }
 
-            if (listTitle != null)
-                listTitle.text = anyOnRoute ? "이어갈 수 있는 콤보" : "콤보 리스트";
         }
 
         private void FlashListRow(ElementComboBook.Recipe combo)
@@ -564,10 +576,15 @@ namespace Assets.Members.HJH._02.Scripts.UI
             _listOpen = open;
             if (listBody != null)
                 listBody.SetActive(open);
-            if (listTitle != null)
-                listTitle.gameObject.SetActive(open);
-            if (listClosedTab != null)
-                listClosedTab.gameObject.SetActive(!open);
+            TMP_Text header = listClosedTab != null ? listClosedTab : listTitle;
+            if (listTitle != null && listTitle != header)
+                listTitle.gameObject.SetActive(false);
+            if (header != null)
+            {
+                header.text = ListHeader;
+                header.alpha = 1f;
+                header.gameObject.SetActive(true);
+            }
         }
 
         private string KeySequence(IReadOnlyList<ElementType> sequence)

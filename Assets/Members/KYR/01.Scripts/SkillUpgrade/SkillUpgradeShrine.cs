@@ -24,6 +24,8 @@ namespace Members.KYR._01.Scripts.SkillUpgrade
         [SerializeField, Min(0), Tooltip("이 이벤트에서 강화할 수 있는 횟수. 0 = 제한 없음")]
         private int maxPurchases = 1;
         [SerializeField, Min(0.1f), Tooltip("트리거(SphereCollider) 반경")] private float detectRadius = 2.2f;
+        [SerializeField, Tooltip("None이면 입력 설정의 Interact(길게 누르기)를 쓰고, 키를 고르면 그 키를 한 번 누르면 열린다")]
+        private Key interactKey = Key.None;
 
         [Header("UI")]
         [SerializeField, Tooltip("SkillUpgradePanel 프리팹. 처음 열 때 한 번 생성한다")]
@@ -115,6 +117,9 @@ namespace Members.KYR._01.Scripts.SkillUpgrade
                 UnbindInput();
                 Close();
             }
+
+            if (interactKey != Key.None && _inside > 0 && Keyboard.current != null && Keyboard.current[interactKey].wasPressedThisFrame)
+                HandleInteract();
 
             if (_open)
                 ReadKeys();
@@ -352,13 +357,13 @@ namespace Members.KYR._01.Scripts.SkillUpgrade
             UnbindInput();
             _player = agent;
             _input = agent.PlayerInput;
-            if (_input != null)
+            if (_input != null && interactKey == Key.None)
                 _input.OnInteractPressed += HandleInteract;
         }
 
         private void UnbindInput()
         {
-            if (_input != null)
+            if (_input != null && interactKey == Key.None)
                 _input.OnInteractPressed -= HandleInteract;
             _input = null;
         }

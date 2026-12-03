@@ -1,0 +1,650 @@
+<title>원소 업그레이드</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* 레이아웃: 개요와 소울, 원소 탭, 3단계 사다리(단계마다 2개 중 1개)와 오른쪽 상세 패널, 맨 아래 불 전용 미리보기. 원소마다 --acc 색이 바뀐다 */
+:root {
+  --bg: #15110f;
+  --panel: #1e1815;
+  --panel-2: #271f1a;
+  --line: #3d322b;
+  --fg: #f4eadf;
+  --muted: #a89a8f;
+  --hot: #ffc24d;
+  --ash: #6f6158;
+  --ok: #7fd69a;
+  --warn: #ff8d73;
+  --acc: #ff7a2e;
+  --acc-hot: #ffc24d;
+  --acc-deep: #6a2d14;
+  --acc-rgb: 255, 122, 46;
+  --display: "Black Han Sans", "Noto Sans KR", "Malgun Gothic", sans-serif;
+  --body: "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--body);
+  font-size: 15px;
+  line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 56px;
+}
+.wrap { max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
+h1, h2, h3 { font-family: var(--display); font-weight: 400; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(30px, 5vw, 44px); line-height: 1.15; }
+h2 { font-size: 22px; }
+h3 { font-size: 18px; }
+p { margin: 0; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--hot); outline-offset: 2px; }
+
+.top { display: flex; flex-wrap: wrap; gap: 20px 32px; align-items: flex-end; justify-content: space-between; }
+.top .lead { display: flex; flex-direction: column; gap: 10px; min-width: 0; flex: 1 1 420px; }
+.tag { font-size: 16px; color: var(--acc); font-family: var(--display); }
+.tagline { font-size: 14px; color: var(--muted); }
+.purse { display: flex; flex-direction: column; gap: 8px; align-items: flex-end; }
+.soul { font-family: var(--display); font-size: 34px; line-height: 1; color: var(--hot); font-variant-numeric: tabular-nums; }
+.soul small { font-family: var(--body); font-size: 13px; color: var(--muted); margin-right: 8px; }
+.purse .btns { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+.chip { background: var(--panel-2); border: 1px solid var(--line); border-radius: 6px; padding: 5px 11px; font-size: 13px; }
+.chip:hover { border-color: var(--acc); }
+.chip:disabled { opacity: .4; cursor: default; }
+
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.tab {
+  background: var(--panel); border: 1px solid var(--line); border-top: 3px solid var(--tc); border-radius: 8px;
+  padding: 9px 16px 8px; display: flex; flex-direction: column; align-items: flex-start; gap: 1px; min-width: 112px;
+}
+.tab .nm { font-family: var(--display); font-size: 18px; line-height: 1.2; }
+.tab .sp { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.tab:hover { background: var(--panel-2); }
+.tab[aria-selected="true"] { background: var(--panel-2); border-color: var(--tc); box-shadow: 0 0 0 1px var(--tc) inset; }
+.tab[aria-selected="true"] .sp { color: var(--fg); }
+
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 24px; align-items: start; }
+.tree { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 24px 28px 28px; display: flex; flex-direction: column; gap: 26px; }
+.base { background: var(--panel-2); border-left: 3px solid var(--acc); border-radius: 6px; padding: 10px 14px; font-size: 14px; }
+.base b { color: var(--acc); font-weight: 700; margin-right: 8px; }
+.ladder { display: flex; flex-direction: column; gap: 26px; }
+.tier { position: relative; display: grid; grid-template-columns: 1fr 1fr; column-gap: 24px; height: 148px; }
+.tier::before { content: ""; position: absolute; top: 28px; left: 58px; right: calc(50% - 10px); height: 3px; background: #4a3d34; }
+.tlabel { position: absolute; top: 18px; left: calc(50% - 40px); width: 80px; text-align: center; font-size: 12px; color: var(--muted); background: var(--panel); line-height: 1.2; padding: 3px 0; z-index: 1; }
+.opt { position: relative; display: grid; grid-template-columns: 56px minmax(0, 1fr); column-gap: 14px; align-items: start; background: none; border: 0; padding: 0; text-align: left; min-width: 0; }
+.opt::after { content: ""; position: absolute; left: 26px; top: 58px; width: 3px; height: 114px; background: #4a3d34; z-index: 0; }
+.tier:last-child .opt::after { display: none; }
+.opt.lead-on::after { background: var(--acc); }
+.orb {
+  width: 56px; height: 56px; border-radius: 50%; border: 3px solid var(--ash); background: #2b221d; color: var(--fg);
+  display: grid; place-items: center; font-family: var(--display); font-size: 20px; position: relative; z-index: 2;
+  transition: border-color .15s, background .15s, box-shadow .15s;
+}
+.txt { display: flex; flex-direction: column; gap: 3px; padding-top: 2px; min-width: 0; }
+.txt .nm { font-size: 15px; font-weight: 700; line-height: 1.25; }
+.txt .ef { font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+.txt .co { font-size: 12px; color: var(--hot); font-variant-numeric: tabular-nums; }
+.opt:hover .orb { border-color: var(--acc); }
+.opt.avail .orb { border-color: var(--acc); box-shadow: 0 0 0 4px rgba(var(--acc-rgb), .2); }
+.opt.locked .orb, .opt.locked .txt { opacity: .4; }
+.opt.blocked .orb, .opt.blocked .txt { opacity: .3; }
+.opt.blocked .orb::after { content: ""; position: absolute; inset: 2px; border-radius: 50%; background: linear-gradient(to top right, transparent 46%, var(--ash) 46% 54%, transparent 54%); }
+.opt.learned .orb { background: var(--acc); border-color: var(--acc-hot); color: #1c0f06; box-shadow: 0 0 20px rgba(var(--acc-rgb), .5); }
+.opt.selected .orb { outline: 2px solid var(--fg); outline-offset: 4px; }
+.hint { font-size: 13px; color: var(--muted); }
+
+.side { position: sticky; top: 16px; display: flex; flex-direction: column; gap: 14px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+.card .kind { font-size: 12px; letter-spacing: .06em; color: var(--muted); }
+.card .name { font-family: var(--display); font-size: 24px; line-height: 1.2; }
+.meta { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.meta b { color: var(--hot); font-weight: 700; }
+.effect { background: var(--panel-2); border-radius: 8px; padding: 10px 12px; font-size: 14px; }
+.desc { font-size: 14px; color: var(--muted); }
+.msg { font-size: 13px; min-height: 20px; }
+.msg.good { color: var(--ok); }
+.msg.bad { color: var(--warn); }
+.actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.btn { background: var(--acc); color: #1c0f06; border: 0; border-radius: 8px; padding: 11px 12px; font-weight: 700; font-size: 15px; }
+.btn:hover { background: var(--acc-hot); }
+.btn.ghost { background: var(--panel-2); color: var(--fg); border: 1px solid var(--line); font-weight: 500; }
+.btn.ghost:hover { border-color: var(--acc); background: var(--panel-2); }
+.btn:disabled { opacity: .35; cursor: default; }
+.btn:disabled:hover { background: var(--acc); }
+.btn.ghost:disabled:hover { border-color: var(--line); background: var(--panel-2); }
+
+.totals { display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+.totals .row { display: flex; flex-direction: column; gap: 1px; border-bottom: 1px dashed var(--line); padding: 4px 0; }
+.totals .row:last-child { border-bottom: 0; }
+.totals .row b { font-weight: 700; }
+.totals .row span { color: var(--muted); font-size: 13px; }
+.totals .empty { color: var(--muted); font-size: 13px; }
+
+.sim { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 22px 18px; display: flex; flex-direction: column; gap: 16px; }
+.sim .head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 20px; align-items: baseline; }
+.sim .head p { color: var(--muted); font-size: 14px; }
+.stage { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+.foe { background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px; padding: 12px 8px 10px; display: flex; flex-direction: column; align-items: center; gap: 8px; position: relative; min-width: 0; }
+.foe.dead { opacity: .35; }
+.foe .body {
+  width: 62px; height: 62px; border-radius: 50%; border: 0; position: relative;
+  background: radial-gradient(circle at 50% 60%, rgba(255, 150, 60, calc(var(--heat) * .9)) 0%, rgba(255, 90, 20, calc(var(--heat) * .55)) 55%, transparent 72%), #3a2f29;
+  box-shadow: 0 0 calc(var(--heat) * 26px) rgba(255, 110, 30, calc(var(--heat) * .8));
+  transition: box-shadow .2s;
+}
+.foe .body:hover { outline: 2px solid var(--acc); outline-offset: 3px; }
+.foe.zone::before { content: ""; position: absolute; left: 6px; right: 6px; bottom: 44px; height: 12px; border-radius: 50%; background: radial-gradient(ellipse, rgba(255, 150, 40, .85), rgba(255, 90, 20, 0) 70%); }
+.foe .nm { font-size: 13px; }
+.pips { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; min-height: 14px; }
+.pip { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid var(--ash); }
+.pip.on { background: var(--acc); border-color: var(--acc-hot); }
+.foe .kill { font-size: 12px; padding: 3px 9px; }
+.foe.boom::after { content: ""; position: absolute; left: 50%; top: 42px; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%; border: 3px solid var(--hot); animation: ring .55s ease-out forwards; pointer-events: none; }
+@keyframes ring { from { transform: scale(.6); opacity: 1; } to { transform: scale(7); opacity: 0; } }
+.foe .float { position: absolute; top: 18px; right: 10px; font-weight: 700; font-size: 14px; color: var(--hot); animation: rise .7s ease-out forwards; pointer-events: none; font-variant-numeric: tabular-nums; }
+@keyframes rise { from { transform: translateY(8px); opacity: 1; } to { transform: translateY(-16px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .foe.boom::after { animation: none; opacity: 0; } .foe .float { animation: none; } }
+.simbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.simbar .stat { margin-left: auto; font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.simbar .stat b { color: var(--hot); font-weight: 700; }
+.log { margin: 0; padding: 0; list-style: none; font-size: 13px; color: var(--muted); display: flex; flex-direction: column; gap: 2px; min-height: 108px; }
+.log li:first-child { color: var(--fg); }
+.log li.hot { color: var(--hot); }
+
+@media (max-width: 960px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .side { position: static; }
+  .purse { align-items: flex-start; }
+  .purse .btns { justify-content: flex-start; }
+}
+@media (max-width: 680px) {
+  .tree { padding: 20px 14px 22px; }
+  .tier { grid-template-columns: 1fr; height: auto; row-gap: 16px; padding-top: 22px; }
+  .tier::before, .opt::after { display: none; }
+  .tlabel { top: 0; left: 0; width: auto; text-align: left; padding: 0; }
+  .stage { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tab { min-width: 96px; }
+}
+</style>
+
+<div class="wrap" id="wrap">
+  <section class="top">
+    <div class="lead">
+      <h1 id="title">불 원소 업그레이드</h1>
+      <p class="tag" id="tag"></p>
+      <p class="tagline">원소 업그레이드는 캐릭터와 상관없이 그 원소 스킬이 맞힐 때 적용됩니다. 소울은 캐릭터 업그레이드와 같은 걸 씁니다.</p>
+    </div>
+    <div class="purse">
+      <div class="soul" aria-live="polite"><small>남은 소울</small><span id="soulNum">120</span></div>
+      <div class="btns">
+        <button class="chip" id="plus10">+10</button>
+        <button class="chip" id="plus50">+50</button>
+        <button class="chip" id="reset">전부 되돌리기</button>
+      </div>
+    </div>
+  </section>
+
+  <nav class="tabs" id="tabs" role="tablist" aria-label="원소"></nav>
+
+  <section class="layout">
+    <div class="tree">
+      <div class="base" id="base"></div>
+      <div class="ladder" id="ladder"></div>
+      <p class="hint">단계마다 둘 중 하나만 배울 수 있습니다. 노드를 한 번 누르면 선택되고, 한 번 더 누르면 배웁니다. 오른쪽 클릭으로 되돌립니다. 되돌리면 뒤 단계도 같이 돌려받습니다.</p>
+    </div>
+    <aside class="side">
+      <div class="card" id="detail"></div>
+      <div class="card">
+        <h3 id="totalsTitle">지금 적용되는 효과</h3>
+        <div class="totals" id="totals"></div>
+      </div>
+    </aside>
+  </section>
+
+  <section class="sim" id="sim">
+    <div class="head">
+      <h2>화상 스택 미리보기</h2>
+      <p>불 탭 전용입니다. 적을 누르면 불 스킬이 맞은 것으로 칩니다. 기본 효과(스택, 폭발)는 항상 적용되고, 고른 노드가 더해집니다. 불꽃 환류는 미리보기에 없습니다.</p>
+    </div>
+    <div class="stage" id="stage"></div>
+    <div class="simbar">
+      <button class="chip" id="tick">1초 경과</button>
+      <button class="chip" id="respawn">다시 배치</button>
+      <span class="stat">누적 피해 <b id="dmg">0</b> · 폭발 <b id="booms">0</b>회</span>
+    </div>
+    <ul class="log" id="log" aria-live="polite"></ul>
+  </section>
+</div>
+
+<script>
+(function () {
+  var START_SOUL = 120;
+  var TIER_COST = [4, 6, 9];
+  var SIDE = ["a", "b"];
+
+  function N(name, per, desc) { return { name: name, per: per, desc: desc }; }
+
+  var ELEMENTS = [
+    { id: "fire", name: "불", tag: "태우고 터뜨린다", acc: "#ff7a2e", hot: "#ffc24d", deep: "#6a2d14", rgb: "255, 122, 46",
+      base: "불 스킬이 맞으면 화상 스택 +1 (최대 5). 5스택이 되면 폭발하고 주변 적에게 스택 2개를 줍니다.",
+      tiers: [
+        [N("깊은 화상", "스택당 받는 피해 +3%, 스택이 쌓일수록 적 몸의 불꽃이 커지고 맞을 때 균열빛이 터짐", "스택이 쌓일수록 적이 더 아프게 맞습니다."),
+         N("불꽃 환류", "화상 적 처치 시 불 스킬 쿨 -0.5초, 줄어든 스킬 칸이 번쩍임", "화상 적을 잡을수록 불 스킬이 빨리 돌아옵니다.")],
+        [N("번지는 불", "처치 시 주변 적에게 스택 전부 이전", "화상 적이 죽으면 불이 옮겨 붙습니다."),
+         N("불티", "폭발·처치 시 불티 최대 20개, 개당 피해 4%, 3개 맞을 때마다 스택 +1", "튀어 나간 불티가 떨어지는 자리에서 작게 터집니다.")],
+        [N("불바다", "폭발 지점에 3초간 장판, 안의 적 매 초 스택 +1", "폭발한 자리에 불길 장판이 남아 스택을 계속 쌓습니다."),
+         N("연쇄 폭발", "폭발에 맞은 화상 적이 피해 50%로 추가 폭발", "폭발이 이웃한 화상 적을 다시 터뜨립니다.")]
+      ] },
+    { id: "water", name: "물", tag: "늦추고 붙잡고 회복한다", acc: "#4fa3ff", hot: "#a9d5ff", deep: "#173f6e", rgb: "79, 163, 255",
+      base: "물 스킬이 맞으면 젖음 스택 +1, 스택당 이동 속도 -6% (최대 5).",
+      tiers: [
+        [N("물보라", "젖은 적이 맞을 때 물방울 최대 20개, 주변 젖은 적에게 개당 피해 4%", "맞은 젖은 적에게서 물방울이 사방으로 튑니다."),
+         N("정화", "적중 시 체력 1% 회복, 내 몸에서 푸른 입자가 올라오고 체력바가 튕김", "물 스킬로 적을 맞히면 체력이 조금 회복됩니다.")],
+        [N("빙결", "5스택에서 2초 속박, 얼음 조각 추가 피해", "젖음이 가득 차면 적이 얼어붙습니다."),
+         N("조류", "젖은 적 1명당 물 피해 +3%, 젖은 적 수만큼 스킬에 물결이 겹겹이 따라붙음", "젖은 적이 많을수록 물 스킬이 아픕니다.")],
+        [N("해일", "스택이 찬 적 처치 시 파도: 주변 2초 속박 + 내 체력 회복", "젖음이 가득 찬 적이 쓰러지면 큰 파도가 퍼집니다."),
+         N("물방울 보호막", "사용 시 최대 체력 5% 쉴드 3초, 물방울이 몸을 돌다 피격 시 터져 튕겨냄", "물 스킬을 쓰면 쉴드가 생깁니다.")]
+      ] },
+    { id: "wind", name: "바람", tag: "밀고 달린다", acc: "#5fd3a8", hot: "#b6f2dc", deep: "#145040", rgb: "95, 211, 168",
+      base: "바람 스킬에 맞은 적이 뒤로 밀려납니다.",
+      tiers: [
+        [N("순풍", "사용 시 2초간 이동 속도 +8%, 발밑에 바람 궤적과 먼지가 따라옴", "바람 스킬을 쓰면 이동 속도가 잠깐 오릅니다."),
+         N("돌풍", "밀치기 거리 +30%, 밀려나는 적 뒤로 바람 줄기가 길게 남음", "바람 스킬에 맞은 적이 더 멀리 밀립니다.")],
+        [N("벽 충돌", "벽·다른 적에 부딪히면 추가 피해", "밀려난 적이 부딪히면 추가 피해를 입습니다."),
+         N("칼바람", "적중 시 칼바람 조각 최대 20개가 주변 적을 베어 개당 피해 4%", "맞은 자리에서 칼바람이 사방으로 퍼집니다.")],
+        [N("폭풍의 눈", "적중 지점에 3초간 구역, 안에서 스킬 쿨 회복 +25%, 이동 속도 증가", "적중한 자리에 내가 빨라지는 구역이 생깁니다."),
+         N("가벼운 몸", "사용 시 대시 쿨 -1초, 대시 칸이 돌아올 때 바람 소리와 번쩍임", "바람 스킬을 쓸 때마다 대시가 빨리 돌아옵니다.")]
+      ] },
+    { id: "earth", name: "땅", tag: "단단하게 막는다", acc: "#d1a45a", hot: "#f2d79a", deep: "#5a4118", rgb: "209, 164, 90",
+      base: "땅 스킬이 맞으면 기절 확률 10% (0.5초).",
+      tiers: [
+        [N("속박의 뿌리", "기절 후 1.5초 속박, 기절이 끝날 때 땅에서 뿌리가 솟아 감음", "기절이 끝나면 이어서 속박합니다."),
+         N("돌 피부", "사용 시 2초간 받는 피해 -8%, 몸에 돌 껍질이 입혀지고 피격 시 조각이 떨어짐", "땅 스킬을 쓰면 잠깐 받는 피해가 줄어듭니다.")],
+        [N("돌조각", "기절·폭발 시 돌조각 최대 20개, 개당 피해 4%", "땅 스킬이 부서지며 돌조각이 사방으로 튑니다."),
+         N("굳건함", "체력이 낮을수록 땅 피해 최대 +30%, 체력이 낮아지면 몸에 균열빛이 번짐", "체력이 낮을수록 땅 스킬이 더 아픕니다.")],
+        [N("대지의 분노", "기절 종료 시 폭발, 기절한 적 수만큼 방어력 증가", "기절이 끝나는 순간 땅이 폭발합니다."),
+         N("낙석", "기절한 적 위에 낙석 1회, 피해 150%", "기절한 적 위에 큰 돌이 떨어집니다.")]
+      ] },
+    { id: "electric", name: "번개", tag: "빠르게 이어간다", acc: "#ffd23f", hot: "#fff0a6", deep: "#5d4a08", rgb: "255, 210, 63",
+      base: "번개 스킬이 맞으면 마비 확률 15% (0.3초).",
+      tiers: [
+        [N("정전기", "적중 시 3초간 공격 속도 +3% (최대 5중첩), 몸에 정전기 불꽃이 튀고 중첩마다 소리가 높아짐", "번개 스킬이 맞으면 공격 속도가 오릅니다."),
+         N("연쇄", "1회 연쇄, 연쇄 피해 40%", "번개가 가까운 적에게 한 번 더 튑니다.")],
+        [N("스파크", "적중한 자리에 스파크 2초, 밟은 적에게 개당 피해 4%", "번개가 닿은 자리에 스파크가 남습니다."),
+         N("감전", "마비 중 다른 원소 피해 +20%, 마비된 적 몸에 번개 줄이 감기고 다른 원소를 맞을 때 번쩍임", "마비된 적은 다른 원소에도 더 아픕니다.")],
+        [N("뇌우", "번개 스킬 5회 적중마다 화면 안의 모든 적에게 낙뢰", "번개가 적중할수록 하늘이 울립니다."),
+         N("과충전", "연속 적중마다 번개 피해 +3% (최대 5중첩), 중첩마다 번개 색이 노랑에서 흰색으로 변함", "연속으로 맞힐수록 번개가 점점 아파집니다.")]
+      ] }
+  ];
+
+  var ALL = [];
+  var byId = {};
+  ELEMENTS.forEach(function (el) {
+    el.list = [];
+    el.tiers.forEach(function (pair, t) {
+      pair.forEach(function (d, s) {
+        var n = { id: el.id + "_" + (t + 1) + SIDE[s], el: el.id, tier: t, side: s, name: d.name, per: d.per, desc: d.desc, cost: TIER_COST[t] };
+        el.list.push(n); ALL.push(n); byId[n.id] = n;
+      });
+    });
+  });
+
+  var ranks = {};
+  ALL.forEach(function (n) { ranks[n.id] = 0; });
+  var soul = START_SOUL;
+  var curEl = ELEMENTS[0];
+  var selected = "fire_1a";
+  var optEls = {};
+
+  function got(id) { return ranks[id] > 0; }
+  function refundOf(n) { return Math.ceil(n.cost * 0.7 - 0.5); }
+  function inTier(el, t) { return el.list.filter(function (n) { return n.tier === t; }); }
+  function tierHas(el, t) { return inTier(el, t).some(function (n) { return got(n.id); }); }
+  function tierOpen(el, t) { return t === 0 || tierHas(el, t - 1); }
+  function elOf(n) { return ELEMENTS.filter(function (e) { return e.id === n.el; })[0]; }
+  function check(n) {
+    var el = elOf(n);
+    if (got(n.id)) return "max";
+    if (!tierOpen(el, n.tier)) return "locked";
+    if (tierHas(el, n.tier)) return "ex";
+    if (soul < n.cost) return "soul";
+    return "ok";
+  }
+  function learn(id) {
+    var n = byId[id];
+    if (check(n) !== "ok") return;
+    soul -= n.cost;
+    ranks[id] = 1;
+    render();
+  }
+  function refund(id) {
+    var n = byId[id];
+    if (!got(id)) return;
+    var el = elOf(n);
+    ranks[id] = 0;
+    soul += refundOf(n);
+    for (var t = n.tier + 1; t < 3; t++) {
+      if (tierOpen(el, t)) continue;
+      inTier(el, t).forEach(function (o) { if (got(o.id)) { ranks[o.id] = 0; soul += refundOf(o); } });
+    }
+    render();
+  }
+  function spentOf(el) {
+    var s = 0;
+    el.list.forEach(function (n) { if (got(n.id)) s += n.cost; });
+    return s;
+  }
+  var FULL = TIER_COST.reduce(function (a, c) { return a + c; }, 0);
+
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+
+  /* ---------- 그리기 ---------- */
+  function buildLadder() {
+    var ladder = document.getElementById("ladder");
+    ladder.innerHTML = "";
+    optEls = {};
+    for (var t = 0; t < 3; t++) {
+      var tier = el("div", "tier");
+      tier.appendChild(el("div", "tlabel", (t + 1) + "단계 · 택1"));
+      inTier(curEl, t).forEach(function (n) {
+        var b = el("button", "opt");
+        b.type = "button";
+        b.appendChild(el("div", "orb"));
+        var txt = el("div", "txt");
+        txt.appendChild(el("div", "nm", n.name));
+        txt.appendChild(el("div", "ef", n.per));
+        txt.appendChild(el("div", "co", n.cost + " 소울"));
+        b.appendChild(txt);
+        b.addEventListener("click", function () { if (selected === n.id) learn(n.id); else { selected = n.id; render(); } });
+        b.addEventListener("contextmenu", function (ev) { ev.preventDefault(); selected = n.id; refund(n.id); });
+        tier.appendChild(b);
+        optEls[n.id] = b;
+      });
+      ladder.appendChild(tier);
+    }
+  }
+
+  function renderLadder() {
+    curEl.list.forEach(function (n) {
+      var b = optEls[n.id];
+      var res = check(n);
+      var cls = ["opt"];
+      if (got(n.id)) cls.push("learned", "lead-on");
+      else if (res === "locked") cls.push("locked");
+      else if (res === "ex") cls.push("blocked");
+      else cls.push("avail");
+      if (selected === n.id) cls.push("selected");
+      b.className = cls.join(" ");
+      b.querySelector(".orb").textContent = got(n.id) ? "✓" : String(n.tier + 1);
+      b.setAttribute("aria-label", n.name + (got(n.id) ? " 배움" : ""));
+    });
+  }
+
+  function renderDetail() {
+    var n = byId[selected];
+    var res = check(n);
+    var box = document.getElementById("detail");
+    var msgs = {
+      ok: ["배울 수 있습니다.", "good"],
+      locked: ["앞 단계에서 하나를 먼저 배워야 합니다.", "bad"],
+      soul: ["소울이 부족합니다. (필요 " + n.cost + ", 보유 " + soul + ")", "bad"],
+      ex: ["이 단계에서 다른 노드를 이미 배웠습니다. 그 노드를 되돌려야 고를 수 있습니다.", "bad"],
+      max: ["배웠습니다.", "good"]
+    };
+    var m = msgs[res];
+    box.innerHTML = "";
+    box.appendChild(el("div", "kind", curEl.name + " · " + (n.tier + 1) + "단계 · 둘 중 하나"));
+    box.appendChild(el("div", "name", n.name));
+    var meta = el("div", "meta");
+    var c = el("span"); c.innerHTML = "비용 <b></b> 소울"; c.querySelector("b").textContent = n.cost;
+    var r = el("span"); r.innerHTML = "되돌리면 <b></b> 소울"; r.querySelector("b").textContent = refundOf(n);
+    meta.appendChild(c); meta.appendChild(r);
+    box.appendChild(meta);
+    box.appendChild(el("div", "effect", n.per));
+    box.appendChild(el("p", "desc", n.desc));
+    box.appendChild(el("div", "msg " + m[1], m[0]));
+    var act = el("div", "actions");
+    var learnBtn = el("button", "btn", got(n.id) ? "배움" : "배우기 (" + n.cost + ")");
+    learnBtn.disabled = res !== "ok";
+    learnBtn.addEventListener("click", function () { learn(n.id); });
+    var backBtn = el("button", "btn ghost", "되돌리기 (+" + refundOf(n) + ")");
+    backBtn.disabled = !got(n.id);
+    backBtn.addEventListener("click", function () { refund(n.id); });
+    act.appendChild(learnBtn); act.appendChild(backBtn);
+    box.appendChild(act);
+  }
+
+  function renderTotals() {
+    document.getElementById("totalsTitle").textContent = "지금 적용되는 효과 · " + curEl.name;
+    var box = document.getElementById("totals");
+    box.innerHTML = "";
+    var base = el("div", "row");
+    base.appendChild(el("b", "", "기본 효과"));
+    base.appendChild(el("span", "", curEl.base));
+    box.appendChild(base);
+    curEl.list.filter(function (n) { return got(n.id); }).forEach(function (n) {
+      var row = el("div", "row");
+      row.appendChild(el("b", "", n.name));
+      row.appendChild(el("span", "", n.per));
+      box.appendChild(row);
+    });
+  }
+
+  function renderTabs() {
+    var nav = document.getElementById("tabs");
+    nav.innerHTML = "";
+    ELEMENTS.forEach(function (e) {
+      var b = el("button", "tab");
+      b.type = "button";
+      b.setAttribute("role", "tab");
+      b.setAttribute("aria-selected", e === curEl ? "true" : "false");
+      b.style.setProperty("--tc", e.acc);
+      b.appendChild(el("span", "nm", e.name));
+      b.appendChild(el("span", "sp", spentOf(e) + " / " + FULL + " 소울"));
+      b.addEventListener("click", function () { switchTo(e); });
+      nav.appendChild(b);
+    });
+  }
+
+  function applyTheme() {
+    var w = document.getElementById("wrap").style;
+    w.setProperty("--acc", curEl.acc);
+    w.setProperty("--acc-hot", curEl.hot);
+    w.setProperty("--acc-deep", curEl.deep);
+    w.setProperty("--acc-rgb", curEl.rgb);
+    document.getElementById("title").textContent = curEl.name + " 원소 업그레이드";
+    document.getElementById("tag").textContent = curEl.tag;
+    var base = document.getElementById("base");
+    base.innerHTML = "";
+    base.appendChild(el("b", "", "기본 효과"));
+    base.appendChild(document.createTextNode(curEl.base));
+  }
+
+  function switchTo(e) {
+    curEl = e;
+    selected = e.id + "_1a";
+    applyTheme();
+    buildLadder();
+    render();
+  }
+
+  function render() {
+    document.getElementById("soulNum").textContent = soul;
+    renderTabs();
+    renderLadder();
+    renderDetail();
+    renderTotals();
+    var show = curEl.id === "fire";
+    document.getElementById("sim").hidden = !show;
+    if (show) renderStage();
+  }
+
+  /* ---------- 화상 스택 미리보기 (불 전용) ---------- */
+  var CAP = 5;
+  function has(key) { return got("fire_" + key); }
+  var foes = [], damage = 0, booms = 0, logs = [], booming = {}, floats = {};
+
+  function log(text, hot) { logs.unshift({ t: text, h: !!hot }); if (logs.length > 6) logs.pop(); }
+  function resetFoes() {
+    foes = [];
+    for (var i = 0; i < 5; i++) foes.push({ alive: true, stacks: 0, zone: 0, sparkHits: 0 });
+    damage = 0; booms = 0; logs = [];
+    log("적을 눌러 불 스킬을 맞혀 보세요.");
+  }
+  function addStacks(i, n, queue) {
+    var f = foes[i];
+    if (!f.alive || n <= 0) return;
+    f.stacks = Math.min(CAP, f.stacks + n);
+    if (f.stacks >= CAP && queue.indexOf(i) < 0) queue.push(i);
+  }
+  function runQueue(queue) {
+    var guard = 0;
+    while (queue.length && guard++ < 30) {
+      var i = queue.shift();
+      if (!foes[i].alive || foes[i].stacks < CAP) continue;
+      explode(i, queue);
+    }
+  }
+  function explode(i, queue) {
+    var f = foes[i];
+    var used = f.stacks;
+    var hit = Math.round(40 * used * (has("1a") ? 1 + 0.03 * used : 1));
+    f.stacks = 0;
+    booms += 1;
+    damage += hit;
+    booming[i] = true;
+    var affected = 0, chain = 0;
+    [-1, 1].forEach(function (d) {
+      var j = i + d;
+      if (j < 0 || j >= foes.length || !foes[j].alive) return;
+      affected += 1;
+      damage += Math.round(hit * 0.4);
+      var had = foes[j].stacks > 0;
+      addStacks(j, 2, queue);
+      if (has("3b") && had) { chain += 1; damage += Math.round(hit * 0.5); booming[j] = true; }
+      if (has("3a")) foes[j].zone = 3;
+    });
+    if (has("3a")) f.zone = 3;
+    var line = "적 " + (i + 1) + " 폭발. 피해 " + hit + ", 주변 " + affected + "명에게 스택 +2";
+    if (chain) line += ", 연쇄 폭발 " + chain + "회";
+    log(line, true);
+    sparks(i, Math.min(20, 4 + used * 2), queue);
+  }
+  function sparks(src, count, queue) {
+    if (!has("2b")) return;
+    var targets = [];
+    foes.forEach(function (f, j) { if (f.alive && Math.abs(j - src) <= 2) targets.push(j); });
+    if (!targets.length) return;
+    var landed = {};
+    for (var k = 0; k < count; k++) {
+      var pick = targets[Math.floor(Math.random() * targets.length)];
+      landed[pick] = (landed[pick] || 0) + 1;
+    }
+    var total = 0;
+    Object.keys(landed).forEach(function (key) {
+      var j = +key, f = foes[j], n = landed[key];
+      var d = n * 8;
+      damage += d;
+      total += d;
+      f.sparkHits += n;
+      var gain = Math.floor(f.sparkHits / 3);
+      f.sparkHits -= gain * 3;
+      addStacks(j, gain, queue);
+      floats[j] = "+" + d;
+    });
+    log("불티 " + count + "개 낙하, 피해 " + total, true);
+  }
+  function hitFoe(i) {
+    var f = foes[i];
+    if (!f.alive) return;
+    damage += has("1a") ? Math.round(20 * (1 + 0.03 * f.stacks)) : 20;
+    var q = [];
+    addStacks(i, 1, q);
+    log("적 " + (i + 1) + " 적중. 스택 " + f.stacks + "/" + CAP);
+    runQueue(q);
+    renderStage();
+  }
+  function killFoe(i) {
+    var f = foes[i];
+    if (!f.alive) return;
+    f.alive = false;
+    log("적 " + (i + 1) + " 처치 (스택 " + f.stacks + ")");
+    if (has("2a") && f.stacks > 0) {
+      var q = [], moved = 0;
+      [-1, 1].forEach(function (d) {
+        var j = i + d;
+        if (j >= 0 && j < foes.length && foes[j].alive) { addStacks(j, f.stacks, q); moved += 1; }
+      });
+      if (moved) log("번지는 불: 옆 적 " + moved + "명에게 스택 " + f.stacks + "개씩 이전", true);
+      runQueue(q);
+    }
+    if (has("2b") && f.stacks > 0) {
+      var q2 = [];
+      sparks(i, Math.min(20, 4 + f.stacks * 2), q2);
+      runQueue(q2);
+    }
+    f.stacks = 0;
+    renderStage();
+  }
+  function tick() {
+    var q = [], burn = 0;
+    foes.forEach(function (f) { if (f.alive && f.stacks > 0) burn += 10 * f.stacks; });
+    foes.forEach(function (f, i) { if (f.alive && f.zone > 0) { addStacks(i, 1, q); f.zone -= 1; } });
+    damage += burn;
+    log("1초 경과. 화상 피해 " + burn + (has("3a") ? ", 장판 안의 적 스택 +1" : ""));
+    runQueue(q);
+    renderStage();
+  }
+  function renderStage() {
+    var stage = document.getElementById("stage");
+    stage.innerHTML = "";
+    foes.forEach(function (f, i) {
+      var card = el("div", "foe" + (f.alive ? "" : " dead") + (f.zone > 0 && f.alive ? " zone" : "") + (booming[i] ? " boom" : ""));
+      var body = el("button", "body");
+      body.type = "button";
+      body.style.setProperty("--heat", Math.min(1, f.stacks / CAP));
+      body.setAttribute("aria-label", "적 " + (i + 1) + " 때리기");
+      body.disabled = !f.alive;
+      body.addEventListener("click", function () { hitFoe(i); });
+      var pips = el("div", "pips");
+      if (f.alive) {
+        for (var k = 0; k < CAP; k++) pips.appendChild(el("span", "pip" + (k < f.stacks ? " on" : "")));
+      }
+      var kill = el("button", "chip kill", "처치");
+      kill.type = "button";
+      kill.disabled = !f.alive;
+      kill.style.visibility = f.alive ? "visible" : "hidden";
+      kill.addEventListener("click", function () { killFoe(i); });
+      card.appendChild(body); card.appendChild(el("div", "nm", f.alive ? "적 " + (i + 1) : "쓰러짐")); card.appendChild(pips); card.appendChild(kill);
+      if (floats[i]) card.appendChild(el("div", "float", floats[i]));
+      stage.appendChild(card);
+    });
+    document.getElementById("dmg").textContent = damage;
+    document.getElementById("booms").textContent = booms;
+    var ul = document.getElementById("log");
+    ul.innerHTML = "";
+    logs.forEach(function (l) { ul.appendChild(el("li", l.h ? "hot" : "", l.t)); });
+    if (Object.keys(booming).length || Object.keys(floats).length) setTimeout(function () { booming = {}; floats = {}; }, 700);
+  }
+
+  /* ---------- 입력 ---------- */
+  document.getElementById("plus10").addEventListener("click", function () { soul += 10; render(); });
+  document.getElementById("plus50").addEventListener("click", function () { soul += 50; render(); });
+  document.getElementById("reset").addEventListener("click", function () {
+    ALL.forEach(function (n) { ranks[n.id] = 0; });
+    soul = START_SOUL;
+    render();
+  });
+  document.getElementById("tick").addEventListener("click", tick);
+  document.getElementById("respawn").addEventListener("click", function () { resetFoes(); renderStage(); });
+
+  applyTheme();
+  buildLadder();
+  resetFoes();
+  render();
+})();
+</script>

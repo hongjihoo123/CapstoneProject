@@ -93,7 +93,11 @@ namespace Members.JJH._02_Scripts.ElementsSystem
         private int _filledCount;
         private Coroutine _clearRoutine;
         private Vector2 _bannerHome;
-        private bool _listOpen;
+        private const string ListHeader = "<color=#FFD54A>[Tab]</color> <color=#FFFFFF>콤보 리스트</color>";
+        private static bool _listOpen = true;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetListOpen() => _listOpen = true;
 
         private bool _hasPendingCombo;
         private string _pendingComboName;
@@ -133,7 +137,7 @@ namespace Members.JJH._02_Scripts.ElementsSystem
             SetTimer(0f);
             HideBanner();
             DrawFinisherStock();
-            SetListOpen(false);
+            SetListOpen(_listOpen);
         }
 
         private void OnDisable()
@@ -551,8 +555,6 @@ namespace Members.JJH._02_Scripts.ElementsSystem
                 }
             }
 
-            if (listTitle != null)
-                listTitle.text = "콤보 리스트";
         }
 
         private bool IsComboAvailable(ListRow row)
@@ -603,11 +605,16 @@ namespace Members.JJH._02_Scripts.ElementsSystem
             if (listBody != null)
                 listBody.SetActive(open);
 
-            if (listTitle != null)
-                listTitle.gameObject.SetActive(open);
+            TextMeshProUGUI header = listClosedTab != null ? listClosedTab : listTitle;
+            if (listTitle != null && listTitle != header)
+                listTitle.gameObject.SetActive(false);
 
-            if (listClosedTab != null)
-                listClosedTab.gameObject.SetActive(!open);
+            if (header != null)
+            {
+                header.text = ListHeader;
+                header.alpha = 1f;
+                header.gameObject.SetActive(true);
+            }
         }
 
         private void Render(IReadOnlyList<ElementType> stacks)

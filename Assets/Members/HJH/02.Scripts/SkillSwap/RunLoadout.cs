@@ -21,8 +21,11 @@ namespace Assets.Members.HJH._02.Scripts.SkillSwap
 
         public static bool HasSave { get; private set; }
 
+        internal static int Generation { get; private set; }
+
         public static void Clear()
         {
+            Generation++;
             Slots.Clear();
             _characterIndex = -1;
             HasSave = false;
@@ -94,6 +97,7 @@ namespace Assets.Members.HJH._02.Scripts.SkillSwap
         private CharacterSwitcher _switcher;
         private bool _ready;
         private bool _ended;
+        private int _generation;
 
         private IEnumerator Start()
         {
@@ -107,6 +111,7 @@ namespace Assets.Members.HJH._02.Scripts.SkillSwap
 
             RunLoadout.Restore(_skills, _switcher);
             RunLoadout.Save(_skills, _switcher);
+            _generation = RunLoadout.Generation;
 
             _skills.LoadoutChanged += SaveNow;
             if (_switcher != null)
@@ -126,6 +131,8 @@ namespace Assets.Members.HJH._02.Scripts.SkillSwap
 
         private void SaveNow()
         {
+            if (_generation != RunLoadout.Generation)
+                _ended = true;
             if (_ready && !_ended)
                 RunLoadout.Save(_skills, _switcher);
         }
