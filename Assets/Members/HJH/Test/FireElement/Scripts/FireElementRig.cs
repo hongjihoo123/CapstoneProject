@@ -71,11 +71,15 @@ namespace Assets.Members.HJH.TEST.FireElement
             if (_flame != null)
                 _player.SkillFsm.Equip(SkillSlotId.Basic2, _flame);
 
-            _on[0, 0] = true;
-            _on[1, 1] = true;
-            _on[2, 0] = true;
+            bool fromTree = LoadPickedNodes();
+            if (!fromTree)
+            {
+                _on[0, 0] = true;
+                _on[1, 1] = true;
+                _on[2, 0] = true;
+            }
             SpawnTargets();
-            Say("불 원소 테스트  Q 화염구 · E 화염방사  F1~F6 노드  F7 허수아비  F8 처치", 1.1f);
+            Say(fromTree ? "스킬 트리에서 찍은 노드: " + PickedSummary() : "불 원소 테스트  Q 화염구 · E 화염방사  F1~F6 노드  F7 허수아비  F8 처치", 1.1f);
             Debug.Log("[FireTest] 준비 완료. F1~F6 노드 토글, F7 허수아비 다시, F8 가장 가까운 화상 적 처치");
 
 #if UNITY_EDITOR
@@ -89,7 +93,34 @@ namespace Assets.Members.HJH.TEST.FireElement
 #endif
         }
 
-        private const System.Reflection.BindingFlags Private = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic;
+        private bool LoadPickedNodes()
+        {
+            var tree = FireTestAssets.Load<global::Members.KYR._01.Scripts.Enchant.So.EnchantTree>(FireTestAssets.TreePath);
+            if (tree == null || tree.FindNode("fire_1a") == null)
+                return false;
+            if (!FireTestRoute.CameFromPick)
+                return false;
+
+            for (int tier = 0; tier < 3; tier++)
+                for (int side = 0; side < 2; side++)
+                {
+                    var node = tree.FindNode($"fire_{tier + 1}{(side == 0 ? 'a' : 'b')}");
+                    _on[tier, side] = node != null && Assets.Members.HJH._02.Scripts.Element.Upgrade.SkillTreeProgress.Rank(tree, node) > 0;
+                }
+            return true;
+        }
+
+        private string PickedSummary()
+        {
+            var picked = new List<string>();
+            for (int tier = 0; tier < 3; tier++)
+                for (int side = 0; side < 2; side++)
+                    if (_on[tier, side])
+                        picked.Add(Names[tier, side]);
+            return picked.Count > 0 ? string.Join(", ", picked) : "없음";
+        }
+
+        private const System.Reflection.BindingFlags Private =System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic;
 
         /// <summary>
         /// 흰 링과 푸른 번쩍임의 정체는 게임 공통 연출이다 (MuteImpactPresentation 참고).

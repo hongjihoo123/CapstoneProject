@@ -19,6 +19,10 @@ namespace Assets.Members.HJH._02.Scripts.UI
         [SerializeField] private TMP_Text keyText;
         [SerializeField] private Image keyIcon;
         [SerializeField] private Color emptyIconColor = new Color(1f, 1f, 1f, 0.15f);
+        [SerializeField, Tooltip("끄면 테두리는 plainFrameColor 한 색, 속성 링도 숨김 (속성은 배지로만)")] private bool elementFrame = true;
+        [SerializeField] private Color plainFrameColor = new(0.8f, 0.82f, 0.85f, 0.85f);
+        [SerializeField, Tooltip("키 글자 뒤 칩. 있으면 글자 길이에 맞춰 폭을 늘림 (오른쪽 아래 기준)")] private RectTransform keyChip;
+        [SerializeField] private float keyChipPadding = 10f;
 
         [Header("부품")]
         [SerializeField, Tooltip("Everything that shakes. The slot root stays where the layout put it.")]
@@ -130,8 +134,15 @@ namespace Assets.Members.HJH._02.Scripts.UI
             }
 
             EnsureRing();
-            if (ring != null)
-                ring.SetIntensity(intensity, snap);
+            if (ring == null)
+                return;
+            if (!elementFrame)
+            {
+                if (ring.gameObject.activeSelf)
+                    ring.gameObject.SetActive(false);
+                return;
+            }
+            ring.SetIntensity(intensity, snap);
         }
 
         private void EnsureRing()
@@ -404,9 +415,20 @@ namespace Assets.Members.HJH._02.Scripts.UI
 
             keyText.textWrappingMode = TextWrappingModes.NoWrap;
             keyText.enableAutoSizing = true;
-            keyText.fontSizeMin = 14f;
-            keyText.fontSizeMax = Mathf.Max(keyText.fontSizeMax, 30f);
+            keyText.fontSizeMin = Mathf.Min(keyText.fontSizeMin, keyText.fontSizeMax);
             keyText.text = label;
+            FitKeyChip();
+        }
+
+        private void FitKeyChip()
+        {
+            if (keyChip == null || keyText == null)
+                return;
+
+            float height = keyChip.sizeDelta.y;
+            float width = Mathf.Max(height, keyText.GetPreferredValues(keyText.text).x + keyChipPadding);
+            keyChip.sizeDelta = new Vector2(width, height);
+            keyText.rectTransform.sizeDelta = new Vector2(width, keyText.rectTransform.sizeDelta.y);
         }
 
         public void SetKeyIcon(Sprite sprite)
@@ -436,10 +458,10 @@ namespace Assets.Members.HJH._02.Scripts.UI
             bool hasElement = data != null && palette != null
                               && data.TryGetElement(out ElementType element) && palette.TryGet(element, out entry);
 
-            frame.color = hasElement ? entry.color : palette != null ? palette.NeutralColor : Color.gray;
+            frame.color = !elementFrame ? plainFrameColor : hasElement ? entry.color : palette != null ? palette.NeutralColor : Color.gray;
 
             ElementType ringElement = default;
-            bool hasType = data != null && data.TryGetElement(out ringElement);
+            bool hasType = elementFrame && data != null && data.TryGetElement(out ringElement);
             EnsureRing();
             if (ring != null)
             {

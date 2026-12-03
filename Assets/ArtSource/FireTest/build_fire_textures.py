@@ -246,3 +246,102 @@ core()
 ring_soft()
 scorch()
 chunk_sheet()
+
+
+def toon_puff_cell(cell, k):
+    xs, ys = grid(cell)
+    g = np.random.default_rng(300 + k * 13)
+    h = np.zeros_like(xs)
+    blobs = [(0.0, -0.05, 0.5)]
+    for i in range(7):
+        a = i / 7 * 2 * np.pi + g.uniform(-0.35, 0.35)
+        d = g.uniform(0.25, 0.45)
+        blobs.append((np.cos(a) * d, np.sin(a) * d * 0.85, g.uniform(0.22, 0.36)))
+    for bx, by, br in blobs:
+        r2 = (xs - bx) ** 2 + (ys - by) ** 2
+        h = np.maximum(h, np.sqrt(np.clip(br * br - r2, 0, None)))
+    u, v = (xs + 1) / 2, (ys + 1) / 2
+    nse = fbm(u, v, 5, 4, 500 + k)
+    gy, gx = np.gradient(h)
+    nz = np.full_like(h, 2.0 / cell)
+    norm = np.sqrt(gx * gx + gy * gy + nz * nz)
+    lx, ly, lz = -0.45, -0.55, 0.7
+    light = np.clip((-gx * lx - gy * ly + nz * lz) / norm, 0, 1)
+    hn = h / max(h.max(), 1e-4)
+    light = np.clip(light * 0.75 + hn * 0.35, 0, 1)
+    dens = np.clip(hn * 0.8 + (nse - 0.5) * 0.45 + 0.12, 0, 1) * (h > 0)
+    rgb = np.stack([np.zeros_like(h), light, np.zeros_like(h)], -1)
+    return rgb, np.clip(dens * 1.4, 0, 1)
+
+
+def toon_flip(name, seed):
+    frames, cell = 8, 128
+    n = frames * cell
+    rgb = np.zeros((n, n, 3), np.float32)
+    a = np.zeros((n, n), np.float32)
+    for k in range(frames * frames):
+        t = k / (frames * frames)
+        xs, yc = grid(cell)
+        ys = (yc + 1) / 2
+        u = (xs + 1) / 2
+        v = (ys * 0.8 - t * 2.0) % 1.0
+        wx = fbm(u, (v + 0.37) % 1.0, 3, 3, seed + 50) - 0.5
+        uu = np.clip(u + wx * 0.35 * ys, 0, 0.999)
+        n1 = fbm(uu, v, 3, 4, seed)
+        sway = 0.12 * np.sin(2 * np.pi * (t * 2 + 0.3)) * ys
+        w = 0.75 * np.clip(1 - ys / 0.95, 0, 1) ** 0.75 + 0.02
+        prof = np.clip(1 - np.abs(xs - sway - wx * 0.45 * ys) / w, 0, 1) ** 0.6
+        dens = np.clip(prof * (1.2 - ys * 0.55) - n1 * (0.2 + 0.85 * ys), 0, 1) * smooth(0.0, 0.04, ys)
+        light = np.clip(prof ** 1.6 * (0.95 - ys * 0.75), 0, 1)
+        iy, ix = divmod(k, frames)
+        rgb[iy * cell:(iy + 1) * cell, ix * cell:(ix + 1) * cell] = np.stack([np.zeros_like(light), light, np.zeros_like(light)], -1)
+        a[iy * cell:(iy + 1) * cell, ix * cell:(ix + 1) * cell] = np.clip(dens * 1.5, 0, 1)
+    save(name, rgb, a)
+
+
+sheet_rgb = np.zeros((512, 512, 3), np.float32)
+sheet_a = np.zeros((512, 512), np.float32)
+for _k in range(4):
+    _r, _al = toon_puff_cell(256, _k)
+    _iy, _ix = divmod(_k, 2)
+    sheet_rgb[_iy * 256:(_iy + 1) * 256, _ix * 256:(_ix + 1) * 256] = _r
+    sheet_a[_iy * 256:(_iy + 1) * 256, _ix * 256:(_ix + 1) * 256] = _al
+save("T_ToonPuff", sheet_rgb, sheet_a)
+toon_flip("T_ToonFlame", 23)
+
+
+def swirl_cell(cell, k):
+    xs, ys = grid(cell)
+    g = np.random.default_rng(700 + k * 31)
+    r = np.hypot(xs, ys)
+    th = np.arctan2(ys, xs) % (2 * np.pi)
+    out_i = np.zeros_like(xs)
+    out_a = np.zeros_like(xs)
+    strokes = [(0.64, 3.4, 0.21), (0.46, 2.4, 0.14)] if k % 2 == 0 else [(0.68, 3.8, 0.2), (0.4, 2.1, 0.13), (0.58, 1.6, 0.1)]
+    for j, (r0, span, wmax) in enumerate(strokes):
+        start = g.uniform(0, 2 * np.pi)
+        s = ((th - start) % (2 * np.pi)) / span
+        on = s <= 1.0
+        sc = np.clip(s, 0, 1)
+        prof = np.where(on, np.sin(np.pi * sc ** 0.55) ** 0.9, 0)
+        rr = r0 + 0.08 * sc
+        w = wmax * prof + 1e-4
+        lick = (fbm((sc * 1.7) % 1.0, 0.3, 5, 3, 900 + k + j) - 0.5) * w * 0.9
+        d = np.abs(r - rr - lick) / w
+        fiber = fbm((sc * 0.9) % 1.0, np.clip((r - rr) / (w * 2.2) * 0.5 + 0.5, 0, 0.999), 6, 3, 800 + k * 7 + j)
+        core = np.clip(1 - d, 0, 1)
+        inten = core ** 1.3 * (0.55 + 0.6 * fiber) * (0.45 + 0.75 * (1 - sc))
+        glow = np.exp(-(d / 2.2) ** 2) * prof * 0.35
+        out_i = np.maximum(out_i, np.clip(inten, 0, 1))
+        out_a = np.maximum(out_a, np.clip(core ** 0.9 * (0.7 + 0.4 * fiber) + glow, 0, 1))
+    return heat_color(out_i * 1.1), np.clip(out_a, 0, 1)
+
+
+_sw = np.zeros((1024, 1024, 3), np.float32)
+_sa = np.zeros((1024, 1024), np.float32)
+for _k in range(4):
+    _r, _al = swirl_cell(512, _k)
+    _iy, _ix = divmod(_k, 2)
+    _sw[_iy * 512:(_iy + 1) * 512, _ix * 512:(_ix + 1) * 512] = _r
+    _sa[_iy * 512:(_iy + 1) * 512, _ix * 512:(_ix + 1) * 512] = _al
+save("T_FireSwirl", _sw, _sa)

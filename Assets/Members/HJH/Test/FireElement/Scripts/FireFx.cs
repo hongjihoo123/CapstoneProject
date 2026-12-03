@@ -64,9 +64,27 @@ namespace Assets.Members.HJH.TEST.FireElement
             }
         }
 
+        private const float BusyWindow = 0.35f;
+        private const int BusyLimit = 2;
+        private static readonly System.Collections.Generic.Queue<float> RecentBig = new();
+
         public static void Explosion(Vector3 position, float radius, bool smoke = true)
         {
             bool small = radius < 1.2f;
+            if (!small)
+            {
+                while (RecentBig.Count > 0 && Time.time - RecentBig.Peek() > BusyWindow)
+                    RecentBig.Dequeue();
+                if (RecentBig.Count >= BusyLimit)
+                {
+                    small = true;
+                    radius = Mathf.Min(radius, 1.1f);
+                }
+                else
+                {
+                    RecentBig.Enqueue(Time.time);
+                }
+            }
             var ground = new Vector3(position.x, GroundY(position), position.z);
             Spawn(small ? "FX_FireBlastMini" : "FX_FireExplosion", ground, radius, 3f);
         }

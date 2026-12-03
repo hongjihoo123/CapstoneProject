@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HUD 목업 — Dark Fantasy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Noto+Serif+KR:wght@500;700&family=Pretendard&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ivory:#E2D6C0; --ivory2:#988D7A; --gold:#FFDD99; --gold-d:#8a7448;
+  --metal:#6f6658; --metal-l:#b8ab92; --ink:#0d0f12; --well:#16181b;
+  --fire:#E8603F; --water:#45A9E6; --wind:#55CF92; --elec:#F2C94C; --earth:#C08A52;
+  --neg:#D44747;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#050607;overflow:hidden;font-family:"Pretendard","Noto Sans KR",system-ui,sans-serif;color:var(--ivory)}
+#wrap{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+#stage{position:relative;width:1920px;height:1080px;transform-origin:center;flex:none;overflow:hidden}
+.bg{position:absolute;inset:0;background:url(img/bg.jpg) center/cover}
+.cur{position:absolute;inset:0;background:url(img/current.png) center/cover;display:none}
+.vig{position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse 75% 70% at 50% 48%,transparent 55%,rgba(5,6,8,.55) 85%,rgba(5,6,8,.85) 100%),
+  linear-gradient(to top,rgba(5,6,8,.75),transparent 22%),linear-gradient(to bottom,rgba(5,6,8,.55),transparent 14%)}
+.grain{position:absolute;inset:0;pointer-events:none;opacity:.09;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+.hud{position:absolute;inset:0}
+body.showcur .cur{display:block} body.showcur .hud,body.showcur .vig,body.showcur .grain{display:none}
+
+.serif{font-family:"Cinzel","Noto Serif KR",serif}
+.kserif{font-family:"Noto Serif KR",serif}
+.caps{letter-spacing:.18em;text-transform:uppercase}
+
+/* ornament line */
+.orn{display:flex;align-items:center;gap:10px;color:var(--metal-l)}
+.orn::before,.orn::after{content:"";height:1px;flex:1;background:linear-gradient(90deg,transparent,var(--metal-l))}
+.orn::after{background:linear-gradient(270deg,transparent,var(--metal-l))}
+.dia{width:7px;height:7px;transform:rotate(45deg);border:1px solid var(--gold);background:rgba(255,221,153,.15);flex:none}
+
+/* top center */
+.topc{position:absolute;left:50%;top:26px;transform:translateX(-50%);width:560px;text-align:center}
+.timer{display:flex;justify-content:center;align-items:baseline;gap:18px}
+.timer .t{font-family:"Cinzel",serif;font-size:34px;font-weight:700;color:var(--ivory);text-shadow:0 2px 6px #000}
+.timer .stage{font-family:"Noto Serif KR",serif;font-size:21px;color:var(--ivory)}
+.timer .sep{width:1px;height:24px;background:var(--metal-l);opacity:.6;align-self:center}
+.topc .orn{margin:8px 40px 0}
+.quest{margin-top:10px;display:inline-flex;align-items:center;gap:14px;padding:7px 22px;
+  background:linear-gradient(90deg,transparent,rgba(13,15,18,.75) 20%,rgba(13,15,18,.75) 80%,transparent)}
+.quest .lbl{font-size:13px;color:var(--gold)}
+.quest .q{font-family:"Noto Serif KR",serif;font-size:17px}
+.quest .n{font-family:"Cinzel",serif;font-size:17px;color:var(--gold)}
+
+/* combo list top-left */
+.combo{position:absolute;left:34px;top:30px;width:300px}
+.combo h4{font-family:"Cinzel",serif;font-size:15px;font-weight:700;color:var(--ivory);display:flex;align-items:center;gap:10px}
+.combo h4 small{font-family:"Pretendard";font-size:11px;color:var(--ivory2);letter-spacing:.08em;border:1px solid #4a443a;padding:1px 6px;border-radius:3px}
+.combo .line{height:1px;margin:8px 0 10px;background:linear-gradient(90deg,var(--metal-l),transparent)}
+.crow{display:flex;align-items:center;gap:6px;margin:7px 0;font-size:13px;color:var(--ivory2)}
+.crow .nm{width:92px;font-family:"Noto Serif KR",serif;color:var(--ivory)}
+.crow .ar{color:#5c564b;font-size:10px}
+.edot{width:20px;height:20px;border-radius:50%;flex:none;border:1px solid rgba(255,255,255,.25);
+  box-shadow:0 0 8px var(--c),inset 0 0 6px rgba(0,0,0,.6);background:radial-gradient(circle at 40% 35%,color-mix(in srgb,var(--c) 85%,#fff),var(--c) 55%,color-mix(in srgb,var(--c) 40%,#000))}
+.crow.dim{opacity:.45}
+.crow .mul{margin-left:auto;font-family:"Cinzel";color:var(--gold);font-size:13px}
+
+/* minimap top-right */
+.mini{position:absolute;right:40px;top:28px;width:200px;height:200px}
+.mini .disc{position:absolute;inset:14px;border-radius:50%;background:radial-gradient(circle,rgba(30,40,38,.85),rgba(10,12,14,.92));
+  box-shadow:inset 0 0 30px #000}
+.mini .grid{position:absolute;inset:14px;border-radius:50%;
+  background:repeating-radial-gradient(circle,transparent 0 34px,rgba(184,171,146,.12) 34px 35px),
+  linear-gradient(transparent 49.7%,rgba(184,171,146,.15) 50%,transparent 50.3%),linear-gradient(90deg,transparent 49.7%,rgba(184,171,146,.15) 50%,transparent 50.3%)}
+.mini svg{position:absolute;inset:0}
+.mini .me{position:absolute;left:50%;top:50%;width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-bottom:16px solid var(--gold);transform:translate(-50%,-60%) rotate(35deg);filter:drop-shadow(0 0 4px var(--gold))}
+.mini .foe{position:absolute;width:7px;height:7px;transform:rotate(45deg);background:var(--neg);box-shadow:0 0 6px var(--neg)}
+.mini .cmp{position:absolute;font-family:"Cinzel";font-size:12px;color:var(--metal-l)}
+
+/* stats bottom-right */
+.stats{position:absolute;right:40px;bottom:36px;width:270px}
+.stats h4{font-family:"Cinzel",serif;font-size:16px;font-weight:700;display:flex;align-items:center;gap:10px}
+.stats .line{height:1px;margin:8px 0 6px;background:linear-gradient(270deg,var(--metal-l),transparent)}
+.srow{display:flex;justify-content:space-between;align-items:center;font-size:14px;padding:4.5px 0;border-bottom:1px solid rgba(152,141,122,.12)}
+.srow span:first-child{color:var(--ivory2)}
+.srow b{font-family:"Cinzel";font-weight:500;color:var(--ivory)}
+.srow b.up{color:var(--gold)}
+.stats .hint{margin-top:8px;text-align:right;font-size:11px;color:#6d665a;letter-spacing:.06em}
+
+/* player bottom-left */
+.player{position:absolute;left:40px;bottom:40px;display:flex;align-items:flex-end;gap:18px}
+.portrait{position:relative;width:124px;height:124px}
+.portrait .ring{position:absolute;inset:0;border-radius:50%;
+  background:conic-gradient(from 200deg,#3a352d,#b8ab92,#4a443a,#8a7f6a,#3a352d);padding:3px}
+.portrait .ring::after{content:"";position:absolute;inset:3px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#3c4650,#121518 75%)}
+.portrait .face{position:absolute;inset:12px;border-radius:50%;z-index:1;display:flex;align-items:center;justify-content:center;
+  font-family:"Cinzel";font-size:34px;color:var(--ivory2);background:radial-gradient(circle at 50% 30%,#4b5560,#1a1e22);box-shadow:inset 0 0 18px #000}
+.portrait .lv{position:absolute;z-index:2;left:50%;bottom:-10px;transform:translateX(-50%);width:42px;height:34px;
+  display:flex;align-items:center;justify-content:center;font-family:"Cinzel";font-weight:700;font-size:16px;color:var(--ivory);
+  background:#15171a;border:1px solid var(--metal-l);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+.vit{width:380px;padding-bottom:6px}
+.vit .nums{display:flex;align-items:baseline;gap:8px;margin-bottom:5px}
+.vit .nums .cur{display:inline;position:static;background:none;font-family:"Cinzel";font-size:24px;font-weight:700;color:var(--ivory)}
+.vit .nums .max{font-family:"Cinzel";font-size:15px;color:var(--ivory2)}
+.vit .nums .lab{margin-left:auto;font-size:12px;color:var(--ivory2);letter-spacing:.12em}
+.bar{position:relative;height:14px;border-radius:7px;background:var(--well);border:1px solid #3b362e;box-shadow:inset 0 2px 4px #000;overflow:hidden}
+.bar .fill{position:absolute;left:0;top:0;bottom:0;border-radius:7px}
+.bar.hp .fill{width:50%;background:linear-gradient(180deg,#e2574f,#a32323 60%,#6d1515);box-shadow:0 0 10px rgba(212,71,71,.6)}
+.bar.hp .lag{position:absolute;left:0;top:0;bottom:0;width:58%;background:rgba(255,221,153,.35);border-radius:7px}
+.bar .seg{position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 37px,rgba(0,0,0,.55) 37px 38px)}
+.bar .gloss{position:absolute;left:0;right:0;top:0;height:45%;background:linear-gradient(rgba(255,255,255,.18),transparent)}
+.bar.sh{height:6px;margin-top:5px;border-radius:3px}
+.bar.sh .fill{width:30%;background:linear-gradient(90deg,#cfd6dd,#8fa0ae);border-radius:3px}
+.cur2{display:flex;gap:26px;margin-top:12px;font-family:"Cinzel";font-size:19px}
+.cur2 span{display:flex;align-items:center;gap:8px}
+.coin{width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe9b0,#c9963a 60%,#6b4a14);box-shadow:0 0 6px rgba(255,221,153,.5)}
+.soul{width:13px;height:17px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:radial-gradient(circle at 40% 60%,#d9c4ff,#7a58d6 60%,#2f1d66);box-shadow:0 0 8px rgba(150,110,255,.7)}
+.buffs{position:absolute;left:142px;bottom:150px;display:flex;gap:8px}
+.buff{width:34px;height:34px;border-radius:50%;border:1px solid var(--metal);background:radial-gradient(circle,#24272b,#101214);display:flex;align-items:center;justify-content:center;position:relative}
+.buff i{width:12px;height:12px;transform:rotate(45deg);border:1.5px solid var(--c);box-shadow:0 0 6px var(--c)}
+.buff em{position:absolute;bottom:-14px;font-style:normal;font-size:10px;color:var(--ivory2);font-family:"Cinzel"}
+
+/* skills bottom-center */
+.skills{position:absolute;left:50%;bottom:30px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center}
+.chain{display:flex;align-items:center;gap:0;margin-bottom:16px}
+.chain .node{width:46px;height:46px;border-radius:50%;position:relative;border:1px solid #4d473d;background:radial-gradient(circle,#191b1e,#0d0e10);box-shadow:inset 0 0 10px #000}
+.chain .node.on{border-color:var(--c);box-shadow:0 0 14px color-mix(in srgb,var(--c) 70%,transparent),inset 0 0 12px color-mix(in srgb,var(--c) 40%,transparent)}
+.chain .node.on::after{content:"";position:absolute;inset:12px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--c) 90%,#fff),var(--c) 60%,transparent 72%)}
+.chain .node.next{border:1px dashed var(--c);animation:pulse 1.4s ease-in-out infinite}
+.chain .link{width:34px;height:1px;background:linear-gradient(90deg,#4d473d,var(--metal-l),#4d473d)}
+.chain .link.lit{background:linear-gradient(90deg,var(--a),var(--b));height:2px;box-shadow:0 0 6px var(--b)}
+.chain .cap{margin-left:18px;font-family:"Cinzel";font-weight:700;font-size:16px;color:var(--gold);letter-spacing:.14em;text-shadow:0 0 10px rgba(255,221,153,.5)}
+@keyframes pulse{50%{box-shadow:0 0 18px var(--c)}}
+.row{display:flex;align-items:flex-end;gap:14px}
+.slot{position:relative;width:84px;height:84px;display:flex;flex-direction:column;align-items:center}
+.slot .rim{position:absolute;inset:0;border-radius:50%;padding:2px;
+  background:conic-gradient(from 210deg,#2e2a24,#a89c84,#3a352d,#7d735f,#2e2a24)}
+.slot .rim::before{content:"";position:absolute;inset:2px;border-radius:50%;background:radial-gradient(circle at 50% 38%,#24282c,#0c0d0f 72%)}
+.slot .rim::after{content:"";position:absolute;inset:6px;border-radius:50%;border:1px solid color-mix(in srgb,var(--c) 70%,transparent);
+  box-shadow:0 0 12px color-mix(in srgb,var(--c) 45%,transparent),inset 0 0 14px color-mix(in srgb,var(--c) 35%,transparent)}
+.slot img{position:absolute;left:50%;top:50%;width:46px;height:46px;transform:translate(-50%,-50%);z-index:1;mix-blend-mode:screen;border-radius:50%;filter:contrast(3.2) drop-shadow(0 0 6px var(--c))}
+body.shot .tb,body.shot .credit{display:none}
+.slot .cd{position:absolute;inset:6px;border-radius:50%;z-index:2;background:conic-gradient(rgba(6,7,8,.78) 0 var(--p),transparent var(--p) 100%)}
+.slot .cdn{position:absolute;inset:0;z-index:3;display:flex;align-items:center;justify-content:center;font-family:"Cinzel";font-weight:700;font-size:24px;color:var(--ivory);text-shadow:0 2px 4px #000}
+.slot .el{position:absolute;z-index:4;right:-2px;bottom:4px;width:24px;height:24px;border-radius:50%;border:1.5px solid #1a1a1a;
+  background:radial-gradient(circle at 40% 35%,color-mix(in srgb,var(--c) 80%,#fff),var(--c) 55%,color-mix(in srgb,var(--c) 45%,#000));box-shadow:0 0 8px var(--c)}
+.slot .key{position:absolute;bottom:-26px;left:50%;transform:translateX(-50%);font-family:"Cinzel";font-weight:700;font-size:13px;letter-spacing:.12em;
+  color:var(--ivory2);padding:1px 8px;border:1px solid #3b362e;background:rgba(13,15,18,.85);border-radius:3px;white-space:nowrap}
+.slot .stack{position:absolute;z-index:4;left:-4px;top:-2px;width:26px;height:26px;display:flex;align-items:center;justify-content:center;
+  font-family:"Cinzel";font-weight:700;font-size:14px;color:var(--ink);background:var(--gold);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+.slot.ult{width:104px;height:104px}
+.slot.ult .rim{background:conic-gradient(from 210deg,#4a3a1e,#ffdd99,#6b5428,#d8b56a,#4a3a1e);padding:3px}
+.slot.ult img{width:58px;height:58px}
+.slot.ult::before{content:"";position:absolute;inset:-10px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--c) 30%,transparent) 50%,transparent 70%);animation:glow 2.2s ease-in-out infinite}
+@keyframes glow{50%{opacity:.4}}
+.slot.passive{width:62px;height:62px;margin-right:8px}
+.slot.passive .rim{border-radius:10px;background:linear-gradient(135deg,#3a352d,#8a7f6a,#3a352d)}
+.slot.passive .rim::before{border-radius:8px}
+.slot.passive .rim::after{border-radius:6px;inset:5px}
+.slot.passive img{width:34px;height:34px}
+.slot.passive .key{font-size:10px}
+.slot.ready .rim::after{animation:pulse 1.4s ease-in-out infinite}
+
+/* toolbar */
+.tb{position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:10;display:flex;gap:6px;background:rgba(10,11,13,.85);border:1px solid #3b362e;border-radius:8px;padding:4px}
+.tb button{font:600 13px "Pretendard",system-ui,sans-serif;color:var(--ivory2);background:none;border:0;border-radius:5px;padding:6px 14px;cursor:pointer}
+.tb button.on{background:#2a2620;color:var(--gold)}
+.credit{position:fixed;right:10px;bottom:8px;z-index:10;font:11px system-ui;color:#6d665a}
+@media (max-width:700px){.tb{top:6px}.credit{display:none}}
+</style>
+</head>
+<body>
+<div class="tb"><button id="bMock" class="on">목업 (Dark Fantasy)</button><button id="bCur">현재 HUD</button></div>
+<div id="wrap"><div id="stage">
+  <div class="bg"></div>
+  <div class="cur"></div>
+  <div class="vig"></div>
+  <div class="hud">
+
+    <div class="topc">
+      <div class="timer"><span class="t">04:27</span><span class="sep"></span><span class="stage">폭포 다리</span></div>
+      <div class="orn"><span class="dia"></span></div>
+      <div class="quest"><span class="lbl">목표</span><span class="q">숲의 적 처치</span><span class="n">12 / 21</span></div>
+    </div>
+
+    <div class="combo">
+      <h4>COMBO <small>TAB</small></h4>
+      <div class="line"></div>
+      <div class="crow"><span class="nm">증기 폭발</span><span class="edot" style="--c:var(--fire)"></span><span class="ar">◆</span><span class="edot" style="--c:var(--water)"></span><span class="mul">×1.75</span></div>
+      <div class="crow"><span class="nm">뇌우</span><span class="edot" style="--c:var(--water)"></span><span class="ar">◆</span><span class="edot" style="--c:var(--elec)"></span><span class="ar">◆</span><span class="edot" style="--c:var(--wind)"></span><span class="mul">×2.5</span></div>
+      <div class="crow dim"><span class="nm">용암 붕괴</span><span class="edot" style="--c:var(--fire)"></span><span class="ar">◆</span><span class="edot" style="--c:var(--earth)"></span><span class="ar">◆</span><span class="edot" style="--c:var(--fire)"></span><span class="ar">◆</span><span class="edot" style="--c:var(--earth)"></span><span class="mul">×4</span></div>
+    </div>
+
+    <div class="mini">
+      <div class="disc"></div><div class="grid"></div>
+      <svg viewBox="0 0 200 200">
+        <circle cx="100" cy="100" r="88" fill="none" stroke="#b8ab92" stroke-width="1.5"/>
+        <circle cx="100" cy="100" r="94" fill="none" stroke="#4a443a" stroke-width="5"/>
+        <circle cx="100" cy="100" r="97" fill="none" stroke="#8a7f6a" stroke-width="1"/>
+        <g stroke="#b8ab92" stroke-width="1"><line x1="100" y1="4" x2="100" y2="16"/><line x1="100" y1="184" x2="100" y2="196"/><line x1="4" y1="100" x2="16" y2="100"/><line x1="184" y1="100" x2="196" y2="100"/></g>
+        <path d="M100 2 l6 9 -6 5 -6 -5z" fill="#ffdd99"/>
+      </svg>
+      <span class="cmp" style="left:95px;top:18px">N</span>
+      <span class="foe" style="left:128px;top:70px"></span><span class="foe" style="left:70px;top:58px"></span><span class="foe" style="left:140px;top:120px"></span>
+      <div class="me"></div>
+    </div>
+
+    <div class="buffs">
+      <div class="buff"><i style="--c:var(--wind)"></i><em>8s</em></div>
+      <div class="buff"><i style="--c:var(--gold)"></i><em>×3</em></div>
+    </div>
+    <div class="player">
+      <div class="portrait"><div class="ring"></div><div class="face">G</div><div class="lv">7</div></div>
+      <div class="vit">
+        <div class="nums"><span class="cur">50</span><span class="max">/ 100</span><span class="lab">HP</span></div>
+        <div class="bar hp"><div class="lag"></div><div class="fill"></div><div class="seg"></div><div class="gloss"></div></div>
+        <div class="bar sh"><div class="fill"></div></div>
+        <div class="cur2"><span><i class="coin"></i>200</span><span><i class="soul"></i>35</span></div>
+      </div>
+    </div>
+
+    <div class="skills">
+      <div class="chain">
+        <div class="node on" style="--c:var(--water)"></div>
+        <div class="link lit" style="--a:var(--water);--b:var(--elec)"></div>
+        <div class="node on" style="--c:var(--elec)"></div>
+        <div class="link"></div>
+        <div class="node next" style="--c:var(--wind)"></div>
+        <div class="link"></div>
+        <div class="node"></div>
+        <div class="cap">CHAIN 2</div>
+      </div>
+      <div class="row">
+        <div class="slot passive" style="--c:#9b86d6"><div class="rim"></div><img src="img/GunnerPassive.png" alt=""><div class="key">PASSIVE</div></div>
+        <div class="slot" style="--c:var(--water)"><div class="rim"></div><img src="img/GunnerBeam.png" alt=""><div class="el"></div><div class="key">Q</div></div>
+        <div class="slot" style="--c:var(--earth);--p:62%"><div class="rim"></div><img src="img/BasicE.png" alt=""><div class="cd"></div><div class="cdn">5</div><div class="el"></div><div class="key">E</div></div>
+        <div class="slot ready" style="--c:var(--elec)"><div class="rim"></div><img src="img/BasicF.png" alt=""><div class="el"></div><div class="key">RMB</div></div>
+        <div class="slot ult" style="--c:var(--fire)"><div class="rim"></div><img src="img/GunnerCannon.png" alt=""><div class="el"></div><div class="key">R</div></div>
+        <div class="slot" style="--c:var(--wind)"><div class="rim"></div><img src="img/GunnerDash.png" alt=""><div class="stack">2</div><div class="el"></div><div class="key">SPACE</div></div>
+      </div>
+    </div>
+
+    <div class="stats">
+      <h4>STATS</h4>
+      <div class="line"></div>
+      <div class="srow"><span>공격력</span><b>×1.2</b></div>
+      <div class="srow"><span>마법 공격력</span><b>×1.0</b></div>
+      <div class="srow"><span>공격 속도</span><b class="up">×1.15</b></div>
+      <div class="srow"><span>치명타 확률</span><b>12%</b></div>
+      <div class="srow"><span>치명타 피해</span><b>×1.5</b></div>
+      <div class="srow"><span>최대 체력</span><b>100</b></div>
+      <div class="hint">CTRL 전체 보기</div>
+    </div>
+
+  </div>
+  <div class="grain"></div>
+</div></div>
+<div class="credit">UI 참고: "Game UI Dark fantasy RPG" by UXzavr (Figma Community, CC BY 4.0)</div>
+<script>
+if(location.hash==='#shot')document.body.classList.add('shot');
+const st=document.getElementById('stage');
+function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);st.style.transform='scale('+s+')';}
+addEventListener('resize',fit);fit();
+const bM=document.getElementById('bMock'),bC=document.getElementById('bCur');
+bM.onclick=()=>{document.body.classList.remove('showcur');bM.classList.add('on');bC.classList.remove('on')};
+bC.onclick=()=>{document.body.classList.add('showcur');bC.classList.add('on');bM.classList.remove('on')};
+</script>
+</body>
+</html>

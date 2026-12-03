@@ -18,8 +18,26 @@ namespace Assets.Members.HJH.TEST.FireElement
         private Light _light;
         private GameObject _ring;
 
+        private static readonly System.Collections.Generic.List<FireZone> Active = new();
+
+        private void OnDestroy() => Active.Remove(this);
+
         public static void Create(FireElementRig rig, Vector3 center, float radius, ISkillContext context, SkillData skill)
         {
+            Active.RemoveAll(z => z == null);
+            foreach (FireZone near in Active)
+            {
+                Vector3 offset = near.transform.position - center;
+                offset.y = 0f;
+                if (offset.sqrMagnitude > radius * radius * 0.81f)
+                    continue;
+                if (near._age > Life - 0.8f)
+                    FireFx.SetEmitting(near._ring, true);
+                near._age = 0f;
+                near._nextTick = 0.5f;
+                return;
+            }
+
             var go = new GameObject("FireZone");
             go.transform.position = center;
             var zone = go.AddComponent<FireZone>();
@@ -28,6 +46,7 @@ namespace Assets.Members.HJH.TEST.FireElement
             zone._skill = skill;
             zone._radius = radius;
             zone._nextTick = 0.5f;
+            Active.Add(zone);
             zone.Build();
         }
 

@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SoD식 HUD 대입</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--plate:#0b101a;--line:rgba(205,210,216,.32);--silver:#cdd2d8;--text:#eef0f2;--sub:#9aa6b2;--accent:#8fd6dc;--coin:#e3c07a}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#000;overflow:hidden}
+#wrap{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+#stage{position:relative;width:1907px;height:1086px;flex:none;transform-origin:center;overflow:hidden;
+  background:url(img/scene2.webp) 0 0/1907px 1086px;font-family:"Noto Serif KR",serif;color:var(--text)}
+body.before .new{display:none}
+.t{text-shadow:0 1px 2px #000}
+.a{position:absolute}
+.box{position:absolute;background:var(--plate);clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
+.box::before{content:"";position:absolute;inset:0;border:1px solid var(--line);clip-path:inherit;pointer-events:none}
+.box::after{content:"";position:absolute;left:0;top:0;width:15px;height:15px;background:linear-gradient(135deg,transparent 6.5px,var(--silver) 6.5px,var(--silver) 7.5px,transparent 7.5px)}
+.key{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:20px;padding:0 5px;border:1px solid rgba(205,210,216,.45);border-radius:3px;font-size:11px;font-weight:700;color:var(--sub);background:rgba(0,0,0,.35)}
+.hr{height:1px;background:linear-gradient(90deg,var(--line),transparent);margin:8px 0}
+.el{width:18px;height:18px;border-radius:50%;background-size:cover;flex:none;display:inline-block}
+
+.fadeL{position:absolute;background:linear-gradient(90deg,#0b101a 80%,rgba(11,16,26,0))}
+.fadeR{position:absolute;background:linear-gradient(270deg,#0b101a 80%,rgba(11,16,26,0))}
+.kc{display:inline-flex;align-items:center;justify-content:center;height:17px;padding:0 4px;border:1px solid rgba(205,210,216,.45);border-radius:3px;background:#0b101a;font-size:11px;font-weight:700;color:var(--text)}
+
+/* 콤보 (왼쪽 위 그늘) */
+.comboF{left:0;top:0;width:600px;height:165px;-webkit-mask-image:linear-gradient(180deg,#000 80%,transparent);mask-image:linear-gradient(180deg,#000 80%,transparent)}
+.combo{left:40px;top:34px;width:420px}
+.cur{display:flex;align-items:center;gap:6px;font-size:19px;font-weight:700;color:var(--accent);text-shadow:0 0 8px rgba(143,214,220,.35),0 1px 2px #000}
+.cur .el{width:30px;height:30px;box-shadow:0 0 0 1.5px rgba(205,210,216,.8)}.cur span{margin-left:10px}
+.bf .in .st{width:26px;height:26px;background:center/contain no-repeat}
+.buffs{position:absolute;left:40px;top:874px;display:flex;gap:12px}
+.bf{position:relative;width:48px;height:72px}
+.bf .arc{position:absolute;left:0;top:0;width:48px;height:48px;border-radius:50%;background:conic-gradient(var(--accent) calc(var(--p)*360deg),rgba(205,210,216,.22) 0);-webkit-mask:radial-gradient(circle,transparent 21px,#000 22px);mask:radial-gradient(circle,transparent 21px,#000 22px)}
+.bf .in{position:absolute;left:3px;top:3px;width:42px;height:42px;border-radius:50%;background:#0b101a;display:flex;align-items:center;justify-content:center}
+.bf .in .el{width:30px;height:30px}.bf .in .sub{position:absolute;right:-4px;top:-4px;width:17px;height:17px;box-shadow:0 0 0 2px #0b101a}
+.bf b{position:absolute;left:50%;top:38px;transform:translateX(-50%);padding:0 4px;background:#0b101a;border:1px solid rgba(205,210,216,.45);border-radius:3px;font-size:11px;line-height:14px;white-space:nowrap}
+.bf s{position:absolute;left:0;right:0;top:56px;text-align:center;text-decoration:none;font-size:12px;color:var(--sub)}
+.bf.new .arc{filter:drop-shadow(0 0 4px var(--accent))}
+.bf.low .arc{background:conic-gradient(#d98a6a calc(var(--p)*360deg),rgba(205,210,216,.22) 0)}.bf.low s{color:#d98a6a}
+.combo .hd{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:700}
+
+/* 타이머 */
+.timer{left:50%;top:26px;transform:translateX(-50%);width:520px;height:54px;display:flex;align-items:center;justify-content:center;gap:14px;
+  background:linear-gradient(90deg,rgba(11,16,26,0),#0b101a 22%,#0b101a 78%,rgba(11,16,26,0))}
+.timer::after{content:"";position:absolute;left:22%;right:22%;bottom:0;height:1px;background:linear-gradient(90deg,transparent,var(--line),transparent)}
+.timer .tm{font-size:27px;font-weight:500}.timer .tm sup{font-size:12px;margin-left:2px;color:var(--sub)}
+.timer .bar{width:1px;height:20px;background:var(--line)}.timer .st{font-size:18px}
+
+/* 미니맵 */
+.mini{left:1680px;top:32px;width:220px;height:220px}
+.mini .disc{position:absolute;inset:8px;border-radius:50%;background:radial-gradient(circle,#0f1624,#0a0f18);box-shadow:inset 0 0 24px #000}
+.mini .grid{position:absolute;inset:8px;border-radius:50%;background:repeating-radial-gradient(circle,transparent 0 33px,rgba(205,210,216,.07) 33px 34px)}
+.mini .ring{position:absolute;inset:0;border-radius:50%;border:4px solid #141b27;box-shadow:inset 0 0 0 1px var(--silver),0 0 0 1px rgba(205,210,216,.5)}
+.mini .n{position:absolute;left:50%;top:14px;transform:translateX(-50%);font-size:12px;font-weight:700;color:var(--silver)}
+.mini .me{position:absolute;left:50%;top:50%;width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-bottom:16px solid #fff;transform:translate(-50%,-55%) rotate(-50deg)}
+
+/* 목표 */
+.quest{left:1528px;top:262px;width:370px;height:92px;padding:12px 18px}
+.quest .q1{display:flex;align-items:baseline;gap:10px;font-size:16px}
+.quest .q1 b{color:var(--accent);font-size:14px}.quest .q1 .n{margin-left:auto}
+.quest .q2{font-size:13px;color:var(--sub);margin-top:4px;font-style:italic}
+.quest .prog{height:2px;margin-top:9px;background:rgba(205,210,216,.15)}
+
+/* 능력치 (오른쪽 아래 그늘) */
+.statsF{left:1500px;top:735px;width:407px;height:351px;-webkit-mask-image:linear-gradient(180deg,transparent,#000 50px);mask-image:linear-gradient(180deg,transparent,#000 50px)}
+.stats{left:1626px;top:796px;width:256px}
+.stats .hd{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:700}
+.srow{display:flex;justify-content:space-between;font-size:14px;padding:4px 0}
+.srow span{color:var(--sub)}
+
+/* 아래 가운데 그늘 */
+.botF{position:absolute;left:380px;top:690px;width:1160px;height:396px;
+  background:linear-gradient(180deg,rgba(11,16,26,0) 0,rgba(11,16,26,.94) 80px,#0b101a 104px);
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent)}
+
+/* 콤보 입력 */
+.stack{position:absolute;top:747px;width:30px;height:30px;transform:rotate(45deg);background:#0b101a;border:1px solid rgba(205,210,216,.7)}
+.stack.on{border-color:var(--accent);box-shadow:0 0 8px rgba(143,214,220,.5)}.stack.on::after{content:"";position:absolute;inset:7px;background:var(--accent)}
+.chainline{position:absolute;left:840px;top:865px;width:246px;height:2px;background:linear-gradient(90deg,var(--accent) 0 50%,rgba(205,210,216,.35) 50%)}
+.cring{position:absolute;top:835px;width:60px;height:60px;border-radius:50%;background:#0b101a;border:2px solid rgba(205,210,216,.8);display:flex;align-items:center;justify-content:center}
+.cring .el{width:40px;height:40px}.cring.next{border-color:var(--accent);box-shadow:0 0 12px rgba(143,214,220,.6),inset 0 0 8px rgba(143,214,220,.25)}
+.cring.filled{border-color:var(--silver)}.cring.filled::after{display:none}
+.chainlbl{position:absolute;left:840px;top:806px;width:246px;text-align:center;font-size:14px;color:var(--sub)}.chainlbl b{color:var(--accent)}
+.cring::after{content:"";position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:50%;background:rgba(205,210,216,.35)}
+
+/* 스킬 */
+.skills{position:absolute;inset:0}.skills .slot{position:absolute}
+.slot{position:relative;width:74px;height:74px}
+.slot .ic{position:absolute;inset:3px;border-radius:50%;background-size:cover;background-position:center}
+.slot .rg{position:absolute;inset:0;border-radius:50%;border:2px solid rgba(205,210,216,.85);box-shadow:inset 0 0 0 1px rgba(0,0,0,.7)}
+.slot .kc{position:absolute;right:-6px;bottom:-4px}
+.slot .gem{position:absolute;left:50%;top:82px;transform:translateX(-50%);width:16px;height:16px}
+.slot .chg{position:absolute;right:-6px;top:-6px;width:22px;height:22px;border-radius:50%;background:#0b101a;border:1px solid rgba(205,210,216,.6);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
+.slot.sm{width:54px;height:54px}
+.slot.empty .ic{background:radial-gradient(circle,#18202e,#0d121b)}
+.slot.empty .rg{border-color:rgba(205,210,216,.45)}
+
+/* 체력 (왼쪽 아래 그늘) */
+.vitF{left:0;top:830px;width:620px;height:256px;-webkit-mask-image:linear-gradient(180deg,transparent,#000 55px);mask-image:linear-gradient(180deg,transparent,#000 55px)}
+.vit{left:40px;top:966px;width:440px}
+.hpline{display:flex;align-items:baseline;gap:8px;margin-bottom:6px}
+.hpline .v{font-size:28px;font-weight:700}.hpline .m{font-size:17px;color:var(--sub)}
+.hpbar{position:relative;height:28px;background:#070b12;border:1px solid rgba(205,210,216,.55);clip-path:polygon(0 0,100% 0,calc(100% - 13px) 100%,0 100%)}
+.hpbar .f{position:absolute;left:2px;top:2px;bottom:2px;right:2px;background:linear-gradient(180deg,#d9e7ef 0,#9fc3d6 18%,#5e8fb0 100%)}
+.hpbar .tk{position:absolute;inset:2px;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 1px),rgba(11,16,26,.7) calc(10% - 1px) 10%)}
+.money{display:flex;gap:20px;margin-top:9px;font-size:16px}
+.money span{display:flex;align-items:center;gap:7px}
+.coin{width:13px;height:13px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#f6e2ae,var(--coin) 55%,#7a5a20)}
+.soul{width:11px;height:14px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:radial-gradient(circle at 40% 60%,#e4dcf7,#9a88c9 60%,#3d3366)}
+
+/* 머리 위 체력바 */
+.headbar{left:912px;top:433px;width:102px;height:20px}
+.headbar .bg{position:absolute;left:0;top:5px;width:102px;height:10px;background:#070b12;border:1px solid rgba(205,210,216,.65);box-shadow:0 0 0 2px rgba(7,11,18,.85),0 2px 6px rgba(0,0,0,.6)}
+.headbar .f{position:absolute;left:2px;top:7px;width:98px;height:6px;background:linear-gradient(180deg,#cfe0ea,#6f97b5)}
+.headbar .tk{position:absolute;left:2px;top:7px;width:98px;height:6px;background:repeating-linear-gradient(90deg,transparent 0 23.5px,rgba(7,11,18,.9) 23.5px 24.5px)}
+
+.tb{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:99;display:flex;gap:4px;background:rgba(10,11,13,.92);border:1px solid #333;border-radius:8px;padding:4px;font:600 13px system-ui,sans-serif}
+.tb button{font:inherit;color:#aaa;background:none;border:0;border-radius:5px;padding:6px 14px;cursor:pointer}
+.tb button.on{background:#262a30;color:#fff}
+body.shot .tb{display:none}
+</style>
+</head>
+<body>
+<div class="tb"><button id="bA" class="on">SoD식</button><button id="bB">원본</button></div>
+<div id="wrap"><div id="stage"><div class="new">
+
+ <div class="fadeL comboF"></div>
+ <div class="a combo t">
+  <div class="hd">콤보 리스트 <span class="key">Tab</span></div>
+  <div class="hr"></div>
+  <div class="cur"><i class="el" style="background-image:url(img/Fire.png)"></i><i class="el" style="background-image:url(img/Electric.png)"></i><span>공격력 +18%, 공격 속도 +26%</span></div>
+ </div>
+
+ <div class="a timer t"><span class="tm">00:01<sup>27</sup></span><span class="bar"></span><span class="st">폭포 다리</span></div>
+
+ <div class="a mini"><div class="disc"></div><div class="grid"></div><div class="ring"></div><div class="n t">N</div><div class="me"></div></div>
+
+ <div class="box quest t">
+  <div class="q1"><b>목표</b><span>숲의 적 처치</span><span class="n">0 / 21</span></div>
+  <div class="q2">정글의 몬스터를 처치하세요</div>
+  <div class="prog"></div>
+ </div>
+
+ <div class="fadeR statsF"></div>
+ <div class="a stats t">
+  <div class="hd">능력치 <span class="key">Ctrl</span></div>
+  <div class="hr"></div>
+  <div class="srow"><span>공격력</span>×1</div>
+  <div class="srow"><span>마법 공격력</span>×0</div>
+  <div class="srow"><span>공격 속도</span>×1</div>
+  <div class="srow"><span>치명타 확률</span>0%</div>
+  <div class="srow"><span>치명타 피해</span>×1.5</div>
+  <div class="srow"><span>최대 체력</span>100</div>
+  <div class="srow"><span>물리 방어력</span>0</div>
+  <div class="srow"><span>마법 방어력</span>0</div>
+ </div>
+
+ <div class="botF"></div>
+ <div class="stack on" style="left:919px"></div><div class="stack on" style="left:955px"></div><div class="stack" style="left:991px"></div>
+ <div class="chainline"></div>
+ <div class="chainlbl t">불 → 번개 → <b>?</b></div>
+ <div class="cring filled" style="left:834px"><i class="el" style="background-image:url(img/Fire.png)"></i></div><div class="cring filled" style="left:900px"><i class="el" style="background-image:url(img/Electric.png)"></i></div><div class="cring next" style="left:966px"></div><div class="cring" style="left:1032px"></div>
+
+ <div class="skills t">
+  <div class="slot sm" style="left:668px;top:960px"><div class="ic" style="background:#16203a url(img/GunnerPassive.png) center/60% no-repeat"></div><div class="rg"></div></div>
+  <div class="slot empty" style="left:746px;top:950px"><div class="ic"></div><div class="rg"></div><span class="kc">Q</span></div>
+  <div class="slot empty" style="left:836px;top:950px"><div class="ic"></div><div class="rg"></div><span class="kc">E</span></div>
+  <div class="slot" style="left:926px;top:950px"><div class="ic" style="background-image:url(img/sk_rmb.png)"></div><div class="rg"></div><span class="kc">RMB</span><i class="el gem" style="background-image:url(img/Electric.png)"></i></div>
+  <div class="slot" style="left:1016px;top:950px"><div class="ic" style="background-image:url(img/sk_r.png)"></div><div class="rg"></div><span class="kc">R</span><i class="el gem" style="background-image:url(img/Fire.png)"></i></div>
+  <div class="slot" style="left:1106px;top:950px"><div class="ic" style="background-image:url(img/sk_sp.png)"></div><div class="rg"></div><div class="chg">2</div><span class="kc">Space</span><i class="el gem" style="background-image:url(img/Wind.png)"></i></div>
+ </div>
+
+ <div class="fadeL vitF"></div>
+ <div class="buffs t">
+  <div class="bf new" style="--p:.9"><div class="arc"></div><div class="in"><i class="st" style="background-image:url(img/stat_damage.png)"></i></div><b>+18%</b><s>9s</s></div>
+  <div class="bf" style="--p:.9"><div class="arc"></div><div class="in"><i class="st" style="background-image:url(img/stat_attackspeed.png)"></i></div><b>+26%</b><s>9s</s></div>
+ </div>
+ <div class="a vit t">
+  <div class="hpline"><span class="v">100</span><span class="m">/ 100</span></div>
+  <div class="hpbar"><div class="f"></div><div class="tk"></div></div>
+  <div class="money"><span><i class="coin"></i>0</span><span><i class="soul"></i>0</span></div>
+ </div>
+
+ <div class="a headbar"><div class="bg"></div><div class="f"></div><div class="tk"></div></div>
+
+</div></div></div>
+<script>
+if(location.hash==='#shot')document.body.classList.add('shot');
+if(location.hash==='#before')document.body.classList.add('shot','before');
+const st=document.getElementById('stage');
+function fit(){st.style.transform='scale('+Math.min(innerWidth/1907,innerHeight/1086)+')'}
+addEventListener('resize',fit);fit();
+const a=document.getElementById('bA'),b=document.getElementById('bB');
+a.onclick=()=>{document.body.classList.remove('before');a.classList.add('on');b.classList.remove('on')};
+b.onclick=()=>{document.body.classList.add('before');b.classList.add('on');a.classList.remove('on')};
+</script>
+</body>
+</html>
