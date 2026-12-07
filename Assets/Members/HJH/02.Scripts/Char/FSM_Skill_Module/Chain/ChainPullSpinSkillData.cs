@@ -198,9 +198,9 @@ namespace Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module.Chain
 
             private void SpinTick()
             {
-                float yaw = _slashes * 137.5f;
+                float yaw = _slashes++ * 137.5f;
                 Vector3 direction = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward;
-                Fx.Slash(_context.Transform.position + Vector3.up * 0.9f, direction, _data.spinRadius, _slashes++ % 2 == 1, (_slashes % 3 - 1) * 20f, 3f);
+                Fx.Slash(_context.Transform.position + Vector3.up * 0.9f, direction, _data.spinRadius, false, 0f, 3f);
                 Vector3 center = _context.Transform.position + Vector3.up;
                 foreach (var target in _context.OverlapSphere(center, _data.spinRadius))
                     _context.DealDamage(target, _data.spinDamagePerTick);
