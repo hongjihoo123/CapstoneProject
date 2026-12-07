@@ -29,7 +29,7 @@ namespace Assets.Members.HJH.TEST.FireElement
             if (All("explosion"))
             {
                 FireFx.Explosion(spot + Vector3.up * 1.1f, 2.56f);
-                yield return Frames("explosion", 12, 0.09f);
+                yield return Frames("explosion", 14, 0.2f);
                 yield return new WaitForSecondsRealtime(1.5f);
             }
             if (All("mini"))

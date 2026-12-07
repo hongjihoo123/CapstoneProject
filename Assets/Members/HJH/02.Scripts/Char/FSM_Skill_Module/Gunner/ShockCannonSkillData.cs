@@ -52,6 +52,7 @@ namespace Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module.Gunner
             private readonly ISkillContext _context;
             private readonly Vector3 _direction;
             private FxHandle _barrel;
+            private GunnerFx.CannonCharge _charge;
             private bool _fired;
 
             public Execution(ShockCannonSkillData data, ISkillContext context)
@@ -62,6 +63,7 @@ namespace Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module.Gunner
 
                 (Vector3 start, Vector3 tip) = Barrel();
                 _barrel = Fx.EnergyCannon(start, tip, data.FxColor, data.barrelWidth);
+                _charge = GunnerFx.CannonChargeStart(context.Transform.position, tip, data.FxColor);
             }
 
             public void Tick(float elapsed)
@@ -76,7 +78,7 @@ namespace Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module.Gunner
                     _barrel.SetPoints(start, tip);
                     _barrel.SetValue(Mathf.Lerp(0.35f, 1f, charge));
                     _context.PlayShake(_data.chargeRumble * charge * charge, 0.06f);
-                    GunnerFx.CannonCharging(tip, _data.FxColor, charge);
+                    GunnerFx.CannonCharging(_charge, _context.Transform.position, tip, _data.FxColor, charge);
                     return;
                 }
 
@@ -85,7 +87,11 @@ namespace Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module.Gunner
 
             public void OnAnimationEvent(SkillAnimationEvent animationEvent) { }
 
-            public void End() => _barrel?.Kill();
+            public void End()
+            {
+                _barrel?.Kill();
+                _charge?.Kill();
+            }
 
             private (Vector3 start, Vector3 tip) Barrel()
             {
@@ -101,26 +107,33 @@ namespace Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module.Gunner
                 _fired = true;
                 _barrel.Kill();
                 _barrel = null;
+                _charge?.Kill();
+                _charge = null;
 
                 Color color = _data.FxColor;
+                Vector3 flight = SkillMuzzle.Flight(_context, tip, out float lift);
                 var settings = new SkillProjectile.Settings
                 {
+                    VisualLift = lift,
                     Speed = _data.shellSpeed,
                     MaxDistance = _data.shellRange,
                     Radius = _data.shellRadius,
-                    Color = color,
-                    VisualSize = 0.7f
+                    Color = GunnerFx.Hot(color, 0.45f),
+                    TravelPrefab = GunnerFx.ShellPrefab,
+                    TravelColor = Color.white,
+                    VisualSize = 1.4f,
+                    Style = FxLibrary.Gunner
                 };
 
                 Vector3 direction = _direction;
                 ISkillContext context = _context;
                 ShockCannonSkillData data = _data;
-                context.Run(new SkillProjectile(context, tip, direction, settings,
+                context.Run(new SkillProjectile(context, flight, direction, settings,
                     (target, point) => data.OnShellHit(context, target, point),
                     point =>
                     {
-                        Fx.ProjectileImpact(point, direction, color, 0.7f, false);
-                        context.PlayShake(data.missShake, 0.2f);
+                        GunnerFx.CannonExplode(point - Vector3.up, color);
+                        context.PlayShake(data.missShake, 0.25f);
                     }));
 
                 GunnerFx.CannonFire(tip, context.Transform.position, direction, color);
@@ -156,7 +169,10 @@ namespace Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module.Gunner
                 Radius = shrapnelRadius,
                 Ignore = target,
                 Color = Color.Lerp(color, Color.white, 0.3f),
-                VisualSize = 0.25f
+                TravelPrefab = GunnerFx.ShardPrefab,
+                TravelColor = Color.white,
+                VisualSize = 0.25f,
+                Style = FxLibrary.Gunner
             };
 
             int count = shrapnelCount + Mathf.RoundToInt(SkillUpgrades.Exact(SkillUpgradeKind.ShrapnelCount, SkillUpgradeScope.Ultimate));
@@ -171,7 +187,9 @@ namespace Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module.Gunner
                     (hit, hitPoint) =>
                     {
                         context.DealDamage(hit, shrapnelHit, this);
-                        SkillBlast.Explode(context, hitPoint, shrapnelBlastRadius, shrapnelBlastDamage, color, 0.02f, 0.15f, 0.8f);
+                        using (GunnerFx.Style())
+                            SkillBlast.Explode(context, hitPoint, shrapnelBlastRadius, shrapnelBlastDamage, color, 0.02f, 0.15f, 0.8f);
+                        SodFire.Blast(hitPoint - Vector3.up * 0.4f, 0.4f);
                     }));
             }
         }

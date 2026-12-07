@@ -13,7 +13,6 @@ namespace Assets.Members.HJH._02.Scripts.UI
 {
     public class ComboBannerView : MonoBehaviour, IUiBake
     {
-        private static readonly Color FinisherAccent = new(1f, 0.5f, 0.42f);
 
         [SerializeField, Min(0.2f)] private float holdTime = 1.0f;
         [SerializeField] private CanvasGroup group;
@@ -37,9 +36,6 @@ namespace Assets.Members.HJH._02.Scripts.UI
                 return;
 
             _hud.ComboLanded += OnComboLanded;
-            _hud.FinisherArmed += OnFinisherArmed;
-            _hud.FinisherExpired += OnFinisherExpired;
-            _hud.FinisherReleased += OnFinisherReleased;
             _hud.UltimateChained += OnUltimateChained;
             _bound = true;
         }
@@ -50,9 +46,6 @@ namespace Assets.Members.HJH._02.Scripts.UI
                 return;
 
             _hud.ComboLanded -= OnComboLanded;
-            _hud.FinisherArmed -= OnFinisherArmed;
-            _hud.FinisherExpired -= OnFinisherExpired;
-            _hud.FinisherReleased -= OnFinisherReleased;
             _hud.UltimateChained -= OnUltimateChained;
         }
 
@@ -61,17 +54,6 @@ namespace Assets.Members.HJH._02.Scripts.UI
 
         private void OnComboLanded(ElementComboBook.Recipe combo) =>
             Show("콤보!", ComboLoadout.EffectOf(combo.Name), string.Empty, string.Empty, HudUiKit.Gold);
-
-        private void OnFinisherArmed(int stacks, float scale) =>
-            Show("READY", "피니시 준비", $"다음 스킬 ×{scale:0.0#}", string.Empty, FinisherAccent);
-
-        private void OnFinisherExpired() =>
-            Show(string.Empty, "피니시 시간 끝", string.Empty, string.Empty, HudUiKit.Label);
-
-        private void OnFinisherReleased(SkillSlotId slot, float scale)
-        {
-            Show($"FINISH  ×{scale:0.0#}", "피니시", "피해 강화", string.Empty, FinisherAccent);
-        }
 
         private void Show(string header, string title, string detail, string keys, Color accent)
         {

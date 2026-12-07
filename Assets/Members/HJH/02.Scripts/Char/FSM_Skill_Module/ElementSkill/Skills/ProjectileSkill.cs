@@ -38,8 +38,10 @@ namespace Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module.ElementSkill
 
         private void Launch(ElementSkillCast cast, Vector3 origin, Vector3 direction)
         {
+            origin = SkillMuzzle.Flight(cast.Context, origin, out float lift);
             var settings = new SkillProjectile.Settings
             {
+                VisualLift = lift,
                 Speed = speed,
                 MaxDistance = range,
                 Radius = radius,
@@ -63,7 +65,7 @@ namespace Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module.ElementSkill
                 if (explodeRadius > 0f)
                     cast.Impact(point, explodeRadius);
                 else
-                    Fx.ProjectileImpact(point, direction, cast.Color, Mathf.Max(0.5f, radius * 1.5f), false);
+                    CombatFeedback.SurfaceImpact(point, direction, Mathf.Max(0.8f, radius * 1.5f));
             }
         }
 

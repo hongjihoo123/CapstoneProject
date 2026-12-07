@@ -240,19 +240,6 @@ namespace Assets.Members.HJH._02.Scripts.Tutorial
                     break;
                 }
 
-                case FinisherStep:
-                {
-                    var chain = FindFirstObjectByType<Element.ElementComboChain>();
-                    chain?.GetType().GetMethod("TryArm", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)?.Invoke(chain, null);
-                    yield return Wait(0.6f);
-                    Shot("finisher_armed");
-                    yield return Cast(ctx, SkillSlotId.Weapon);
-                    yield return Wait(0.8f);
-                    yield return KillTargets(ctx);
-                    yield return Wait(1.2f);
-                    break;
-                }
-
                 case HealStep:
                 {
                     var shrine = FindFirstObjectByType<Quest.HealShrine>();

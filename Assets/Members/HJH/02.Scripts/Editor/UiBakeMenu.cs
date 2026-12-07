@@ -203,6 +203,8 @@ namespace HJH.EditorTools
             {
                 foreach (IUiBake bake in root.GetComponentsInChildren<IUiBake>(true))
                 {
+                    if ((Component)bake == null || ((Component)bake).GetComponentInParent<RunInfoPanel>(true) is RunInfoPanel owner && !ReferenceEquals(owner, bake))
+                        continue;
                     if (bake is ComboBuffBarView || bake is TutorialView || bake is ComboBannerView)
                         continue;
                     if (bake is SettingsMenu)
@@ -214,8 +216,10 @@ namespace HJH.EditorTools
                 foreach (RoomPortalGate gate in root.GetComponentsInChildren<RoomPortalGate>(true))
                     SetRef(gate, "noticePrefab", portalNotice);
 
-                StatsMiniHud stats = root.GetComponentInChildren<StatsMiniHud>(true);
-                Transform hud = stats != null ? stats.GetComponentInParent<Canvas>(true).rootCanvas.transform : root.transform;
+                StatsMiniHud stats = HudStats(root);
+                foreach (RunInfoPanel info in root.GetComponentsInChildren<RunInfoPanel>(true))
+                    info.SetStatsChannel(StatsChannel(stats));
+                Transform hud =stats != null ? stats.GetComponentInParent<Canvas>(true).rootCanvas.transform : root.transform;
 
                 ComboBannerView banner = root.GetComponentInChildren<ComboBannerView>(true);
                 if (banner == null)
@@ -242,6 +246,60 @@ namespace HJH.EditorTools
                 PrefabUtility.UnloadPrefabContents(root);
             }
         }
+
+        [MenuItem("HJH/UI/Tab 정보 창 넣기 (PlayerRig, 다른 HUD 안 건드림)")]
+        public static void AddRunInfoPanel()
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode)
+            {
+                Debug.LogWarning("[UiBake] 플레이 중에는 굽지 않습니다.");
+                return;
+            }
+
+            Log.Clear();
+            Directory.CreateDirectory(BackupFolder);
+            string backup = $"{BackupFolder}/PlayerRig_before_runinfo_{System.DateTime.Now:MMdd_HHmm}.prefab.bak";
+            File.Copy(PlayerRigPath, backup, true);
+            Write("백업 " + backup);
+
+            GameObject root = PrefabUtility.LoadPrefabContents(PlayerRigPath);
+            try
+            {
+                RunInfoPanel panel = root.GetComponentInChildren<RunInfoPanel>(true);
+                if (panel == null)
+                {
+                    var go = new GameObject("RunInfoPanel", typeof(RectTransform));
+                    go.transform.SetParent(root.transform, false);
+                    panel = go.AddComponent<RunInfoPanel>();
+                }
+                panel.BakeLayout();
+                panel.SetStatsChannel(StatsChannel(HudStats(root)));
+                PrefabUtility.SaveAsPrefabAsset(root, PlayerRigPath);
+                Write("저장 " + PlayerRigPath + " (RunInfoPanel)");
+            }
+            catch (System.Exception e)
+            {
+                Write("FAIL " + e);
+                Debug.LogException(e);
+            }
+            finally
+            {
+                PrefabUtility.UnloadPrefabContents(root);
+            }
+        }
+
+        private static StatsMiniHud HudStats(GameObject root)
+        {
+            foreach (StatsMiniHud stats in root.GetComponentsInChildren<StatsMiniHud>(true))
+            {
+                if (stats.GetComponentInParent<RunInfoPanel>(true) == null)
+                    return stats;
+            }
+            return null;
+        }
+
+        private static Object StatsChannel(StatsMiniHud stats) =>
+            stats != null ? new SerializedObject(stats).FindProperty("playerStatsChannel").objectReferenceValue : null;
 
         private static void PlaceTutorialView(Transform parent, TutorialView view)
         {

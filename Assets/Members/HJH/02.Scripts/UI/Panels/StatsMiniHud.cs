@@ -55,7 +55,7 @@ namespace Assets.Members.HJH._02.Scripts.UI
         };
 
         [SerializeField] private EventChannelSO playerStatsChannel;
-        [SerializeField] private Key expandKey = Key.LeftCtrl;
+        [SerializeField, Tooltip("켜면 항상 전체 보기 (Ctrl 정보 창 안)")] private bool pinned;
 
         [SerializeField, Tooltip("Rows 순서대로 한 줄씩")] private GameObject[] rowObjects;
         [SerializeField, Tooltip("Rows 순서대로 값 글자")] private TMP_Text[] values;
@@ -63,16 +63,27 @@ namespace Assets.Members.HJH._02.Scripts.UI
         [SerializeField, Tooltip("Ctrl 전체 보기 안내 (접혔을 때만)")] private GameObject hint;
 
         [SerializeField, Tooltip("펼쳤을 때만 켜지는 어두운 바탕")] private GameObject backdrop;
+        [SerializeField, Tooltip("있으면 접혔을 때 패널 전체를 숨김")] private CanvasGroup fade;
 
         private bool _expanded;
         private bool _listening;
         private int _restingIndex = -1;
 
-        private void Awake() => Apply(false);
+        private const string HintText = "Ctrl  전체 보기";
+
+        public bool Pinned { set => pinned = value; }
+
+        private void Awake()
+        {
+            TMP_Text hintLabel = hint != null ? hint.GetComponentInChildren<TMP_Text>(true) : null;
+            if (hintLabel != null)
+                hintLabel.text = HintText;
+            Apply(pinned);
+        }
 
         private void Update()
         {
-            bool held = Keyboard.current != null && Keyboard.current[expandKey].isPressed;
+            bool held = pinned;
 #if UNITY_EDITOR
             held |= UnityEditor.EditorPrefs.GetBool("HJH.StatsHud.ForceExpand", false);
 #endif
@@ -135,6 +146,8 @@ namespace Assets.Members.HJH._02.Scripts.UI
         private void Apply(bool expanded)
         {
             _expanded = expanded;
+            if (fade != null)
+                fade.alpha = expanded ? 1f : 0f;
             if (rowObjects == null)
                 return;
             int[] map = Map();
@@ -160,6 +173,8 @@ namespace Assets.Members.HJH._02.Scripts.UI
 
         private void BringToFront(bool front)
         {
+            if (pinned)
+                return;
             if (front && _restingIndex < 0)
             {
                 _restingIndex = transform.GetSiblingIndex();
@@ -270,7 +285,7 @@ namespace Assets.Members.HJH._02.Scripts.UI
             }
 
             RectTransform hintRow = Block("Hint", 26f);
-            var hintText = HudUiKit.NewText("Text", hintRow, "Ctrl  전체 보기", 13f, new Color(0.69f, 0.75f, 0.82f, 0.55f), TextAlignmentOptions.MidlineRight);
+            var hintText = HudUiKit.NewText("Text", hintRow, HintText, 13f, new Color(0.69f, 0.75f, 0.82f, 0.55f), TextAlignmentOptions.MidlineRight);
             HudUiKit.Stretch(hintText.rectTransform);
             hint = hintRow.gameObject;
 
@@ -281,6 +296,108 @@ namespace Assets.Members.HJH._02.Scripts.UI
         }
 
 #if UNITY_EDITOR
+        private static string IconOf(PlayerStatId id) => id switch
+        {
+            PlayerStatId.Damage => "st_atk",
+            PlayerStatId.MagicDamage => "st_mag",
+            PlayerStatId.AttackSpeed => "st_spd",
+            PlayerStatId.CritChance or PlayerStatId.CritDamage => "st_crit",
+            PlayerStatId.ArmorPenetration or PlayerStatId.MagicPenetration => "st_prc",
+            PlayerStatId.Omnivamp => "st_drn",
+            PlayerStatId.SkillCooldownReduction => "st_cd",
+            PlayerStatId.FirePenetration => "el_fire",
+            PlayerStatId.WaterPenetration => "el_water",
+            PlayerStatId.WindPenetration => "el_wind",
+            PlayerStatId.ElectricPenetration => "el_elec",
+            PlayerStatId.EarthPenetration => "el_earth",
+            PlayerStatId.MaxHp or PlayerStatId.HealReceived => "st_hp",
+            PlayerStatId.MoveSpeed or PlayerStatId.DashSpeed or PlayerStatId.DashDuration => "st_mov",
+            _ => "st_def",
+        };
+
+        public void BakeInfoWindow()
+        {
+            const float colW = 245f, colGap = 30f, rowH = 27f, headH = 36f;
+            var sub = new Color(0.56f, 0.64f, 0.73f, 1f);
+            var ink = new Color(0.92f, 0.95f, 0.97f, 1f);
+            var line = new Color(0.43f, 0.51f, 0.63f, 0.3f);
+            var crystal = new Color(0.37f, 0.72f, 1f, 1f);
+
+            HudUiKit.ClearChildren(transform);
+            foreach (Component old in new Component[] { GetComponent<VerticalLayoutGroup>(), GetComponent<ContentSizeFitter>() })
+            {
+                if (old != null)
+                    DestroyImmediate(old);
+            }
+
+            RectTransform[] columns = { Column("Col_Attack", 0f, colW), Column("Col_Defense", colW + colGap, colW) };
+            groupObjects = new GameObject[GroupTitles.Length];
+            rowObjects = new GameObject[Rows.Length];
+            values = new TMP_Text[Rows.Length];
+
+            int group = -1;
+            RectTransform column = columns[0];
+            for (int i = 0; i < Rows.Length; i++)
+            {
+                if (group + 1 < GroupStart.Length && i == GroupStart[group + 1])
+                {
+                    group++;
+                    column = columns[group == 0 ? 0 : 1];
+                    float height = group == 2 ? headH + 22f : headH;
+                    RectTransform head = Block("Group_" + GroupTitles[group], height, column);
+                    var title = HudUiKit.NewText("Title", head, GroupTitles[group], 13f, sub, TextAlignmentOptions.BottomLeft, 3f);
+                    HudUiKit.Place(title.rectTransform, new Vector2(0f, 0f), new Vector2(0f, 8f), new Vector2(120f, 22f), new Vector2(0f, 0f));
+                    Image rule = HudUiKit.NewImage("Line", head, null, line);
+                    HudUiKit.Place(rule.rectTransform, new Vector2(0f, 0f), Vector2.zero, new Vector2(colW, 1f), new Vector2(0f, 0f));
+                    Image accent = HudUiKit.NewImage("Accent", head, null, crystal);
+                    HudUiKit.Place(accent.rectTransform, new Vector2(1f, 0f), Vector2.zero, new Vector2(36f, 1f), new Vector2(1f, 0f));
+                    groupObjects[group] = head.gameObject;
+                }
+
+                RectTransform row = Block("Row_" + Rows[i].Label, rowH, column);
+                Image icon = HudUiKit.NewImage("Icon", row, HudUiKit.Load("CrystalSF/" + IconOf(Rows[i].Id)), Color.white);
+                icon.preserveAspect = true;
+                HudUiKit.Place(icon.rectTransform, new Vector2(0f, 0.5f), new Vector2(0f, 0f), new Vector2(20f, 20f), new Vector2(0f, 0.5f));
+
+                TMP_Text label = HudUiKit.NewText("Label", row, Rows[i].Label, 14.5f, sub, TextAlignmentOptions.MidlineLeft);
+                HudUiKit.Place(label.rectTransform, new Vector2(0f, 0.5f), new Vector2(26f, 0f), new Vector2(150f, rowH), new Vector2(0f, 0.5f));
+
+                values[i] = HudUiKit.NewText("Value", row, "-", 14.5f, ink, TextAlignmentOptions.MidlineRight);
+                values[i].fontStyle = FontStyles.Bold;
+                values[i].richText = true;
+                HudUiKit.Place(values[i].rectTransform, new Vector2(1f, 0.5f), Vector2.zero, new Vector2(200f, rowH), new Vector2(1f, 0.5f));
+                rowObjects[i] = row.gameObject;
+            }
+
+            hint = null;
+            backdrop = null;
+            fade = null;
+            pinned = true;
+            _map = null;
+            Apply(true);
+        }
+
+        private RectTransform Column(string name, float x, float width)
+        {
+            RectTransform rect = HudUiKit.NewRect(name, transform);
+            HudUiKit.Place(rect, new Vector2(0f, 1f), new Vector2(x, 0f), new Vector2(width, 600f), new Vector2(0f, 1f));
+            var layout = rect.gameObject.AddComponent<VerticalLayoutGroup>();
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = true;
+            layout.childForceExpandHeight = false;
+            return rect;
+        }
+
+        private static RectTransform Block(string name, float height, Transform parent)
+        {
+            RectTransform rect = HudUiKit.NewRect(name, parent);
+            var element = rect.gameObject.AddComponent<LayoutElement>();
+            element.minHeight = height;
+            element.preferredHeight = height;
+            return rect;
+        }
+
         private RectTransform Block(string name, float height)
         {
             RectTransform rect = HudUiKit.NewRect(name, transform);
@@ -327,17 +444,17 @@ namespace Assets.Members.HJH._02.Scripts.UI
             }
         }
 
-        private static readonly string BonusColor = ColorUtility.ToHtmlStringRGB(HudUiKit.Cyan);
-
         private static string FormatBonus(Fmt format, float bonus)
         {
             if (Mathf.Abs(bonus) < 0.0005f)
                 return string.Empty;
 
-            string sign = bonus > 0f ? "+" : "-";
+            bool gain = bonus > 0f;
             float v = Mathf.Abs(bonus);
-            string text = format == Fmt.Percent ? $"{v * 100f:0}%" : $"{v:0.#}";
-            return $"  <size=80%><color=#{BonusColor}>{sign}{text}</color></size>";
+            bool flat = format == Fmt.Number || format == Fmt.DefenseRating || format == Fmt.ElementRating;
+            string amount = flat ? $"{v:0.#}" : $"{v * 100f:0}%";
+            string back = gain ? "5FB7FFFF" : "FF6A5AFF";
+            return $"  <size=72%><mark=#{back}> <color=#06121F><b>{(gain ? "+" : "-")}{amount}</b></color> </mark></size>";
         }
 
         private static string FormatValue(Fmt format, float v)

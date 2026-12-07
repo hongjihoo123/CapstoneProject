@@ -13,6 +13,8 @@ namespace Assets.Members.HJH._02.Scripts.Char.Visual
         private static readonly int Run = Animator.StringToHash("Run");
         private static readonly int Dash = Animator.StringToHash("Dash");
         private static readonly int Attack = Animator.StringToHash("Attack");
+        private static readonly int Attack2 = Animator.StringToHash("Attack2");
+        private static readonly int Attack3 = Animator.StringToHash("Attack3");
         private static readonly int Skill = Animator.StringToHash("Skill");
         private static readonly int WeaponSkill = Animator.StringToHash("WeaponSkill");
         private static readonly int Ultimate = Animator.StringToHash("Ultimate");
@@ -28,6 +30,8 @@ namespace Assets.Members.HJH._02.Scripts.Char.Visual
         public enum GunHold { None, Idle, Run, Shoot, Aim }
         public GunHold Hold { get; private set; }
         public bool LeftHandBusy { get; private set; }
+        public bool AimsGun => Hold is GunHold.Shoot or GunHold.Aim
+            || (_base.OneShot && (_base.Playing == WeaponSkill || _base.Playing == Ultimate || _base.Playing == PassiveShot));
         private float _lastShot = -10f;
 
         [SerializeField, Tooltip("쏘고 나서 이 시간 동안은 견착 자세 유지")] private float shootHold = 0.8f;
@@ -57,6 +61,7 @@ namespace Assets.Members.HJH._02.Scripts.Char.Visual
         private readonly Track _cast = new() { Layer = -1 };
         private bool _castFresh;
         private bool _attackRequested;
+        private int _comboStep;
         private bool _passiveShotRequested;
         private bool _hitRequested;
         private bool _dead;
@@ -72,7 +77,11 @@ namespace Assets.Members.HJH._02.Scripts.Char.Visual
             _controller = GetComponent<CharacterController>();
             _weapon.ShotQueued += () => _attackRequested = true;
             _weapon.ShotFired += _ => _attackRequested |= !_weapon.WaitsForAnimation;
-            _weapon.Swung += _ => _attackRequested = true;
+            _weapon.Swung += swing =>
+            {
+                _attackRequested = true;
+                _comboStep = swing.Step;
+            };
         }
 
         private void OnDisable()
@@ -183,7 +192,10 @@ namespace Assets.Members.HJH._02.Scripts.Char.Visual
             if (upperAttack && action == Attack && _base.OneShot && _base.Playing == PassiveShot)
                 _base.OneShot = false;
             int body = action != 0 && !upperAttack ? action : locomotion;
-            Drive(animator, _base, body, body != locomotion);
+            bool oneShotBody = body != locomotion;
+            if (body == Attack)
+                body = ComboState(animator);
+            Drive(animator, _base, body, oneShotBody);
 
             if (_upper.Layer < 0)
             {
@@ -203,6 +215,12 @@ namespace Assets.Members.HJH._02.Scripts.Char.Visual
             }
             Drive(animator, _upper, upperAttack ? action : locomotion, upperAttack);
             Hold = HoldFor(locomotion, false);
+        }
+
+        private int ComboState(Animator animator)
+        {
+            int state = _comboStep switch { 1 => Attack2, 2 => Attack3, _ => Attack };
+            return animator.HasState(0, state) ? state : Attack;
         }
 
         private bool IsCast(int state) => state == Skill || _startAt.ContainsKey(state);

@@ -1,0 +1,130 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+:root{--bg:#060d18;--ink:#eaf1f8;--sub:#8fa3ba;--line:#5d7390;--cry:#5fb7ff;--cry2:#9fe0ff;--deep:#1d4f8a}
+*{box-sizing:border-box;margin:0}
+body{width:1920px;height:1080px;overflow:hidden;background:radial-gradient(ellipse at 70% 0%,#0f2038,#060d18 60%);font-family:Pretendard,"Noto Sans KR","Malgun Gothic",sans-serif;color:var(--ink);position:relative}
+.sec{position:absolute}
+.t{font-size:13px;letter-spacing:.18em;color:var(--sub);margin-bottom:14px;display:flex;gap:10px;align-items:center}
+.t b{color:var(--cry);font-weight:600}
+.f1{fill:#9fe0ff}.f2{fill:#4aa3ec}.f3{fill:#1f5a9c}
+svg{display:block;overflow:visible}
+.row{display:flex;align-items:center;gap:14px;height:36px;font-size:18px;width:360px}
+.row span{flex:1;color:var(--sub)}.row b{font-weight:600;font-variant-numeric:tabular-nums}.row small{font-size:13px;color:var(--sub);margin-left:2px}
+.chip{font-size:13px;color:#06121f;background:var(--cry);padding:2px 7px;clip-path:polygon(0 0,calc(100% - 6px) 0,100% 6px,100% 100%,6px 100%,0 calc(100% - 6px));font-weight:700}
+.chip.neg{background:#ff6a5a}
+.ic{display:flex;flex-wrap:wrap;gap:14px;width:480px}
+.ic div{width:84px;text-align:center;font-size:12px;color:var(--sub)}
+.ic svg{margin:0 auto 6px}
+.sw{display:flex;gap:10px}.sw div{width:78px;font-size:11px;color:var(--sub)}.sw i{display:block;height:34px;margin-bottom:5px;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px))}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="atk" viewBox="0 0 48 48"><polygon class="f3" points="24,3 17,22 24,34"/><polygon class="f1" points="24,3 31,22 24,34"/><polygon class="f2" points="12,30 36,30 33,34 15,34"/><polygon class="f3" points="22,34 26,34 26,45 22,45"/></symbol>
+<symbol id="mag" viewBox="0 0 48 48"><polygon class="f1" points="24,24 24,4 30,18"/><polygon class="f2" points="24,24 30,18 44,24"/><polygon class="f3" points="24,24 44,24 30,30"/><polygon class="f1" points="24,24 30,30 24,44"/><polygon class="f2" points="24,24 24,44 18,30"/><polygon class="f3" points="24,24 18,30 4,24"/><polygon class="f1" points="24,24 4,24 18,18"/><polygon class="f2" points="24,24 18,18 24,4"/></symbol>
+<symbol id="spd" viewBox="0 0 48 48"><polygon class="f2" points="4,10 18,24 4,38 12,38 26,24 12,10"/><polygon class="f1" points="20,10 34,24 20,38 28,38 42,24 28,10"/></symbol>
+<symbol id="crit" viewBox="0 0 48 48"><polygon class="f1" points="24,2 28,20 46,24 28,28 24,46 24,2"/><polygon class="f3" points="24,2 20,20 2,24 20,28 24,46"/><polygon class="f2" points="24,17 31,24 24,31 17,24"/></symbol>
+<symbol id="prc" viewBox="0 0 48 48"><polygon class="f3" points="21,6 28,6 28,42 21,42"/><polygon class="f2" points="4,22 30,22 30,26 4,26"/><polygon class="f1" points="30,12 46,24 30,24"/><polygon class="f3" points="30,24 46,24 30,36"/></symbol>
+<symbol id="drn" viewBox="0 0 48 48"><polygon class="f3" points="24,4 12,28 18,41 24,41"/><polygon class="f1" points="24,4 36,28 30,41 24,41"/><polygon class="f2" points="18,29 24,24 30,29 24,37"/></symbol>
+<symbol id="cd" viewBox="0 0 48 48"><polygon class="f1" points="11,7 37,7 24,24"/><polygon class="f3" points="24,24 11,41 37,41"/><polygon class="f2" points="8,3 40,3 40,6 8,6"/><polygon class="f2" points="8,42 40,42 40,45 8,45"/></symbol>
+<symbol id="hp" viewBox="0 0 48 48"><polygon class="f1" points="24,6 30,6 30,18 42,18 42,30 30,30 30,42 24,42"/><polygon class="f3" points="24,6 18,6 18,18 6,18 6,30 18,30 18,42 24,42"/></symbol>
+<symbol id="def" viewBox="0 0 48 48"><polygon class="f3" points="24,4 8,10 8,26 24,44"/><polygon class="f1" points="24,4 40,10 40,26 24,44"/><polygon class="f2" points="24,13 17,16 17,26 24,36"/></symbol>
+<symbol id="mov" viewBox="0 0 48 48"><polygon class="f3" points="4,30 26,30 34,22 12,22"/><polygon class="f2" points="10,20 32,20 40,12 18,12"/><polygon class="f1" points="14,40 36,40 44,32 22,32"/></symbol>
+</defs></svg>
+
+<div class="sec" style="left:60px;top:40px"><div style="font-size:30px;font-weight:700;letter-spacing:.04em">스타일 보드  <span style="font-size:15px;color:var(--sub);font-weight:400;letter-spacing:.1em">CRYSTAL · SF</span></div>
+<div style="font-size:14px;color:var(--sub);margin-top:6px">조각(facet)을 기본 단위로, 선은 30°·60°로만 꺾고, 빛은 크리스탈 청색 하나. Unity 미적용</div></div>
+
+<div class="sec" style="left:60px;top:130px"><div class="t"><b>01</b>프레임</div>
+<svg width="540" height="300" viewBox="0 0 540 300">
+ <defs><filter id="gl"><feGaussianBlur stdDeviation="3"/></filter><linearGradient id="fg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#101f36" stop-opacity=".9"/><stop offset="1" stop-color="#08111f" stop-opacity=".95"/></linearGradient></defs>
+ <polygon points="16,1 452,1 539,40 539,262 502,299 52,299 1,252 1,34" fill="url(#fg)"/>
+ <polygon points="16,1 452,1 539,40 539,262 502,299 52,299 1,252 1,34" fill="none" stroke="#5fb7ff" stroke-opacity=".3" stroke-width="3" filter="url(#gl)"/>
+ <polygon points="16,1 452,1 539,40 539,262 502,299 52,299 1,252 1,34" fill="none" stroke="#6b82a0" stroke-width="1"/>
+ <path d="M1 34 L1 14 L14 1 H44" fill="none" stroke="#9fe0ff" stroke-width="2.5"/>
+ <path d="M539 262 L539 286 L526 299 H494" fill="none" stroke="#9fe0ff" stroke-width="2.5" transform="translate(-7,0)"/>
+ <path d="M60 22 H250 L262 34 H420" fill="none" stroke="#5fb7ff" stroke-opacity=".7" stroke-width="1.2"/>
+ <polygon points="420,34 432,30 432,38" fill="#5fb7ff" opacity=".8"/>
+ <text x="60" y="64" fill="#eaf1f8" font-size="22" font-weight="700" font-family="Pretendard,Noto Sans KR">창 틀 (메인)</text>
+ <text x="60" y="90" fill="#8fa3ba" font-size="14" font-family="Pretendard,Noto Sans KR">비대칭 절단 + 모서리 꺾쇠 + 회로선(60° 꺾임, 끝 조각)</text>
+</svg>
+<div style="display:flex;gap:26px;margin-top:26px;align-items:flex-end">
+ <svg width="220" height="64" viewBox="0 0 220 64"><polygon points="0,0 200,0 220,20 220,64 20,64 0,44" fill="#0c1829" stroke="#6b82a0"/><path d="M0 20 V6 L6 0 H22" fill="none" stroke="#9fe0ff" stroke-width="2"/><text x="22" y="38" fill="#eaf1f8" font-size="17" font-family="Pretendard,Noto Sans KR">작은 패널 / 태그</text></svg>
+ <svg width="96" height="96" viewBox="0 0 96 96"><polygon points="0,0 80,0 96,16 96,96 16,96 0,80" fill="#0b1626" stroke="#4d6280"/><path d="M0 12 V0 H12 M96 84 V96 H84" fill="none" stroke="#9fe0ff" stroke-width="2"/><use href="#atk" x="24" y="24" width="48" height="48"/></svg>
+ <svg width="96" height="96" viewBox="0 0 96 96"><polygon points="0,0 80,0 96,16 96,96 16,96 0,80" fill="#0b1626" stroke="#5fb7ff" stroke-width="1.5"/><polygon points="0,0 80,0 96,16 96,96 16,96 0,80" fill="none" stroke="#5fb7ff" stroke-opacity=".4" stroke-width="4" filter="url(#gl)"/><path d="M0 12 V0 H12 M96 84 V96 H84" fill="none" stroke="#9fe0ff" stroke-width="2"/><use href="#spd" x="24" y="24" width="48" height="48"/></svg>
+ <div style="font-size:12px;color:var(--sub);line-height:1.6">아이템 칸<br>왼쪽 = 기본<br>오른쪽 = 선택(빛은 여기만)</div>
+</div></div>
+
+<div class="sec" style="left:700px;top:130px"><div class="t"><b>02</b>구분선 · 불릿 · 탭</div>
+<svg width="560" height="40" viewBox="0 0 560 40"><path d="M0 20 H210 L222 8 H520" fill="none" stroke="#6b82a0" stroke-width="1.2"/><polygon points="520,8 540,8 530,20" fill="#5fb7ff"/><path d="M222 8 L216 24 L222 32" fill="none" stroke="#5fb7ff" stroke-opacity=".6"/></svg>
+<svg width="560" height="26" viewBox="0 0 560 26" style="margin-top:8px"><polygon points="0,4 8,0 14,13 6,20" fill="#5fb7ff"/><path d="M22 10 H560" stroke="#6b82a0" stroke-opacity=".5" stroke-width="1"/><path d="M22 10 H160" stroke="#5fb7ff" stroke-width="1.5"/></svg>
+<div style="display:flex;gap:30px;margin-top:20px;align-items:center;font-size:15px;color:var(--sub)">
+ <div style="display:flex;gap:8px;align-items:center"><svg width="8" height="14" viewBox="0 0 8 14"><polygon points="4,0 8,5 6,14 0,8" fill="#5fb7ff"/></svg>기본 불릿</div>
+ <div style="display:flex;gap:8px;align-items:center"><svg width="8" height="14" viewBox="0 0 8 14"><polygon points="4,0 8,5 6,14 0,8" fill="#9fe0ff" style="filter:drop-shadow(0 0 4px #5fb7ff)"/></svg>강조 불릿</div>
+</div>
+<div style="display:flex;gap:6px;margin-top:22px">
+ <svg width="120" height="40" viewBox="0 0 120 40"><polygon points="8,0 120,0 112,40 0,40" fill="#13294a"/><path d="M0 40 H112" stroke="#5fb7ff" stroke-width="2"/><text x="26" y="26" fill="#eaf1f8" font-size="16" font-weight="600" font-family="Pretendard,Noto Sans KR">능력치</text></svg>
+ <svg width="120" height="40" viewBox="0 0 120 40"><polygon points="8,0 120,0 112,40 0,40" fill="#0a1424"/><text x="26" y="26" fill="#8fa3ba" font-size="16" font-family="Pretendard,Noto Sans KR">콤보</text></svg>
+ <svg width="120" height="40" viewBox="0 0 120 40"><polygon points="8,0 120,0 112,40 0,40" fill="#0a1424"/><text x="26" y="26" fill="#8fa3ba" font-size="16" font-family="Pretendard,Noto Sans KR">아이템</text></svg>
+</div></div>
+
+<div class="sec" style="left:700px;top:400px"><div class="t"><b>03</b>게이지</div>
+<svg width="460" height="150" viewBox="0 0 460 150">
+ <defs><linearGradient id="gg" x1="0" x2="1"><stop offset="0" stop-color="#2d7fd0"/><stop offset="1" stop-color="#9fe0ff"/></linearGradient></defs>
+ <text x="0" y="16" fill="#8fa3ba" font-size="14" font-family="Pretendard,Noto Sans KR">치명타 확률</text><text x="460" y="16" text-anchor="end" fill="#eaf1f8" font-size="16" font-weight="600" font-family="Pretendard,Noto Sans KR">12%</text>
+ <polygon points="0,26 440,26 448,34 8,34" fill="#0c1829" stroke="#4d6280" stroke-width=".8"/>
+ <polygon points="1,27 56,27 62,33 7,33" fill="url(#gg)"/><polygon points="62,24 62,36 66,30" fill="#9fe0ff"/>
+ <g stroke="#4d6280" stroke-width=".8"><path d="M91 40v4M135 40v4M179 40v4M223 40v4M267 40v4M311 40v4M355 40v4M399 40v4"/></g>
+ <text x="0" y="82" fill="#8fa3ba" font-size="14" font-family="Pretendard,Noto Sans KR">체력</text><text x="460" y="82" text-anchor="end" fill="#eaf1f8" font-size="16" font-weight="600" font-family="Pretendard,Noto Sans KR">100 / 100</text>
+ <polygon points="0,92 440,92 448,100 8,100" fill="#0c1829" stroke="#4d6280" stroke-width=".8"/>
+ <polygon points="1,93 430,93 438,99 7,99" fill="#ff6a5a"/><polygon points="430,90 430,102 444,96" fill="#ffb3a8"/>
+ <text x="0" y="132" fill="#6f8199" font-size="12" font-family="Pretendard,Noto Sans KR">끝이 조각 모양, 눈금 10%마다 / 체력만 붉은색</text>
+</svg></div>
+
+<div class="sec" style="left:1290px;top:130px"><div class="t"><b>04</b>능력치 줄 (값 + 단위 + 변화)</div>
+<div class="row"><svg width="28" height="28"><use href="#atk" width="28" height="28"/></svg><span>공격력</span><b>1.00<small>x</small></b><i class="chip">+18%</i></div>
+<div class="row"><svg width="28" height="28"><use href="#spd" width="28" height="28"/></svg><span>공격 속도</span><b>1.26<small>x</small></b><i class="chip">+26%</i></div>
+<div class="row"><svg width="28" height="28"><use href="#crit" width="28" height="28"/></svg><span>치명타 확률</span><b>12<small>%</small></b></div>
+<div class="row"><svg width="28" height="28"><use href="#def" width="28" height="28"/></svg><span>받는 피해</span><b>0.88<small>x</small></b><i class="chip neg">-12%</i></div>
+<div class="row"><svg width="28" height="28"><use href="#mov" width="28" height="28"/></svg><span>이동 속도</span><b>6.9</b></div>
+</div>
+
+<div class="sec" style="left:1290px;top:400px"><div class="t"><b>05</b>능력치 아이콘 (조각 3톤)</div>
+<div class="ic">
+<div><svg width="48" height="48"><use href="#atk" width="48" height="48"/></svg>공격력</div>
+<div><svg width="48" height="48"><use href="#mag" width="48" height="48"/></svg>마법</div>
+<div><svg width="48" height="48"><use href="#spd" width="48" height="48"/></svg>공속</div>
+<div><svg width="48" height="48"><use href="#crit" width="48" height="48"/></svg>치명타</div>
+<div><svg width="48" height="48"><use href="#prc" width="48" height="48"/></svg>관통</div>
+<div><svg width="48" height="48"><use href="#drn" width="48" height="48"/></svg>흡혈</div>
+<div><svg width="48" height="48"><use href="#cd" width="48" height="48"/></svg>쿨타임</div>
+<div><svg width="48" height="48"><use href="#hp" width="48" height="48"/></svg>체력</div>
+<div><svg width="48" height="48"><use href="#def" width="48" height="48"/></svg>방어</div>
+<div><svg width="48" height="48"><use href="#mov" width="48" height="48"/></svg>이동</div>
+</div></div>
+
+<div class="sec" style="left:60px;top:640px"><div class="t"><b>06</b>색 (뜻이 있는 색만)</div>
+<div class="sw">
+<div><i style="background:#060d18;border:1px solid #2a3b55"></i>바탕</div>
+<div><i style="background:#13294a"></i>판</div>
+<div><i style="background:#5fb7ff"></i>크리스탈 (빛)</div>
+<div><i style="background:#9fe0ff"></i>하이라이트</div>
+<div><i style="background:#ff6a5a"></i>체력·위험</div>
+</div>
+<div style="font-size:12px;color:var(--sub);margin:16px 0 8px">원소 색 — 원소를 뜻할 때만</div>
+<div class="sw">
+<div><i style="background:#f07a28"></i>불</div><div><i style="background:#f5d020"></i>번개</div><div><i style="background:#4a90e2"></i>물</div><div><i style="background:#c8763a"></i>땅</div><div><i style="background:#58c878"></i>바람</div>
+</div></div>
+
+<div class="sec" style="left:700px;top:640px"><div class="t"><b>07</b>글자</div>
+<div style="font-size:40px;font-weight:700;letter-spacing:.04em">정보</div>
+<div style="font-size:13px;letter-spacing:.2em;color:var(--cry);margin-top:6px">능력치  ·  콤보 효과</div>
+<div style="font-size:30px;font-weight:600;font-variant-numeric:tabular-nums;margin-top:14px">1,204 <span style="font-size:15px;color:var(--sub)">HP</span>  <span style="color:var(--cry2)">+18%</span></div>
+<div style="font-size:16px;color:var(--sub);margin-top:8px">제목은 굵게·크게, 라벨은 작게·자간 넓게, 숫자는 같은 폭(tabular)</div></div>
+
+<div class="sec" style="left:1290px;top:640px;width:560px"><div class="t"><b>08</b>규칙 요약</div>
+<div style="font-size:15px;line-height:1.9;color:var(--sub)">
+· 둥근 모서리 금지 — 모든 틀은 비대칭으로 깎은 조각<br>
+· 선은 30°·60°로만 꺾고 끝은 조각 끝<br>
+· 빛(글로우)은 선택·활성·광원 쪽에만<br>
+· 색은 뜻이 있을 때만: 청색=UI, 붉음=체력, 원소색=원소<br>
+· 판은 반투명, 질감 노이즈 약하게<br>
+· 스킬바는 확정이라 건드리지 않음</div></div>
+</body></html>

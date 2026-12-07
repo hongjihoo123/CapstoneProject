@@ -1,4 +1,4 @@
-using Assets.Members.HJH._02.Scripts.Element;
+﻿using Assets.Members.HJH._02.Scripts.Element;
 using Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module;
 using DG.Tweening;
 using Members.JJH._02_Scripts.ElementsSystem;
@@ -42,6 +42,8 @@ namespace Assets.Members.HJH._02.Scripts.UI
         private float ringSize = 1.6f;
         [SerializeField, Range(0.5f, 1f), Tooltip("How much of the frame the round slot fills (the circle art is 0.84).")]
         private float circleFraction = 0.84f;
+        [SerializeField] private bool hexShape;
+        [SerializeField, Range(0f, 1f)] private float hexRound = 0.35f;
         [SerializeField, Min(0.1f)] private float emphasisFollow = 18f;
 
         [Header("쿨타임")]
@@ -242,13 +244,21 @@ namespace Assets.Members.HJH._02.Scripts.UI
             _circleBox = box;
             if (TryGetComponent(out SlotIconClipper clipper))
             {
-                const int steps = 40;
+                const int steps = 60;
                 float radius = box * circleFraction * 0.5f * 0.94f;
                 var points = new Vector2[steps];
                 for (int i = 0; i < steps; i++)
                 {
                     float a = i * Mathf.PI * 2f / steps;
-                    points[i] = new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * radius;
+                    float r = radius;
+                    if (hexShape)
+                    {
+                        float apothem = radius * 0.86f;
+                        float local = Mathf.Repeat(a + Mathf.PI / 6f, Mathf.PI / 3f) - Mathf.PI / 6f;
+                        float hex = apothem / Mathf.Cos(local);
+                        r = Mathf.Lerp(hex, apothem * 1.07f, hexRound);
+                    }
+                    points[i] = new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r;
                 }
                 clipper.SetPolygon(points);
             }

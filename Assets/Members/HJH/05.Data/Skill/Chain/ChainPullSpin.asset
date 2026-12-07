@@ -14,10 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module.Chain.ChainPullSpinSkillData
   cooldown: 12
   charges: 1
-  duration: 3.2
-  allowsMove: 0
+  duration: 3.7
+  allowsMove: 1
   allowsFire: 0
-  moveSpeedMultiplier: 1
+  moveSpeedMultiplier: 0.7
   cancelable: 1
   cancelDelay: 0.5
   grantsElement: 1
@@ -31,9 +31,10 @@ MonoBehaviour:
   riseHeight: 6
   riseDuration: 0.35
   diveDuration: 0.3
-  spinDuration: 2.5
+  spinDuration: 3
   spinTickInterval: 0.25
-  spinRadius: 3.2
-  spinDamagePerTick: 15
+  spinRadius: 4
+  spinDamagePerTick: 32
+  landingStun: 1
   landingPushRadius: 1.2
   spinEffectPrefab: {fileID: 6389406066330802589, guid: ee1b4bb30b6fa5f4f9aed0d612faf239, type: 3}

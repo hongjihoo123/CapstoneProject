@@ -189,11 +189,18 @@ namespace Assets.Members.HJH._02.Scripts.Tutorial
                 PopIn();
         }
 
-        public void DockBottom(float y)
+        public void DockTopRight()
         {
-            _card.anchorMin = _card.anchorMax = new Vector2(0.5f, 0f);
-            _card.pivot = new Vector2(0.5f, 0f);
-            _card.anchoredPosition = new Vector2(0f, y);
+            _card.anchorMin = _card.anchorMax = new Vector2(1f, 1f);
+            _card.pivot = new Vector2(1f, 1f);
+            _card.anchoredPosition = new Vector2(-32f, -28f);
+        }
+
+        public void DockRightCenter()
+        {
+            _card.anchorMin = _card.anchorMax = new Vector2(1f, 0.5f);
+            _card.pivot = new Vector2(1f, 0.5f);
+            _card.anchoredPosition = new Vector2(-32f, 0f);
         }
 
         public void SetBanner(bool banner)

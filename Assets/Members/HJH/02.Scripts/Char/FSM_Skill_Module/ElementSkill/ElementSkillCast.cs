@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Assets.Members.HJH._02.Scripts.Char.Visual;
 using Assets.Members.HJH._02.Scripts.Element.Upgrade;
+using Members.JJH._02_Scripts.ElementsSystem;
 using RobotWeapons;
 using UnityEngine;
 
@@ -156,6 +157,13 @@ namespace Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module.ElementSkill
 
         public void PlayImpact(Vector3 ground, float radius)
         {
+            if (Skill.Element == ElementType.Fire)
+            {
+                SodFire.Blast(ground, Mathf.Max(radius, 0.8f) * 0.75f);
+                Flair(() => ElementFlair.Impact(Skill.Element, ground, radius, Color));
+                return;
+            }
+
             Play(Skill.ImpactFx, ground, Vector3.forward, radius / AuthoredRadius * 1.3f);
             Flair(() => ElementFlair.Impact(Skill.Element, ground, radius, Color));
 

@@ -8,8 +8,15 @@ using UnityEngine;
 
 namespace Members.KYR._01.Scripts.Modules
 {
+    public interface IDamageDelay
+    {
+        float Delay(float damage);
+    }
+
     public class PlayerHealth : AgentHealth, IAfterInitModule
     {
+        public IDamageDelay DamageDelay { get; set; }
+
         [SerializeField] private float stunOnHitDuration;
 
         [Header("스탯 풀백 모듈 없을 때")]
@@ -108,6 +115,9 @@ namespace Members.KYR._01.Scripts.Modules
 
             float before = CurrentHealth;
 
+            if (remaining > 0f && DamageDelay != null)
+                remaining -= DamageDelay.Delay(remaining);
+
             if (remaining > 0f)
                 CurrentHealth = Mathf.Max(0f, CurrentHealth - remaining);
 
@@ -117,6 +127,16 @@ namespace Members.KYR._01.Scripts.Modules
                 ApplyStun(stunOnHitDuration);
 
             return new DamageResult(damage, absorbed, before - CurrentHealth, IsDead);
+        }
+
+        public void ApplyDelayedDamage(float damage)
+        {
+            ClampHpToMax();
+
+            if (IsDead || damage <= 0f)
+                return;
+
+            CurrentHealth = Mathf.Max(0f, CurrentHealth - damage);
         }
 
         public void AddShield(float amount)

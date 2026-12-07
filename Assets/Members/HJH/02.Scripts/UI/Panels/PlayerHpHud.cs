@@ -53,7 +53,7 @@ namespace Assets.Members.HJH._02.Scripts.UI
 
             if (label != null)
                 label.text = splitMax
-                    ? $"{Mathf.CeilToInt(change.Current)}<size=60%><color=#A99C80>  / {Mathf.CeilToInt(change.Max)}</color></size>"
+                    ? $"{Mathf.CeilToInt(change.Current)}<size=60%><color=#93A3B5>  / {Mathf.CeilToInt(change.Max)}</color></size>"
                     : $"{Mathf.CeilToInt(change.Current)}/{Mathf.CeilToInt(change.Max)}";
         }
 

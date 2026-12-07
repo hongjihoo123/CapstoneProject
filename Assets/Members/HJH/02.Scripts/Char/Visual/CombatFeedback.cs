@@ -16,6 +16,7 @@ namespace Assets.Members.HJH._02.Scripts.Char.Visual
         [SerializeField] private PlayerAgent player;
         [SerializeField] private Color themeColor = new(1f, 0.7f, 0.3f);
         private Color _hitColor = new(1f, 0.7f, 0.3f);
+        private static Color _surfaceColor = new(1f, 0.7f, 0.3f);
 
         [Header("Damage numbers")]
         [SerializeField] private float bigHitThreshold = 30f;
@@ -79,6 +80,7 @@ namespace Assets.Members.HJH._02.Scripts.Char.Visual
             if (player == null)
                 player = GetComponent<PlayerAgent>();
             _hitColor = themeColor;
+            _surfaceColor = themeColor;
 
             _lastPosition = transform.position;
         }
@@ -385,10 +387,21 @@ namespace Assets.Members.HJH._02.Scripts.Char.Visual
             Fx.Spawn(_flarePrefab, point, facing, scale, color);
         }
 
+        public static void SurfaceImpact(Vector3 point, Vector3 incoming, float scale = 1f)
+        {
+            if (incoming.sqrMagnitude < 0.0001f)
+                return;
+            Vector3 back = -incoming.normalized;
+            using (FxLibrary.UseDefault())
+                Fx.Hit(point, back, _surfaceColor, false);
+            SpawnFlare(point, back, _surfaceColor, 0.7f * scale);
+        }
+
         private void HandleShot(ShotVisual shot)
         {
             Vector3 direction = shot.End - shot.Start;
-            GunnerFx.Shot(shot.Start, direction, shot.Color, shot.Empowered);
+            using FxLibrary.Scope style = GunnerFx.Style();
+            GunnerFx.Shot(shot.Start, direction, shot.Color, shot.Empowered, player != null ? player.transform : null);
             if (SoundManager.Library != null)
                 SoundManager.Play(shot.Empowered ? SoundManager.Library.empoweredShot : SoundManager.Library.shot, shot.Start);
 
@@ -398,12 +411,10 @@ namespace Assets.Members.HJH._02.Scripts.Char.Visual
                 Fx.Tracer(shot.Start, shot.End, GunnerFx.Hot(shot.Color, 0.8f), shot.Empowered ? 0.1f : 0.04f, shot.Empowered ? 0.08f : 0.045f);
                 if (!shot.Hit)
                 {
-                    Fx.ProjectileImpact(shot.End, direction, shot.Color, 0.4f, false);
                     if (shot.Blocked && direction.sqrMagnitude > 0.0001f)
                     {
-                        Vector3 back = -direction.normalized;
-                        Fx.Hit(shot.End, back, GunnerFx.Hot(shot.Color, 0.4f), shot.Empowered);
-                        GunnerFx.Flash(shot.End + back * 0.2f, shot.Color, shot.Empowered ? 3.5f : 1.6f, 2.2f, 0.06f);
+                        SurfaceImpact(shot.End, direction, shot.Empowered ? 1.4f : 1f);
+                        GunnerFx.Flash(shot.End - direction.normalized * 0.2f, GunnerFx.Fire, shot.Empowered ? 3.5f : 1.6f, 2.2f, 0.06f);
                     }
                 }
             }
@@ -439,7 +450,8 @@ namespace Assets.Members.HJH._02.Scripts.Char.Visual
                     return true;
 
                 _orb.Kill();
-                Fx.ProjectileImpact(_projectile.Position, _projectile.Direction, _projectile.Color, _projectile.Size, _projectile.Hit);
+                if (!_projectile.Hit)
+                    SurfaceImpact(_projectile.Position, _projectile.Direction, Mathf.Max(0.8f, _projectile.Size * 2f));
                 return false;
             }
         }
@@ -511,6 +523,7 @@ namespace Assets.Members.HJH._02.Scripts.Char.Visual
         {
             themeColor = character.ThemeColor;
             _hitColor = character.HitColor;
+            _surfaceColor = character.HitColor;
             _hitParticles = character.HitParticles;
             _killBurst = character.KillBurst;
             _dashTrail?.SetTint(themeColor);

@@ -86876,7 +86876,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1092919214672804065, guid: 7fd7aee3ef1110a479346dfb76d7b959, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 3.03
+      value: 0.94
       objectReference: {fileID: 0}
     - target: {fileID: 1092919214672804065, guid: 7fd7aee3ef1110a479346dfb76d7b959, type: 3}
       propertyPath: m_LocalPosition.z
@@ -87474,6 +87474,18 @@ PrefabInstance:
       propertyPath: m_AnchorMax.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6481542893847837981, guid: 7fd7aee3ef1110a479346dfb76d7b959, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 15.580723
+      objectReference: {fileID: 0}
+    - target: {fileID: 6481542893847837981, guid: 7fd7aee3ef1110a479346dfb76d7b959, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 14.106431
+      objectReference: {fileID: 0}
+    - target: {fileID: 6481542893847837981, guid: 7fd7aee3ef1110a479346dfb76d7b959, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 72.76073
+      objectReference: {fileID: 0}
     - target: {fileID: 6493774741374946198, guid: 7fd7aee3ef1110a479346dfb76d7b959, type: 3}
       propertyPath: m_AnchorMax.y
       value: 0
@@ -87521,6 +87533,18 @@ PrefabInstance:
     - target: {fileID: 6562519594340919429, guid: 7fd7aee3ef1110a479346dfb76d7b959, type: 3}
       propertyPath: m_AnchoredPosition.y
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6627931078788257724, guid: 7fd7aee3ef1110a479346dfb76d7b959, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 15.580723
+      objectReference: {fileID: 0}
+    - target: {fileID: 6627931078788257724, guid: 7fd7aee3ef1110a479346dfb76d7b959, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 14.106431
+      objectReference: {fileID: 0}
+    - target: {fileID: 6627931078788257724, guid: 7fd7aee3ef1110a479346dfb76d7b959, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 72.76073
       objectReference: {fileID: 0}
     - target: {fileID: 6770569806835103708, guid: 7fd7aee3ef1110a479346dfb76d7b959, type: 3}
       propertyPath: m_AnchorMax.y
@@ -87761,6 +87785,14 @@ PrefabInstance:
     - target: {fileID: 8215716070391286440, guid: 7fd7aee3ef1110a479346dfb76d7b959, type: 3}
       propertyPath: m_AnchoredPosition.y
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8500546321747562389, guid: 7fd7aee3ef1110a479346dfb76d7b959, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 22.07
+      objectReference: {fileID: 0}
+    - target: {fileID: 8500546321747562389, guid: 7fd7aee3ef1110a479346dfb76d7b959, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 79.25
       objectReference: {fileID: 0}
     - target: {fileID: 8608403953857786303, guid: 7fd7aee3ef1110a479346dfb76d7b959, type: 3}
       propertyPath: m_AnchorMax.y
@@ -95042,8 +95074,45 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 4109352927092835303, guid: b7b03c0688e20114fbdbff6e5e02117f, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2141318811}
   m_SourcePrefab: {fileID: 100100000, guid: b7b03c0688e20114fbdbff6e5e02117f, type: 3}
+--- !u!1 &2141318810 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4109352927092835303, guid: b7b03c0688e20114fbdbff6e5e02117f, type: 3}
+  m_PrefabInstance: {fileID: 2141318809}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &2141318811
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2141318810}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.UniversalAdditionalLightData
+  m_UsePipelineSettings: 1
+  m_AdditionalLightsShadowResolutionTier: 2
+  m_CustomShadowLayers: 0
+  m_LightCookieSize: {x: 1, y: 1}
+  m_LightCookieOffset: {x: 0, y: 0}
+  m_SoftShadowQuality: 0
+  m_RenderingLayersMask:
+    serializedVersion: 0
+    m_Bits: 1
+  m_ShadowRenderingLayersMask:
+    serializedVersion: 0
+    m_Bits: 1
+  m_Version: 4
+  m_LightLayerMask: 1
+  m_ShadowLayerMask: 1
+  m_RenderingLayers: 1
+  m_ShadowRenderingLayers: 1
 --- !u!1001 &2143846611
 PrefabInstance:
   m_ObjectHideFlags: 0

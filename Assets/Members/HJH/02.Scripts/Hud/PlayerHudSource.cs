@@ -88,9 +88,6 @@ namespace Assets.Members.HJH._02.Scripts.Hud
         public event Action<ElementComboBook.Recipe> ComboLanded;
         public event Action ComboBroken;
         public event Action ComboListChanged;
-        public event Action<int, float> FinisherArmed;
-        public event Action FinisherExpired;
-        public event Action<SkillSlotId, float> FinisherReleased;
 
         public event Action<SkillPickup> SwapChanged;
         public event Action<SkillSlotId, SkillData, SkillData> Swapped;
@@ -215,17 +212,8 @@ namespace Assets.Members.HJH._02.Scripts.Hud
         public bool HasCombo => comboChain != null;
         public IReadOnlyList<ElementComboChain.ComboInput> ComboInputs => comboChain != null ? comboChain.Inputs : Array.Empty<ElementComboChain.ComboInput>();
         public IReadOnlyList<ElementComboBook.Recipe> ComboList => comboChain != null ? comboChain.Book.Recipes : Array.Empty<ElementComboBook.Recipe>();
-        public IReadOnlyList<ElementComboBook.Recipe> ComboStock => comboChain != null ? comboChain.Stock : Array.Empty<ElementComboBook.Recipe>();
-        public int MaxComboStock => comboChain != null ? comboChain.MaxStock : 0;
         public float ComboTimeLeft => comboChain != null ? comboChain.Remaining : 0f;
         public float ComboWindow => comboChain != null ? comboChain.ChainWindow : 0f;
-        public string FinisherKey => comboChain != null ? comboChain.FinisherKeyLabel : string.Empty;
-        public bool FinisherReady => comboChain != null && comboChain.IsArmed;
-        public float FinisherTimeLeft => comboChain != null ? comboChain.ArmedRemaining : 0f;
-        public float FinisherReadyTime => comboChain != null ? comboChain.ReadyTime : 0f;
-        public float FinisherScale => comboChain != null ? comboChain.ArmedScale : 1f;
-        public float FinisherScaleFor(int stacks) => comboChain != null ? comboChain.ScaleFor(stacks) : 1f;
-        public bool CanCarryFinisher(SkillSlotId slot) => ElementComboChain.CanCarryFinisher(slot);
 
         public bool TryGetNextCombo(out ElementType next, out ElementComboBook.Recipe combo, out int progress)
         {
@@ -310,13 +298,9 @@ namespace Assets.Members.HJH._02.Scripts.Hud
             if (comboChain != null)
             {
                 comboChain.InputAdded += HandleComboInput;
-                comboChain.StockChanged += HandleComboChanged;
                 comboChain.ComboLanded += HandleComboLanded;
                 comboChain.ChainBroken += HandleComboBroken;
                 comboChain.BookChanged += HandleComboListChanged;
-                comboChain.FinisherReleased += HandleFinisher;
-                comboChain.FinisherArmed += HandleFinisherArmed;
-                comboChain.FinisherExpired += HandleFinisherExpired;
             }
 
             if (swapInteractor != null)
@@ -345,13 +329,9 @@ namespace Assets.Members.HJH._02.Scripts.Hud
             if (comboChain != null)
             {
                 comboChain.InputAdded -= HandleComboInput;
-                comboChain.StockChanged -= HandleComboChanged;
                 comboChain.ComboLanded -= HandleComboLanded;
                 comboChain.ChainBroken -= HandleComboBroken;
                 comboChain.BookChanged -= HandleComboListChanged;
-                comboChain.FinisherReleased -= HandleFinisher;
-                comboChain.FinisherArmed -= HandleFinisherArmed;
-                comboChain.FinisherExpired -= HandleFinisherExpired;
             }
 
             if (swapInteractor != null)
@@ -381,7 +361,6 @@ namespace Assets.Members.HJH._02.Scripts.Hud
             ComboInputAdded?.Invoke();
             ComboChanged?.Invoke();
         }
-        private void HandleComboChanged() => ComboChanged?.Invoke();
         private void HandleComboLanded(ElementComboChain.LandedCombo landed) => ComboLanded?.Invoke(landed.Combo);
 
         private void HandleComboListChanged() => ComboListChanged?.Invoke();
@@ -389,24 +368,6 @@ namespace Assets.Members.HJH._02.Scripts.Hud
         private void HandleComboBroken(int finalCount)
         {
             ComboBroken?.Invoke();
-            ComboChanged?.Invoke();
-        }
-
-        private void HandleFinisher(SkillSlotId slot, float scale)
-        {
-            FinisherReleased?.Invoke(slot, scale);
-            ComboChanged?.Invoke();
-        }
-
-        private void HandleFinisherArmed(int stacks, float scale)
-        {
-            FinisherArmed?.Invoke(stacks, scale);
-            ComboChanged?.Invoke();
-        }
-
-        private void HandleFinisherExpired()
-        {
-            FinisherExpired?.Invoke();
             ComboChanged?.Invoke();
         }
 

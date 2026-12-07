@@ -23,7 +23,7 @@ namespace Assets.Members.HJH._02.Scripts.UI
         [SerializeField] private TMP_Text stage;
         [SerializeField] private bool showHundredths;
 
-        private const string SubHex = "A99C80";
+        private const string SubHex = "93A3B5";
 
         private bool _named;
 

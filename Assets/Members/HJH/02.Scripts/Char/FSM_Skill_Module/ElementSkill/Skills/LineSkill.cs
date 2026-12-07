@@ -45,7 +45,7 @@ namespace Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module.ElementSkill
         private void PlayBeam(ElementSkillCast cast, Vector3 from, Vector3 to, Vector3 direction)
         {
             Fx.Beam(cast.Muzzle, to + Vector3.up, cast.Color, halfWidth * 1.2f, 0.3f);
-            Fx.ProjectileImpact(to + Vector3.up, direction, cast.Color, halfWidth * 1.5f, true);
+            CombatFeedback.SurfaceImpact(to + Vector3.up, direction, Mathf.Max(1f, halfWidth * 1.5f));
             cast.Play(ImpactFx, cast.Ground(to), direction);
         }
 

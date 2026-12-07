@@ -59,14 +59,16 @@ namespace Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module.Gunner
         }
 
         private const float SafetyTimeout = 2f;
+        private const float MaxFrameWait = 0.2f;
 
         private const float ExplosionRadius = 2.2f;
         private const float HitPadding = 0.5f;
         private const float HitHeightReach = 2.5f;
 
         private bool ReadyToFire => _fireFrameSource != null
-            ? _fireFrameReached || _elapsed >= SafetyTimeout
+            ? _fireFrameReached || _elapsed >= Mathf.Max(_s.windup, MaxFrameWait)
             : _elapsed >= _s.windup;
+
 
         private void OnFireFrame() => _fireFrameReached = true;
 
@@ -80,8 +82,11 @@ namespace Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module.Gunner
             if (!ReadyToFire)
             {
                 float charge = Mathf.Clamp01(_elapsed / Mathf.Max(0.0001f, _s.windup));
-                _charge ??= Fx.Charge(start, _s.color);
-                _aimLine ??= Fx.AimLine(start, end, _s.color, 0.04f);
+                using (GunnerFx.Style())
+                {
+                    _charge ??= Fx.Charge(start, GunnerFx.Volt);
+                    _aimLine ??= Fx.AimLine(start, end, GunnerFx.Volt, 0.04f);
+                }
                 _charge.MoveTo(start);
                 _charge.SetValue(charge);
                 _aimLine.SetPoints(start, end);
@@ -114,16 +119,17 @@ namespace Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module.Gunner
                 Quaternion.LookRotation(along.sqrMagnitude > 0.0001f ? along : _direction),
                 new Vector3(_s.width, 0.05f, along.magnitude), 0.15f));
 
-            Fx.Beam(start, end, _s.color, _s.width * 1.1f, 0.3f);
-            Fx.Shockwave(start - Vector3.up * 0.9f, _s.color, 1.4f);
-            GunnerFx.ChargedShot(start, end, _s.color, _s.width);
-
-            if (blocked)
+            using (GunnerFx.Style())
             {
-                Vector3 back = -_direction;
-                GunnerFx.BlastHit(end, back, _s.color);
-                Fx.ProjectileImpact(end, _direction, _s.color, Mathf.Max(0.8f, _s.width * 1.5f), false);
-                GunnerFx.Flash(end + back * 0.3f, _s.color, 4f, 3f, 0.1f);
+                Fx.Beam(start, end, GunnerFx.Volt, _s.width * 1.1f, 0.3f);
+                GunnerFx.ChargedShot(start, end, _s.color, _s.width);
+
+                if (blocked)
+                {
+                    Vector3 back = -_direction;
+                    GunnerFx.ElectricHit(end, back, 0.8f);
+                    GunnerFx.Flash(end + back * 0.3f, GunnerFx.Volt, 4f, 3f, 0.1f);
+                }
             }
 
             float radius = _s.width * 0.5f + HitPadding;
@@ -149,7 +155,7 @@ namespace Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module.Gunner
 
                     _context.DealDamage(target, _s.damage * (1f + pierceBonus * hits));
                     if (target is Component hitPart)
-                        GunnerFx.BlastHit(hitPart.transform.position + Vector3.up, _direction, _s.color);
+                        GunnerFx.ElectricHit(hitPart.transform.position + Vector3.up, _direction, 0.9f);
                     _context.Knockback(target, _direction, _s.knockback);
                     if (explode > 0f && target is Component blastAt)
                     {

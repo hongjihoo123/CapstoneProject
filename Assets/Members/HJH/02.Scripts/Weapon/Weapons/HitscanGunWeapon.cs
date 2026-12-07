@@ -49,6 +49,9 @@ namespace RobotWeapons
                 if (owner == null)
                     return Vector3.zero;
 
+                if (TryGetVisualMuzzle(out Vector3 visual))
+                    return visual;
+
                 Transform origin = owner.AimOrigin;
                 return MuzzlePosition(origin, Facing(origin), muzzleIndex % MuzzleCount);
             }
@@ -169,6 +172,12 @@ namespace RobotWeapons
             return true;
         }
 
+        private bool TryGetVisualMuzzle(out Vector3 position)
+        {
+            position = default;
+            return owner is Component body && body.TryGetComponent(out IVisualMuzzle muzzle) && muzzle.TryGetMuzzle(out position);
+        }
+
         private int MuzzleCount => Mathf.Max(1, Mathf.Max(data.muzzleIds.Length, data.muzzleSideOffsets.Length));
 
         private Vector3 Facing(Transform origin)
@@ -222,9 +231,20 @@ namespace RobotWeapons
             }
 
             DrawTracer(start, end, empowered);
+
+            Vector3 visualStart = start;
+            if (TryGetVisualMuzzle(out Vector3 barrel))
+            {
+                visualStart = barrel;
+                if (target == null && !blocked)
+                    end.y += barrel.y - start.y;
+                if (Vector3.Dot(end - barrel, direction) < 0.05f)
+                    end = barrel + direction * 0.05f;
+            }
+
             ShotFired?.Invoke(new ShotVisual
             {
-                Start = start,
+                Start = visualStart,
                 End = end,
                 Hit = target != null,
                 Blocked = blocked && target == null,

@@ -1,4 +1,4 @@
-using System.IO;
+﻿using System.IO;
 using UnityEditor;
 using UnityEngine;
 
@@ -23,12 +23,8 @@ namespace Assets.Members.HJH.TEST.FireElement.Editor
 
             Directory.CreateDirectory(MatDir);
             Directory.CreateDirectory(PrefabDir);
-            foreach (string old in Directory.GetFiles(MatDir, "*.mat"))
-                AssetDatabase.DeleteAsset(old.Replace('\\', '/'));
             ImportTextures();
 
-            Save(Explosion());
-            Save(BlastMini());
             Save(Aura());
             Save(StackPop());
             Save(Crack());
@@ -38,6 +34,7 @@ namespace Assets.Members.HJH.TEST.FireElement.Editor
 
             AssetDatabase.SaveAssets();
             ApplyMaterials();
+            TuneSod();
 
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
@@ -516,95 +513,245 @@ namespace Assets.Members.HJH.TEST.FireElement.Editor
             return ps;
         }
 
-        /* ---------- SoD 풍 불 회오리 ---------- */
+        /* ---------- SoD 영상 레퍼런스: 불꽃 한 방 → 검은 그을음 → 빨간 불씨 ---------- */
 
-        private static ParticleSystem Swirls(Transform parent, string name, int count, float sizeA, float sizeB, float life,
-            Vector3 pos, bool flat, float peak, float spin = 7f, float fudge = -1f)
+        private const string SodDir = "Assets/Members/HJH/05.Data/Resources/HJH/SodFire/";
+
+        private static readonly Color[] SootRamp =
         {
-            ParticleSystem ps = Ps(parent, name, "T_FireSwirl", 0.55f, 0.35f,
-                flat ? ParticleSystemRenderMode.HorizontalBillboard : ParticleSystemRenderMode.Billboard, fudge, pos);
+            new(0.02f, 0.015f, 0.015f, 1f), new(0.06f, 0.045f, 0.04f, 1f), new(0.12f, 0.09f, 0.08f, 1f), new(0.2f, 0.14f, 0.12f, 1f),
+        };
+
+        private static readonly Color[] SodRamp =
+        {
+            new(0.5f, 0.07f, 0.02f, 1f), new(1f, 0.3f, 0.04f, 1f), new(1f, 0.62f, 0.08f, 1f), new(1f, 0.92f, 0.4f, 1f),
+        };
+
+        private static readonly Color[] SodSmokeRamp =
+        {
+            new(0.03f, 0.025f, 0.025f, 1f), new(0.08f, 0.06f, 0.05f, 1f), new(0.16f, 0.12f, 0.1f, 1f), new(0.26f, 0.2f, 0.16f, 1f),
+        };
+
+        private static void TuneSod()
+        {
+            foreach (string name in new[] { "SodFlame", "SodSmoke" })
+            {
+                var mat = AssetDatabase.LoadAssetAtPath<Material>($"{MatDir}M_Toon_{name}.mat");
+                if (mat == null)
+                    continue;
+                mat.SetFloat("_Soft", 0.11f);
+                mat.SetFloat("_Edge", 0.07f);
+                mat.SetVector("_Steps", new Vector4(0.2f, 0.46f, 0.78f, 0f));
+                EditorUtility.SetDirty(mat);
+            }
+        }
+
+        private static void SaveMuzzle()
+        {
+            var root = new GameObject("FX_SodFire_Muzzle");
+            Transform t = root.transform;
+            Material flame = Toon("SodFlame", "T_SodFlame", SodRamp, 1.5f, 0.05f);
+
+            ParticleSystem body = Ps(t, "Flame", "T_ToonPuff", 0f, 0f, fudge: -2f, material: flame);
+            Sheet(body, 2, false);
+            var main = body.main;
+            main.startLifetime = R(0.07f, 0.12f);
+            main.startSize = R(0.3f, 0.5f);
+            main.startSpeed = R(3f, 6f);
+            main.startRotation = R(0f, 6.28f);
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            Burst(body, 0f, 5);
+            var shape = body.shape;
+            shape.enabled = true;
+            shape.shapeType = ParticleSystemShapeType.Cone;
+            shape.angle = 12f;
+            shape.radius = 0.03f;
+            Grow(body, 0f, 0.6f, 0.4f, 1f, 1f, 0.7f);
+            Erode(body, 0.4f);
+
+            ParticleSystem sparks = Ps(t, "Sparks", "T_FireStreak", 1f, 0.2f, ParticleSystemRenderMode.Stretch, -3f);
+            var sm = sparks.main;
+            sm.startLifetime = R(0.12f, 0.22f);
+            sm.startSpeed = R(8f, 14f);
+            sm.startSize = R(0.05f, 0.09f);
+            sm.startColor = new Color(1f, 0.65f, 0.2f, 1f);
+            sm.simulationSpace = ParticleSystemSimulationSpace.World;
+            Burst(sparks, 0f, 4);
+            var ss = sparks.shape;
+            ss.enabled = true;
+            ss.shapeType = ParticleSystemShapeType.Cone;
+            ss.angle = 16f;
+            ss.radius = 0.02f;
+            Fade(sparks, 0.5f);
+
+            PrefabUtility.SaveAsPrefabAsset(root, SodDir + root.name + ".prefab");
+            Object.DestroyImmediate(root);
+        }
+
+        private static void SaveTrail(string name, float size, float rate, float life, int sparkRate)
+        {
+            var root = new GameObject(name);
+            Transform t = root.transform;
+            Material flame = Toon("SodFlame", "T_SodFlame", SodRamp, 1.5f, 0.05f);
+
+            ParticleSystem body = Ps(t, "Body", "T_ToonPuff", 0f, 0f, fudge: -2f, material: flame);
+            Sheet(body, 2, false);
+            var main = body.main;
+            main.loop = true;
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            main.startLifetime = R(life * 0.8f, life * 1.2f);
+            main.startSize = R(size * 0.8f, size * 1.2f);
+            main.startSpeed = R(0f, 0.3f);
+            main.startRotation = R(0f, 6.28f);
+            var emission = body.emission;
+            emission.rateOverTime = rate;
+            Spin(body, -1.5f, 1.5f);
+            Grow(body, 0f, 0.7f, 0.3f, 1f, 1f, 0.5f);
+            Erode(body, 0.15f);
+
+            ParticleSystem sparks = Ps(t, "Sparks", "T_FireStreak", 1f, 0.2f, ParticleSystemRenderMode.Stretch, -3f);
+            var sm = sparks.main;
+            sm.loop = true;
+            sm.simulationSpace = ParticleSystemSimulationSpace.World;
+            sm.startLifetime = R(0.15f, 0.35f);
+            sm.startSpeed = R(0.5f, 2f);
+            sm.startSize = R(size * 0.15f, size * 0.3f);
+            sm.startColor = new Color(1f, 0.6f, 0.15f, 1f);
+            var se = sparks.emission;
+            se.rateOverTime = sparkRate;
+            var ss = sparks.shape;
+            ss.enabled = true;
+            ss.shapeType = ParticleSystemShapeType.Sphere;
+            ss.radius = size * 0.3f;
+            Fade(sparks, 0.5f);
+
+            PrefabUtility.SaveAsPrefabAsset(root, SodDir + name + ".prefab");
+            Object.DestroyImmediate(root);
+        }
+
+        [MenuItem("HJH/TEST/SoD 불 폭발 만들기")]
+        public static void BuildSod()
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode)
+                return;
+            Directory.CreateDirectory(SodDir);
+            Directory.CreateDirectory(MatDir);
+            ImportTextures();
+
+            var root = new GameObject("FX_SodFire_Blast");
+            Transform t = root.transform;
+            Vector3 air = Vector3.up * 0.6f;
+
+            Material flame = Toon("SodFlame", "T_SodFlame", SodRamp, 1.5f, 0.05f);
+            Material smoke = Toon("SodSmoke", "T_ToonPuff", SodSmokeRamp, 0.4f, 0.03f);
+
+            ParticleSystem core = Puffs(t, "Core", flame, 2, 1.8f, 2.4f, 0.1f, 0.14f, 0f, 0.4f, air, 0.15f, 0f, -3f);
+            Puffs(t, "Body", flame, 7, 1.3f, 2.1f, 0.15f, 0.25f, 0.6f, 2.2f, air, 0.4f, 0f, -2f);
+            Puffs(t, "Lick", flame, 5, 0.9f, 1.5f, 0.15f, 0.27f, 1.8f, 3.8f, air + Vector3.up * 0.2f, 0.35f, 0.04f, -1f);
+
+            ParticleSystem soot = Puffs(t, "Soot", smoke, 4, 0.8f, 1.3f, 0.35f, 0.6f, 0.5f, 1.4f, air + Vector3.up * 0.3f, 0.4f, 0.12f, 3f);
+            var sootMain = soot.main;
+            sootMain.startColor = new Color(1f, 1f, 1f, 0.5f);
+            Rise(soot, 0.3f, 0.8f);
+
+            ParticleSystem sparks = Streaks(t, "Sparks", 10, 4f, 9f, air, 1.6f);
+            var sparkShape = sparks.shape;
+            sparkShape.shapeType = ParticleSystemShapeType.Cone;
+            sparkShape.angle = 40f;
+            sparkShape.rotation = new Vector3(-90f, 0f, 0f);
+            var sparkMain = sparks.main;
+            sparkMain.startColor = new Color(1f, 0.55f, 0.12f, 1f);
+            sparkMain.startLifetime = R(0.35f, 0.7f);
+            sparkMain.startDelay = 0.03f;
+
+            ParticleSystem embers = Dots(t, "Embers", 14, 1.2f, 3.6f, air, 0.5f);
+            var emberMain = embers.main;
+            emberMain.startColor = new Color(1f, 0.4f, 0.1f, 1f);
+            emberMain.startLifetime = R(0.7f, 1.3f);
+
+            AddLight(t, new Color(1f, 0.5f, 0.15f), 3.5f, 2.4f, 0.3f, 1f);
+
+            PrefabUtility.SaveAsPrefabAsset(root, SodDir + root.name + ".prefab");
+            Object.DestroyImmediate(root);
+            SaveMuzzle();
+            SaveTrail("FX_SodFire_Shell", 1.1f, 45f, 0.28f, 30);
+            SaveTrail("FX_SodFire_Shard", 0.4f, 60f, 0.16f, 20);
+            AssetDatabase.SaveAssets();
+            ApplyMaterials();
+            AssetDatabase.SaveAssets();
+            TuneSod();
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh();
+            Debug.Log("[FireFx] SoD 불 폭발 프리팹 완료: " + SodDir);
+        }
+
+        /* ---------- 노드 이펙트: SoD 폭발과 같은 불꽃, 불티, 불씨 ---------- */
+
+        private static Material SodFlameMat => Toon("SodFlame", "T_SodFlame", SodRamp, 1.5f, 0.05f);
+
+        private static ParticleSystem Burning(Transform parent, string name, float rate, float sizeA, float sizeB,
+            float lifeA, float lifeB, float riseA, float riseB, Vector3 pos, float radius)
+        {
+            ParticleSystem ps = Ps(parent, name, "T_ToonPuff", 0f, 0f, fudge: -2f, pos: pos, material: SodFlameMat);
             Sheet(ps, 2, false);
             var main = ps.main;
-            main.startLifetime = R(life * 0.8f, life * 1.15f);
+            main.loop = true;
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            main.startLifetime = R(lifeA, lifeB);
             main.startSize = R(sizeA, sizeB);
             main.startRotation = R(0f, 6.28f);
-            if (count > 0)
-                Burst(ps, 0f, count);
-            Spin(ps, spin * 0.7f, spin * 1.2f);
-            var renderer = ps.GetComponent<ParticleSystemRenderer>();
-            renderer.flip = new Vector3(0.5f, 0f, 0f);
-            Grow(ps, 0f, 0.35f, 0.3f, 0.95f, 1f, 1.15f);
-            Fade(ps, 0.4f, peak, Cool);
-            return ps;
-        }
-
-        private static ParticleSystem Loop(ParticleSystem ps, float rate)
-        {
-            var main = ps.main;
-            main.loop = true;
             var emission = ps.emission;
             emission.rateOverTime = rate;
+            var shape = ps.shape;
+            shape.enabled = true;
+            shape.shapeType = ParticleSystemShapeType.Sphere;
+            shape.radius = radius;
+            Rise(ps, riseA, riseB);
+            Spin(ps, -1.5f, 1.5f);
+            Grow(ps, 0f, 0.6f, 0.35f, 1f, 1f, 0.45f);
+            Erode(ps, 0.2f);
             return ps;
         }
 
-        /* ---------- 폭발 (반지름 1 기준, 크기로 키움) ---------- */
-
-        private static GameObject Explosion()
+        private static ParticleSystem Cinders(Transform parent, float rate, Vector3 pos, float radius)
         {
-            var root = new GameObject("FX_FireExplosion");
-            Transform t = root.transform;
-            Vector3 air = Vector3.up * 0.8f;
-
-            Flash(t, 1.8f, 0.1f, 0.6f, air);
-            Swirls(t, "SwirlFlat", 2, 2.4f, 3f, 0.5f, new Vector3(0f, 0.15f, 0f), true, 0.9f, 8f);
-            Swirls(t, "SwirlUp", 2, 1.6f, 2.1f, 0.45f, air, false, 0.85f, -9f, -2f);
-            Streaks(t, "Embers", 8, 5f, 10f, air);
-            GroundGlow(t, "Glow", 2.8f, 0.5f, 0.35f);
-            AddLight(t, new Color(1f, 0.55f, 0.18f), 2.6f, 2f, 0.4f, 1f);
-            return root;
+            ParticleSystem ps = Ps(parent, "Embers", "T_FireEmber", 1f, 0.2f, fudge: -4f, pos: pos);
+            var main = ps.main;
+            main.loop = true;
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            main.startLifetime = R(0.6f, 1.1f);
+            main.startSize = R(0.07f, 0.14f);
+            main.startColor = new Color(1f, 0.4f, 0.1f, 1f);
+            var emission = ps.emission;
+            emission.rateOverTime = rate;
+            var shape = ps.shape;
+            shape.enabled = true;
+            shape.shapeType = ParticleSystemShapeType.Sphere;
+            shape.radius = radius;
+            Rise(ps, 0.8f, 2f);
+            Drift(ps, 0.5f, 0.8f);
+            Grow(ps, 0f, 1f, 0.7f, 0.8f, 1f, 0f);
+            Fade(ps, 0.6f);
+            return ps;
         }
 
-        private static GameObject BlastMini()
+        private static void RedSparks(Transform parent, int count, float speedA, float speedB, Vector3 pos)
         {
-            var root = new GameObject("FX_FireBlastMini");
-            Transform t = root.transform;
-            Vector3 air = Vector3.up * 0.7f;
-            Swirls(t, "SwirlFlat", 1, 2f, 2.4f, 0.4f, new Vector3(0f, 0.15f, 0f), true, 0.85f, 9f);
-            Swirls(t, "SwirlUp", 1, 1.3f, 1.6f, 0.35f, air, false, 0.8f, -10f, -2f);
-            Streaks(t, "Embers", 4, 3f, 7f, air);
-            return root;
+            ParticleSystem ps = Streaks(parent, "Sparks", count, speedA, speedB, pos, 1.6f);
+            var main = ps.main;
+            main.startColor = new Color(1f, 0.55f, 0.12f, 1f);
+            main.startLifetime = R(0.25f, 0.55f);
         }
 
-        /* ---------- 몸에 붙는 불 ---------- */
+        private static void Flare(Transform parent, string name, int count, float sizeA, float sizeB, float life, float speed, Vector3 pos, float radius) =>
+            Puffs(parent, name, SodFlameMat, count, sizeA, sizeB, life * 0.75f, life * 1.2f, speed * 0.4f, speed, pos, radius, 0f, -2f);
 
         private static GameObject Aura()
         {
             var root = new GameObject("FX_FireAura");
             Transform t = root.transform;
-
-            ParticleSystem swirl = Loop(Swirls(t, "Swirl", 0, 1.1f, 1.4f, 0.7f, Vector3.zero, false, 0.85f, 5f), 3f);
-            var main = swirl.main;
-            main.simulationSpace = ParticleSystemSimulationSpace.Local;
-
-            ParticleSystem ground = Loop(Swirls(t, "SwirlFlat", 0, 1.3f, 1.6f, 0.8f, new Vector3(0f, -1f, 0f), true, 0.7f, -4f, 0f), 1.6f);
-            main = ground.main;
-            main.simulationSpace = ParticleSystemSimulationSpace.Local;
-
-            ParticleSystem embers = Ps(t, "Embers", "T_FireEmber", 1f, 0.2f, fudge: -2f);
-            main = embers.main;
-            main.loop = true;
-            main.startLifetime = R(0.6f, 1.1f);
-            main.startSize = R(0.05f, 0.09f);
-            main.simulationSpace = ParticleSystemSimulationSpace.World;
-            var emission = embers.emission;
-            emission.rateOverTime = 2.5f;
-            var shape = embers.shape;
-            shape.enabled = true;
-            shape.shapeType = ParticleSystemShapeType.Sphere;
-            shape.radius = 0.4f;
-            Rise(embers, 0.7f, 1.6f);
-            Grow(embers, 0f, 1f, 1f, 0f);
-            Fade(embers, 0.5f);
+            Burning(t, "Flames", 22f, 0.55f, 0.9f, 0.25f, 0.4f, 1f, 1.9f, new Vector3(0f, -0.15f, 0f), 0.68f);
+            Cinders(t, 6f, Vector3.zero, 0.6f);
             return root;
         }
 
@@ -612,8 +759,8 @@ namespace Assets.Members.HJH.TEST.FireElement.Editor
         {
             var root = new GameObject("FX_FireStackPop");
             Transform t = root.transform;
-            Swirls(t, "Swirl", 1, 0.9f, 1.1f, 0.3f, Vector3.zero, false, 0.8f, 10f);
-            Streaks(t, "Embers", 3, 2f, 4f, Vector3.zero, 0.8f);
+            Flare(t, "Flame", 3, 0.6f, 0.9f, 0.16f, 1.2f, Vector3.zero, 0.15f);
+            RedSparks(t, 4, 2.5f, 5f, Vector3.zero);
             return root;
         }
 
@@ -621,9 +768,10 @@ namespace Assets.Members.HJH.TEST.FireElement.Editor
         {
             var root = new GameObject("FX_FireCrack");
             Transform t = root.transform;
-            Flash(t, 1.2f, 0.08f, 0.6f, Vector3.zero);
-            Swirls(t, "Swirl", 1, 1.2f, 1.4f, 0.28f, Vector3.zero, false, 0.9f, -12f);
-            Streaks(t, "Embers", 6, 3f, 7f, Vector3.zero, 0.8f);
+            Flare(t, "Core", 2, 1.1f, 1.4f, 0.12f, 0.4f, Vector3.zero, 0.1f);
+            Flare(t, "Flame", 5, 0.6f, 1f, 0.2f, 2.4f, Vector3.zero, 0.25f);
+            RedSparks(t, 9, 4f, 8f, Vector3.zero);
+            AddLight(t, new Color(1f, 0.5f, 0.15f), 3f, 2f, 0.25f, 0f);
             return root;
         }
 
@@ -631,54 +779,49 @@ namespace Assets.Members.HJH.TEST.FireElement.Editor
         {
             var root = new GameObject("FX_FireReflux");
             Transform t = root.transform;
-            Swirls(t, "SwirlFlat", 2, 2f, 2.6f, 0.55f, new Vector3(0f, 0.1f, 0f), true, 0.85f, 7f);
-            ParticleSystem up = Swirls(t, "SwirlUp", 2, 1.2f, 1.5f, 0.5f, Vector3.up * 0.6f, false, 0.8f, -8f);
-            Rise(up, 1.2f, 2f);
-            Dots(t, "Dots", 5, 0.3f, 1.4f, Vector3.up * 0.2f, 0.6f);
+            ParticleSystem flame = Puffs(t, "Flame", SodFlameMat, 10, 0.55f, 0.95f, 0.28f, 0.45f, 0f, 0.3f, Vector3.up * 0.25f, 0.7f, 0f, -2f);
+            Rise(flame, 1.4f, 2.8f);
+            Dots(t, "Embers", 10, 0.3f, 1.4f, Vector3.up * 0.3f, 0.6f);
+            var embers = t.Find("Embers").GetComponent<ParticleSystem>().main;
+            embers.startColor = new Color(1f, 0.4f, 0.1f, 1f);
             return root;
         }
-
-        /* ---------- 날아가는 불티 ---------- */
 
         private static GameObject SparkBody()
         {
             var root = new GameObject("FX_FireSparkBody");
             Transform t = root.transform;
-
-            ParticleSystem head = Ps(t, "Head", "T_FireCore", 1f, 0.2f, fudge: -2f);
-            var main = head.main;
+            Burning(t, "Flames", 55f, 0.4f, 0.6f, 0.1f, 0.18f, 0f, 0.2f, Vector3.zero, 0.05f);
+            ParticleSystem sparks = Ps(t, "Sparks", "T_FireStreak", 1f, 0.2f, ParticleSystemRenderMode.Stretch, -3f);
+            var main = sparks.main;
             main.loop = true;
-            main.startLifetime = 0.16f;
-            main.startSize = 0.8f;
-            main.startColor = new Color(1f, 0.6f, 0.25f, 1f);
-            main.simulationSpace = ParticleSystemSimulationSpace.Local;
-            var emission = head.emission;
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            main.startLifetime = R(0.15f, 0.3f);
+            main.startSpeed = R(0.5f, 2f);
+            main.startSize = R(0.06f, 0.12f);
+            main.startColor = new Color(1f, 0.55f, 0.12f, 1f);
+            var emission = sparks.emission;
             emission.rateOverTime = 20f;
-            Fade(head, 0.2f, 0.9f);
-
-            ParticleSystem swirl = Loop(Swirls(t, "Swirl", 0, 0.7f, 0.9f, 0.25f, Vector3.zero, false, 0.8f, 14f), 10f);
-            main = swirl.main;
-            main.simulationSpace = ParticleSystemSimulationSpace.Local;
-
-            var ribbon = root.AddComponent<TrailRenderer>();
-            ribbon.time = 0.25f;
-            ribbon.minVertexDistance = 0.04f;
-            ribbon.widthMultiplier = 0.4f;
-            ribbon.widthCurve = Curve(0f, 1f, 0.35f, 0.7f, 1f, 0f);
-            var trailColors = new Gradient();
-            trailColors.SetKeys(
-                new[] { new GradientColorKey(new Color(1f, 0.8f, 0.35f), 0f), new GradientColorKey(new Color(1f, 0.4f, 0.08f), 0.4f), new GradientColorKey(new Color(0.6f, 0.1f, 0.04f), 1f) },
-                new[] { new GradientAlphaKey(0.9f, 0f), new GradientAlphaKey(0.5f, 0.5f), new GradientAlphaKey(0f, 1f) });
-            ribbon.colorGradient = trailColors;
-            ribbon.sharedMaterial = Mat("T_FireCore", 0.9f, 0.2f);
-            ribbon.alignment = LineAlignment.View;
-            ribbon.numCapVertices = 4;
-            ribbon.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            ribbon.receiveShadows = false;
+            var shape = sparks.shape;
+            shape.enabled = true;
+            shape.shapeType = ParticleSystemShapeType.Sphere;
+            shape.radius = 0.12f;
+            Fade(sparks, 0.5f);
             return root;
         }
 
         /* ---------- 불바다 (반지름 1 기준, 모양만 키움) ---------- */
+
+        private static void OnDisc(ParticleSystem ps, float radius, float thickness)
+        {
+            var main = ps.main;
+            main.scalingMode = ParticleSystemScalingMode.Shape;
+            var shape = ps.shape;
+            shape.shapeType = ParticleSystemShapeType.Circle;
+            shape.radius = radius;
+            shape.radiusThickness = thickness;
+            shape.rotation = new Vector3(-90f, 0f, 0f);
+        }
 
         private static GameObject Zone()
         {
@@ -697,56 +840,9 @@ namespace Assets.Members.HJH.TEST.FireElement.Editor
             scorchRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             scorchRenderer.receiveShadows = false;
 
-            ParticleSystem floorGlow = Ps(t, "FloorGlow", "T_FireCore", 1f, 0.2f, ParticleSystemRenderMode.HorizontalBillboard, 2f, new Vector3(0f, 0.06f, 0f));
-            var main = floorGlow.main;
-            main.loop = true;
-            main.startLifetime = 1.4f;
-            main.startSize = 2.2f;
-            main.startColor = new Color(1f, 0.45f, 0.12f, 1f);
-            var emission = floorGlow.emission;
-            emission.rateOverTime = 1.1f;
-            Grow(floorGlow, 0f, 0.9f, 0.5f, 1f, 1f, 1f);
-            Fade(floorGlow, 0.5f, 0.4f);
-
-            ParticleSystem vortex = Loop(Swirls(t, "Vortex", 0, 1.6f, 2.2f, 0.9f, new Vector3(0f, 0.5f, 0f), false, 0.85f, 6f), 1.6f);
-            main = vortex.main;
-            main.scalingMode = ParticleSystemScalingMode.Shape;
-            var shape = vortex.shape;
-            shape.enabled = true;
-            shape.shapeType = ParticleSystemShapeType.Circle;
-            shape.radius = 0.7f;
-            shape.radiusThickness = 1f;
-            shape.rotation = new Vector3(-90f, 0f, 0f);
-            Rise(vortex, 0.3f, 0.7f);
-
-            ParticleSystem flat = Loop(Swirls(t, "SwirlFlat", 0, 1.8f, 2.4f, 1f, new Vector3(0f, 0.1f, 0f), true, 0.7f, -4f, 0f), 1f);
-            main = flat.main;
-            main.scalingMode = ParticleSystemScalingMode.Shape;
-            shape = flat.shape;
-            shape.enabled = true;
-            shape.shapeType = ParticleSystemShapeType.Circle;
-            shape.radius = 0.6f;
-            shape.radiusThickness = 1f;
-            shape.rotation = new Vector3(-90f, 0f, 0f);
-
-            ParticleSystem embers = Ps(t, "Embers", "T_FireEmber", 1f, 0.2f, fudge: -3f);
-            main = embers.main;
-            main.loop = true;
-            main.startLifetime = R(0.9f, 1.6f);
-            main.startSize = R(0.06f, 0.11f);
-            main.startSpeed = R(0.2f, 0.6f);
-            main.scalingMode = ParticleSystemScalingMode.Shape;
-            emission = embers.emission;
-            emission.rateOverTime = 3f;
-            shape = embers.shape;
-            shape.enabled = true;
-            shape.shapeType = ParticleSystemShapeType.Circle;
-            shape.radius = 0.9f;
-            shape.radiusThickness = 1f;
-            shape.rotation = new Vector3(-90f, 0f, 0f);
-            Rise(embers, 0.8f, 2.2f);
-            Grow(embers, 0f, 1f, 1f, 0f);
-            Fade(embers, 0.5f);
+            OnDisc(Burning(t, "Flames", 3.5f, 0.55f, 0.95f, 0.3f, 0.5f, 0.5f, 1.1f, new Vector3(0f, 0.2f, 0f), 1f), 0.8f, 1f);
+            OnDisc(Burning(t, "Rim", 15f, 0.4f, 0.65f, 0.25f, 0.4f, 0.4f, 0.8f, new Vector3(0f, 0.15f, 0f), 1f), 0.92f, 0f);
+            OnDisc(Cinders(t, 0.8f, new Vector3(0f, 0.1f, 0f), 1f), 0.9f, 1f);
             return root;
         }
     }

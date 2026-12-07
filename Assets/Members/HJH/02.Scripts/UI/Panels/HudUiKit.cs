@@ -24,6 +24,31 @@ namespace Assets.Members.HJH._02.Scripts.UI
 #endif
         }
 
+        public static void EnsureSprites(string subfolder)
+        {
+#if UNITY_EDITOR
+            string folder = SpriteFolder + subfolder;
+            foreach (string guid in UnityEditor.AssetDatabase.FindAssets("t:Texture2D", new[] { folder }))
+            {
+                string path = UnityEditor.AssetDatabase.GUIDToAssetPath(guid);
+                var importer = UnityEditor.AssetImporter.GetAtPath(path) as UnityEditor.TextureImporter;
+                if (importer == null)
+                    continue;
+                if (importer.textureType == UnityEditor.TextureImporterType.Sprite && !importer.mipmapEnabled
+                    && importer.textureCompression == UnityEditor.TextureImporterCompression.Uncompressed)
+                    continue;
+
+                importer.textureType = UnityEditor.TextureImporterType.Sprite;
+                importer.spriteImportMode = UnityEditor.SpriteImportMode.Single;
+                importer.mipmapEnabled = false;
+                importer.alphaIsTransparency = true;
+                importer.textureCompression = UnityEditor.TextureImporterCompression.Uncompressed;
+                importer.filterMode = FilterMode.Bilinear;
+                importer.SaveAndReimport();
+            }
+#endif
+        }
+
         public static void ClearChildren(Transform parent)
         {
             for (int i = parent.childCount - 1; i >= 0; i--)

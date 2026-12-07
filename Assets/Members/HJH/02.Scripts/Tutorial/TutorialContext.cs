@@ -404,7 +404,6 @@ namespace Assets.Members.HJH._02.Scripts.Tutorial
 
             text = text.Replace("{Fire}", Key("좌클릭"));
             text = text.Replace("{Confirm}", Key("Enter"));
-            text = text.Replace("{Finisher}", Key(Hud != null && !string.IsNullOrEmpty(Hud.FinisherKey) ? PrettyKey(Hud.FinisherKey) : "R"));
             foreach (SkillSlotId slot in SkillSlots.All)
                 text = text.Replace("{" + slot + "}", Key(KeyLabel(slot)));
             return System.Text.RegularExpressions.Regex.Replace(text, @"\{([^{}]+)\}", m => Key(m.Groups[1].Value));

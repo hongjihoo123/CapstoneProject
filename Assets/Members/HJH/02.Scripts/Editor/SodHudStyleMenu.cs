@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using Assets.Members.HJH._02.Scripts.UI;
@@ -21,14 +21,18 @@ namespace HJH.EditorTools
         private const string FontAssetPath = FontDir + "/NotoSerifKR SDF.asset";
         private const string ShadowMatPath = FontDir + "/NotoSerifKR SDF Shadow.mat";
 
-        private static readonly Color Plate = Hex("1b1913");
-        private static readonly Color Line = new(176 / 255f, 141 / 255f, 87 / 255f, 0.6f);
-        private static readonly Color Silver = Hex("b08d57");
-        private static readonly Color Ink = Hex("ece1c6");
-        private static readonly Color Sub = Hex("a99c80");
-        private static readonly Color Accent = Hex("a9c46c");
-        private static readonly Color Coin = Hex("d9b25a");
-        private static readonly Color Blood = Hex("a8463a");
+        private static readonly Color SkillPlate = Hex("0a1424");
+        private static readonly Color SkillSilver = Hex("7fd0ff");
+        private static readonly Color SkillInk = Hex("eaf6ff");
+
+        private static readonly Color Plate = Hex("0a1424");
+        private static readonly Color Line = new(95 / 255f, 183 / 255f, 255 / 255f, 0.4f);
+        private static readonly Color Silver = Hex("8cc8f5");
+        private static readonly Color Ink = Hex("eaf1f8");
+        private static readonly Color Sub = Hex("8fa3ba");
+        private static readonly Color Accent = Hex("9fe0ff");
+        private static readonly Color Coin = Hex("e3c07a");
+        private static readonly Color Blood = Hex("ff5a4a");
 
         private static TMP_FontAsset _font;
         private static Material _shadow;
@@ -129,12 +133,13 @@ namespace HJH.EditorTools
             Place(rect, new Vector2(0.5f, 1f), new Vector2(0f, -22f), new Vector2(380f, 48f), new Vector2(0.5f, 1f));
 
             Image back = Ensure<Image>(timer, "Sod_Back");
-            back.sprite = S("plate");
+            back.sprite = S("plate_slant");
             back.type = Image.Type.Sliced;
             back.color = Color.white;
             back.raycastTarget = false;
             Stretch(back.rectTransform);
             back.transform.SetSiblingIndex(0);
+            Facet(back);
 
             if (timer.Find("Sod_Underline") is Transform under)
                 Object.DestroyImmediate(under.gameObject);
@@ -147,7 +152,7 @@ namespace HJH.EditorTools
             Place(time.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(-14f, 0f), new Vector2(170f, 48f), new Vector2(1f, 0.5f));
 
             var divider = Find(timer, "Divider").GetComponent<Image>();
-            divider.color = Line;
+            divider.color = new Color(0f, 0f, 0f, 0f);
             Place(divider.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1f, 20f));
 
             var stage = Find(timer, "Stage").GetComponent<TMP_Text>();
@@ -168,10 +173,11 @@ namespace HJH.EditorTools
             panel.sprite = S("plate");
             panel.type = Image.Type.Sliced;
             panel.color = Color.white;
+            Facet(panel);
 
             Find(quest, "Icon").gameObject.SetActive(false);
 
-            var tag = Style(quest, "Tag", 14f, Accent, FontStyles.Bold);
+            var tag = Style(quest, "Tag", 14f, Accent, FontStyles.Normal);
             Place(tag.rectTransform, new Vector2(0f, 1f), new Vector2(18f, -12f), new Vector2(40f, 24f), new Vector2(0f, 1f));
             var title = Style(quest, "Title", 16f, Ink, FontStyles.Normal);
             Place(title.rectTransform, new Vector2(0f, 1f), new Vector2(60f, -12f), new Vector2(210f, 24f), new Vector2(0f, 1f));
@@ -196,9 +202,8 @@ namespace HJH.EditorTools
             image.color = Color.white;
             image.preserveAspect = true;
 
-            TMP_Text north = EnsureText(frame, "Sod_N", "N", 12f, Silver, FontStyles.Bold);
-            north.alignment = TextAlignmentOptions.Center;
-            Place(north.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -10f), new Vector2(30f, 18f), new Vector2(0.5f, 1f));
+            if (frame.Find("Sod_N") is Transform north)
+                Object.DestroyImmediate(north.gameObject);
             DirtyAll(frame);
         }
 
@@ -207,14 +212,33 @@ namespace HJH.EditorTools
             var rect = (RectTransform)stats;
             rect.sizeDelta = new Vector2(256f, rect.sizeDelta.y);
 
+            Image statsPlate = Ensure<Image>(stats, "Sod_Plate");
+            statsPlate.sprite = S("plate_stats");
+            statsPlate.type = Image.Type.Sliced;
+            statsPlate.color = Color.white;
+            statsPlate.raycastTarget = false;
+            if (statsPlate.TryGetComponent(out LayoutElement plateLayout) == false)
+                plateLayout = statsPlate.gameObject.AddComponent<LayoutElement>();
+            plateLayout.ignoreLayout = true;
+            Stretch(statsPlate.rectTransform, -20f);
+            statsPlate.rectTransform.offsetMax += new Vector2(0f, 6f);
+            statsPlate.transform.SetAsFirstSibling();
+            Facet(statsPlate);
+            Dirty(statsPlate);
             Off(stats, "Glow");
             Transform header = Find(stats, "Header");
             Off(header, "Eye");
-            var title = Style(header, "Title", 16f, Ink, FontStyles.Bold);
+            var title = Style(header, "Title", 16f, Ink, FontStyles.Normal);
             title.text = "능력치";
             title.alignment = TextAlignmentOptions.MidlineLeft;
             Place(title.rectTransform, new Vector2(0f, 0.5f), new Vector2(0f, 2f), new Vector2(80f, 26f), new Vector2(0f, 0.5f));
-            KeyChip(header, "Sod_Key", "Ctrl", new Vector2(0f, 0.5f), new Vector2(title.GetPreferredValues("능력치").x + 10f, 2f), new Vector2(0f, 0.5f), 20f);
+            if (header.Find("Sod_Key") is Transform oldKey)
+                Object.DestroyImmediate(oldKey.gameObject);
+            if (!stats.TryGetComponent(out CanvasGroup fade))
+                fade = stats.gameObject.AddComponent<CanvasGroup>();
+            fade.blocksRaycasts = false;
+            fade.interactable = false;
+            SetField(stats.GetComponent<StatsMiniHud>(), "fade", p => p.objectReferenceValue = fade);
 
             var line = Find(header, "Line").GetComponent<Image>();
             line.sprite = null;
@@ -227,7 +251,7 @@ namespace HJH.EditorTools
                 if (!row.name.StartsWith("Row_"))
                     continue;
                 Off(row, "Bullet");
-                var label = Style(row, "Label", 14f, Hex("d6cbb0"), FontStyles.Normal);
+                var label = Style(row, "Label", 14f, Hex("c4ced8"), FontStyles.Normal);
                 RectTransform lr = label.rectTransform;
                 if (Mathf.Approximately(lr.anchorMin.x, lr.anchorMax.x))
                     lr.anchoredPosition = new Vector2(lr.pivot.x * lr.sizeDelta.x, lr.anchoredPosition.y);
@@ -247,46 +271,52 @@ namespace HJH.EditorTools
         private static void Vitals(Transform hud)
         {
             Transform hp = Find(hud, "PlayerHpHud");
-            Place((RectTransform)hp, new Vector2(0f, 0f), new Vector2(40f, 58f), new Vector2(380f, 20f), new Vector2(0f, 0f));
+            Place((RectTransform)hp, new Vector2(0f, 0f), new Vector2(40f, 62f), new Vector2(440f, 36f), new Vector2(0f, 0f));
 
             var back = Find(hp, "Back").GetComponent<Image>();
-            back.sprite = S("solid");
+            back.sprite = S("hp_back");
             back.type = Image.Type.Simple;
-            back.color = new Color(Plate.r, Plate.g, Plate.b, 0.9f);
+            back.color = Color.white;
+            Stretch(back.rectTransform);
             var trail = Find(hp, "Trail").GetComponent<Image>();
-            trail.sprite = S("solid");
             trail.color = new Color(Ink.r, Ink.g, Ink.b, 0.45f);
             var fill = Find(hp, "Fill").GetComponent<Image>();
-            fill.sprite = S("solid");
-            fill.color = Blood;
+            fill.color = Hex("5fc8ff");
             foreach (Image bar in new[] { trail, fill })
-                Stretch(bar.rectTransform, 3f);
-            var frame = Find(hp, "Frame").GetComponent<Image>();
-            frame.sprite = S("frame");
-            frame.type = Image.Type.Sliced;
-            frame.color = Silver;
-
-            Transform ticks = Ensure<RectTransform>(hp, "Sod_Ticks");
-            Stretch((RectTransform)ticks, 3f);
-            ticks.SetSiblingIndex(frame.transform.GetSiblingIndex());
-            for (int i = 1; i < 10; i++)
             {
-                Image tick = Ensure<Image>(ticks, "Tick" + i);
-                tick.color = new Color(Plate.r, Plate.g, Plate.b, 0.7f);
-                tick.raycastTarget = false;
-                var r = tick.rectTransform;
-                r.anchorMin = new Vector2(i / 10f, 0f);
-                r.anchorMax = new Vector2(i / 10f, 1f);
-                r.pivot = new Vector2(0.5f, 0.5f);
-                r.anchoredPosition = Vector2.zero;
-                r.sizeDelta = new Vector2(1f, 0f);
+                bar.sprite = S("hp_fill");
+                bar.type = Image.Type.Filled;
+                bar.fillMethod = Image.FillMethod.Horizontal;
+                bar.fillOrigin = 0;
+                Stretch(bar.rectTransform);
             }
+            var frame = Find(hp, "Frame").GetComponent<Image>();
+            frame.sprite = S("hp_frame");
+            frame.type = Image.Type.Simple;
+            frame.color = Color.white;
+            Stretch(frame.rectTransform);
 
-            var label = Style(hp, "Label", 28f, Ink, FontStyles.Bold);
-            label.alignment = TextAlignmentOptions.BottomLeft;
+            if (hp.Find("Sod_Ticks") is Transform ticks)
+                Object.DestroyImmediate(ticks.gameObject);
+
+            var label = Style(hp, "Label", 24f, Color.white, FontStyles.Normal);
+            label.alignment = TextAlignmentOptions.MidlineLeft;
             label.enableAutoSizing = false;
-            Place(label.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 6f), new Vector2(300f, 40f), new Vector2(0f, 0f));
-            SetField(hp.GetComponent<PlayerHpHud>(), "splitMax", p => p.boolValue = true);
+            Stretch(label.rectTransform);
+            label.rectTransform.offsetMin = new Vector2(62f, 0f);
+            label.transform.SetAsLastSibling();
+            Image badge = Ensure<Image>(hp, "Sod_Badge");
+            badge.sprite = S("hp_badge");
+            badge.color = Color.white;
+            badge.raycastTarget = false;
+            Place(badge.rectTransform, new Vector2(0f, 0.5f), new Vector2(-14f, 0f), new Vector2(56f, 56f), new Vector2(0f, 0.5f));
+            Image stars = Ensure<Image>(hp, "Sod_Stars");
+            stars.sprite = S("hp_stars");
+            stars.color = Color.white;
+            stars.raycastTarget = false;
+            Place(stars.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 4f), new Vector2(440f, 22f), new Vector2(0f, 0f));
+            label.transform.SetAsLastSibling();
+            SetField(hp.GetComponent<PlayerHpHud>(), "splitMax", p => p.boolValue = false);
             DirtyAll(hp);
 
             Money(Find(hud, "GoldHud"), new Vector2(40f, 34f), "coin");
@@ -331,7 +361,7 @@ namespace HJH.EditorTools
                 Circle(buff, "Icon", null, null, 26f);
 
                 Image chip = Ensure<Image>(buff, "Sod_Chip");
-                chip.sprite = S("chip");
+                chip.sprite = S("tag");
                 chip.type = Image.Type.Sliced;
                 chip.color = Color.white;
                 chip.raycastTarget = false;
@@ -376,16 +406,16 @@ namespace HJH.EditorTools
             if (passive != null)
             {
                 var image = passive.GetComponent<Image>();
-                image.sprite = S("disc");
-                image.color = Plate;
+                image.sprite = S("slot_hex_back");
+                image.color = SkillPlate;
                 ((RectTransform)passive).sizeDelta = new Vector2(54f, 54f);
                 Off(passive, "Label");
                 var icon = Find(passive, "Icon").GetComponent<Image>();
                 icon.preserveAspect = true;
                 Place(icon.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(32f, 32f));
                 Image ring = Ensure<Image>(passive, "Sod_Ring");
-                ring.sprite = S("ring");
-                ring.color = new Color(Silver.r, Silver.g, Silver.b, 0.85f);
+                ring.sprite = S("slot_hex_frame");
+                ring.color = new Color(SkillSilver.r, SkillSilver.g, SkillSilver.b, 0.85f);
                 ring.raycastTarget = false;
                 Stretch(ring.rectTransform);
                 DirtyAll(passive);
@@ -395,6 +425,13 @@ namespace HJH.EditorTools
             foreach (SkillSlotView slot in slots)
                 Slot(slot);
             CenterOnScreen((RectTransform)bar, slots);
+
+            string ink = ColorUtility.ToHtmlStringRGB(Ink);
+            TMP_Text hints = EnsureText(bar.parent, "Sod_Hints", $"<color=#{ink}>Ctrl</color> 능력치", 13f, Sub, FontStyles.Normal);
+            hints.alignment = TextAlignmentOptions.BottomRight;
+            hints.raycastTarget = false;
+            Place(hints.rectTransform, new Vector2(1f, 0f), new Vector2(-40f, 34f), new Vector2(240f, 20f), new Vector2(1f, 0f));
+            Dirty(hints);
         }
 
         private static void CenterOnScreen(RectTransform bar, SkillSlotView[] slots)
@@ -424,10 +461,12 @@ namespace HJH.EditorTools
         {
             var so = new SerializedObject(slot);
             so.FindProperty("elementFrame").boolValue = false;
-            so.FindProperty("plainFrameColor").colorValue = new Color(Silver.r, Silver.g, Silver.b, 0.85f);
-            so.FindProperty("circleFrameSprite").objectReferenceValue = S("ring");
-            so.FindProperty("circleBackSprite").objectReferenceValue = S("disc_dark");
+            so.FindProperty("plainFrameColor").colorValue = new Color(SkillSilver.r, SkillSilver.g, SkillSilver.b, 0.85f);
+            so.FindProperty("circleFrameSprite").objectReferenceValue = S("slot_hex_frame");
+            so.FindProperty("circleBackSprite").objectReferenceValue = S("slot_hex_back");
             so.FindProperty("circleFraction").floatValue = 0.92f;
+            so.FindProperty("hexShape").boolValue = true;
+            so.FindProperty("circleWhiteSprite").objectReferenceValue = S("slot_hex_white");
             so.FindProperty("emptyIconColor").colorValue = new Color(1f, 1f, 1f, 0f);
 
             var slotRect = (RectTransform)slot.transform;
@@ -466,8 +505,8 @@ namespace HJH.EditorTools
             {
                 key.fontSize = key.fontSizeMax = 12f;
                 key.enableAutoSizing = false;
-                key.fontStyle = FontStyles.Bold;
-                key.color = Ink;
+                key.fontStyle = FontStyles.Normal;
+                key.color = SkillInk;
                 key.alignment = TextAlignmentOptions.Center;
                 Place(key.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(box / 2f + 6f, -box / 2f - 4f), new Vector2(24f, 17f), new Vector2(1f, 0f));
                 Dirty(key);
@@ -480,7 +519,7 @@ namespace HJH.EditorTools
             if (so.FindProperty("cooldownText").objectReferenceValue is TMP_Text cd)
             {
                 cd.fontSize = 26f;
-                cd.color = Ink;
+                cd.color = SkillInk;
                 Dirty(cd);
             }
             so.ApplyModifiedPropertiesWithoutUndo();
@@ -493,34 +532,28 @@ namespace HJH.EditorTools
             var view = combo.GetComponentInChildren<ElementStackView>(true);
             var so = new SerializedObject(view);
 
-            SerializedProperty stackSprites = so.FindProperty("finisherStackSprites");
-            stackSprites.arraySize = 2;
-            stackSprites.GetArrayElementAtIndex(0).objectReferenceValue = S("diamond_off");
-            stackSprites.GetArrayElementAtIndex(1).objectReferenceValue = S("diamond_on");
+            SerializedProperty crystalSprites = so.FindProperty("elementSprites");
+            string[] crystalNames = { "el_fire", "el_water", "el_wind", "el_elec", "el_earth" };
+            crystalSprites.arraySize = crystalNames.Length;
+            for (int i = 0; i < crystalNames.Length; i++)
+                crystalSprites.GetArrayElementAtIndex(i).objectReferenceValue =
+                    AssetDatabase.LoadAssetAtPath<Sprite>($"Assets/Members/HJH/05.Data/Resources/HJH/UI/CrystalSF/{crystalNames[i]}.png");
             so.FindProperty("emptyColor").colorValue = new Color(1f, 1f, 1f, 0.15f);
             so.FindProperty("listRowColor").colorValue = new Color(Plate.r, Plate.g, Plate.b, 0f);
             so.ApplyModifiedPropertiesWithoutUndo();
             Dirty(view);
 
             Transform stock = Find(combo, "FinisherStock");
-            for (int i = 1; i <= 3; i++)
+            if (stock != null)
             {
-                Transform pip = Find(stock, "Pip_" + i);
-                if (pip == null)
-                    continue;
-                var r = (RectTransform)pip;
-                r.sizeDelta = new Vector2(44f, 44f);
-                r.localRotation = Quaternion.identity;
-                if (pip.TryGetComponent(out Image pipImage)) { pipImage.color = Color.white; pipImage.sprite = S("diamond_off"); pipImage.preserveAspect = true; Dirty(pipImage); }
-                Dirty(r);
+                stock.gameObject.SetActive(false);
+                Dirty(stock.gameObject);
             }
-            var ready = Style(stock, "Ready", 14f, Accent, FontStyles.Bold);
-            Dirty(ready);
 
             Transform slotsRoot = Find(combo, "Slots");
             if (slotsRoot.TryGetComponent(out HorizontalLayoutGroup h))
             {
-                h.spacing = 6f;
+                h.spacing = 12f;
                 Dirty(h);
             }
 
@@ -530,25 +563,25 @@ namespace HJH.EditorTools
             foreach (Transform cell in slotsRoot)
             {
                 var ring = cell.GetComponent<Image>();
-                ring.sprite = S("ring");
+                ring.sprite = S("hex_ring");
                 ring.color = new Color(Silver.r, Silver.g, Silver.b, 0.8f);
                 if (cell.TryGetComponent(out LayoutElement el))
                 {
-                    el.preferredWidth = el.minWidth = 60f;
-                    el.preferredHeight = el.minHeight = 60f;
+                    el.preferredWidth = el.minWidth = 68f;
+                    el.preferredHeight = el.minHeight = 68f;
                     Dirty(el);
                 }
-                ((RectTransform)cell).sizeDelta = new Vector2(60f, 60f);
+                ((RectTransform)cell).sizeDelta = new Vector2(68f, 68f);
                 rings.Add(ring);
 
                 var back = Find(cell, "SlotBack").GetComponent<Image>();
-                back.sprite = S("disc");
-                back.color = Plate;
-                Place(back.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(56f, 56f));
+                back.sprite = S("hex_back");
+                back.color = Color.white;
+                Place(back.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(68f, 68f));
                 back.transform.SetSiblingIndex(0);
 
                 var fill = Find(cell, "Slot Image").GetComponent<Image>();
-                Place(fill.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(40f, 40f));
+                Place(fill.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(38f, 38f));
                 fills.Add(fill);
 
                 Image dot = Ensure<Image>(cell, "Sod_Dot");
@@ -644,11 +677,25 @@ namespace HJH.EditorTools
             header.sizeDelta = new Vector2(420f, 30f);
             header.SetSiblingIndex(cr.GetSiblingIndex());
 
-            TMP_Text title = EnsureText(header, "Title", "콤보 리스트", 18f, Ink, FontStyles.Bold);
+            TMP_Text title = EnsureText(header, "Title", "콤보 리스트", 18f, Ink, FontStyles.Normal);
             title.alignment = TextAlignmentOptions.MidlineLeft;
             Place(title.rectTransform, new Vector2(0f, 1f), Vector2.zero, new Vector2(200f, 26f), new Vector2(0f, 1f));
-            float w = title.GetPreferredValues("콤보 리스트").x;
-            KeyChip(header, "Sod_Key", "Tab", new Vector2(0f, 1f), new Vector2(w + 10f, -13f), new Vector2(0f, 0.5f), 20f);
+            if (header.Find("Sod_Key") is Transform oldKey)
+                Object.DestroyImmediate(oldKey.gameObject);
+            header.gameObject.SetActive(true);
+            Image keyChip = Ensure<Image>(header, "Sod_Key");
+            keyChip.sprite = S("chip");
+            keyChip.type = Image.Type.Sliced;
+            keyChip.color = Color.white;
+            keyChip.raycastTarget = false;
+            Place(keyChip.rectTransform, new Vector2(0f, 1f), new Vector2(112f, -4f), new Vector2(38f, 20f), new Vector2(0f, 1f));
+            TMP_Text keyText = EnsureText(keyChip.transform, "Text", "Tab", 12f, Accent, FontStyles.Normal);
+            keyText.alignment = TextAlignmentOptions.Center;
+            Stretch(keyText.rectTransform);
+            Image accentLine = Ensure<Image>(header, "Sod_LineAccent");
+            accentLine.color = Accent;
+            accentLine.raycastTarget = false;
+            Place(accentLine.rectTransform, new Vector2(0f, 1f), new Vector2(0f, -34f), new Vector2(48f, 2f), new Vector2(0f, 1f));
 
             Image hr = Ensure<Image>(header, "Sod_Line");
             hr.sprite = null;
@@ -661,11 +708,20 @@ namespace HJH.EditorTools
             if (template != null)
             {
                 var name = Style(template, "Name", 15f, Ink, FontStyles.Normal);
+                name.gameObject.SetActive(true);
+                name.alignment = TextAlignmentOptions.MidlineLeft;
+                Image rowRule = Ensure<Image>(template, "Sod_Rule");
+                rowRule.color = new Color(Silver.r, Silver.g, Silver.b, 0.22f);
+                rowRule.raycastTarget = false;
+                Place(rowRule.rectTransform, new Vector2(0f, 0f), Vector2.zero, new Vector2(0f, 1f), new Vector2(0f, 0f));
+                rowRule.rectTransform.anchorMax = new Vector2(1f, 0f);
+                rowRule.rectTransform.offsetMin = new Vector2(0f, 0f);
+                rowRule.rectTransform.offsetMax = new Vector2(0f, 1f);
                 name.lineSpacing = -8f;
                 name.enableAutoSizing = false;
                 RectTransform nr = name.rectTransform;
                 if (!Mathf.Approximately(nr.anchorMin.x, nr.anchorMax.x))
-                    nr.offsetMin = new Vector2(110f, nr.offsetMin.y);
+                    nr.offsetMin = new Vector2(140f, nr.offsetMin.y);
                 foreach (Transform step in Find(template, "Steps"))
                 {
                     var r = (RectTransform)step;
@@ -678,25 +734,22 @@ namespace HJH.EditorTools
                 }
                 DirtyAll(template);
             }
+            Image listPlate = Ensure<Image>(list, "Sod_Plate");
+            listPlate.sprite = S("plate_combo");
+            listPlate.type = Image.Type.Sliced;
+            listPlate.color = Color.white;
+            listPlate.raycastTarget = false;
+            Place(listPlate.rectTransform, new Vector2(0f, 1f), new Vector2(-18f, 16f), new Vector2(500f, 130f), new Vector2(0f, 1f));
+            listPlate.transform.SetAsFirstSibling();
+            Facet(listPlate);
+            var fit = Ensure<ComboListFit>(list, null);
+            var fitSo = new SerializedObject(fit);
+            fitSo.FindProperty("plate").objectReferenceValue = listPlate.rectTransform;
+            fitSo.FindProperty("rows").objectReferenceValue = Find(body, "Rows");
+            fitSo.FindProperty("body").objectReferenceValue = body.gameObject;
+            fitSo.ApplyModifiedPropertiesWithoutUndo();
+            Dirty(fit);
             DirtyAll(list);
-        }
-
-        private static void KeyChip(Transform parent, string name, string label, Vector2 anchor, Vector2 pos, Vector2 pivot, float height)
-        {
-            Image chip = Ensure<Image>(parent, name);
-            chip.sprite = S("chip");
-            chip.type = Image.Type.Sliced;
-            chip.color = Color.white;
-            chip.raycastTarget = false;
-            TMP_Text text = EnsureText(chip.transform, "Text", label, 11f, Sub, FontStyles.Bold);
-            text.alignment = TextAlignmentOptions.Center;
-            float w = Mathf.Max(22f, text.GetPreferredValues(label).x + 10f);
-            Place(chip.rectTransform, anchor, pos, new Vector2(w, height), pivot);
-            Stretch(text.rectTransform);
-            if (chip.TryGetComponent(out LayoutElement le) == false)
-                le = chip.gameObject.AddComponent<LayoutElement>();
-            le.ignoreLayout = true;
-            DirtyAll(chip.transform);
         }
 
         // ---------- sprites ----------
@@ -704,45 +757,46 @@ namespace HJH.EditorTools
         private static void MakeSprites()
         {
             Directory.CreateDirectory(SpriteDir);
-            Save("plate", 64, 64, 16, PlatePixel);
-            Save("chip", 24, 24, 7, ChipPixel);
-            Save("ring", 128, 128, 0, (x, y, w, h) =>
-            {
-                float d = Vector2.Distance(new Vector2(x + 0.5f, y + 0.5f), new Vector2(w / 2f, w / 2f));
-                return Over(Band(d, 56.5f, 59f, new Color(0f, 0f, 0f, 0.7f)), Band(d, 59f, 63f, Color.white));
-            });
+            Save("plate", 96, 96, 34, (x, y, w, h) => CrystalSprites.Panel(x, y, w, h, CrystalSprites.R(28), CrystalSprites.R(10), CrystalSprites.K(24), CrystalSprites.R(10)));
+            Save("plate_stats", 96, 96, 36, (x, y, w, h) => CrystalSprites.Panel(x, y, w, h, CrystalSprites.R(34), CrystalSprites.R(10), CrystalSprites.R(10), CrystalSprites.K(30)));
+            Save("plate_slant", 120, 48, 28, (x, y, w, h) => CrystalSprites.Panel(x, y, w, h, CrystalSprites.K(26), CrystalSprites.K(26), CrystalSprites.R(22), CrystalSprites.R(22)), 22);
+            Save("plate_combo", 96, 96, 34, (x, y, w, h) => CrystalSprites.Panel(x, y, w, h, CrystalSprites.R(30), CrystalSprites.K(26), CrystalSprites.R(10), CrystalSprites.R(10)));
+            Save("facet", 192, 192, 0, (x, y, w, h) => CrystalSprites.FacetTile(x, y, w, 32));
+            var facetImporter = (TextureImporter)AssetImporter.GetAtPath($"{SpriteDir}/facet.png");
+            facetImporter.wrapMode = TextureWrapMode.Repeat;
+            var facetSettings = new TextureImporterSettings();
+            facetImporter.ReadTextureSettings(facetSettings);
+            facetSettings.spriteMeshType = SpriteMeshType.FullRect;
+            facetImporter.SetTextureSettings(facetSettings);
+            facetImporter.SaveAndReimport();
+            Sprites["facet"] = AssetDatabase.LoadAssetAtPath<Sprite>($"{SpriteDir}/facet.png");
+            Save("chip", 24, 24, 7, CrystalSprites.Chip);
+            Save("ring", 128, 128, 0, CrystalSprites.FacetRing);
+            Save("hex_ring", 128, 128, 0, CrystalSprites.HexRing);
+            Save("hex_back", 128, 128, 0, CrystalSprites.HexBack);
+            Save("slot_hex_frame", 128, 128, 0, CrystalSprites.SlotHexFrame);
+            Save("slot_hex_back", 128, 128, 0, CrystalSprites.SlotHexBack);
+            Save("slot_hex_white", 128, 128, 0, CrystalSprites.SlotHexWhite);
             Save("arc", 128, 128, 0, (x, y, w, h) => Ring(x, y, w, 62.5f, 5.5f, Color.white));
             Save("disc", 128, 128, 0, (x, y, w, h) => Disc(x, y, w, 63f, Color.white));
-            Save("disc_dark", 128, 128, 0, (x, y, w, h) => Disc(x, y, w, 63f, Hex("15130e")));
+            Save("disc_dark", 128, 128, 0, (x, y, w, h) => Disc(x, y, w, 63f, Hex("0a1220")));
             Save("solid", 8, 8, 0, (x, y, w, h) => Color.white);
             Save("frame", 16, 16, 3, (x, y, w, h) =>
             {
                 int e = Mathf.Min(Mathf.Min(x, y), Mathf.Min(w - 1 - x, h - 1 - y));
                 return e < 2 ? Color.white : Color.clear;
             });
-            Save("coin", 32, 32, 0, (x, y, w, h) =>
-            {
-                return Over(Disc(x, y, w, 15.5f, Hex("7a5a20")), Disc(x, y, w, 12.5f, Coin));
-            });
-            Save("soul", 28, 36, 0, (x, y, w, h) =>
-            {
-                float nx = (x + 0.5f - w / 2f) / (w / 2f), ny = (y + 0.5f - h / 2f) / (h / 2f);
-                float r = nx * nx + (ny > 0 ? ny * ny / 1.1f : ny * ny);
-                Color c = r > 0.62f ? Hex("4a3d6e") : Hex("b9a8de");
-                c.a = Mathf.Clamp01((1f - r) * 12f);
-                return c;
-            });
-            Save("diamond_off", 64, 64, 0, (x, y, w, h) => Diamond(x, y, w, false));
-            Save("diamond_on", 64, 64, 0, (x, y, w, h) => Diamond(x, y, w, true));
-            Save("minimap_ring", 256, 256, 0, (x, y, w, h) =>
-            {
-                float d = Vector2.Distance(new Vector2(x + 0.5f, y + 0.5f), new Vector2(128f, 128f));
-                Color c = Color.clear;
-                c = Over(c, Band(d, 119f, 127f, Plate));
-                c = Over(c, Band(d, 125.5f, 127.6f, Silver));
-                c = Over(c, Band(d, 118.5f, 120.5f, Silver));
-                return c;
-            });
+            Save("coin", 32, 32, 0, CrystalSprites.GoldGem);
+            Save("soul", 28, 36, 0, CrystalSprites.BlueGem);
+            Save("diamond_off", 64, 64, 0, (x, y, w, h) => CrystalSprites.Diamond(x, y, w, h, false));
+            Save("diamond_on", 64, 64, 0, (x, y, w, h) => CrystalSprites.Diamond(x, y, w, h, true));
+            Save("minimap_ring", 256, 256, 0, CrystalSprites.MinimapRing);
+            Save("hp_back", 440, 36, 0, CrystalSprites.HpBack);
+            Save("hp_fill", 440, 36, 0, CrystalSprites.HpFill);
+            Save("hp_frame", 440, 36, 0, CrystalSprites.HpFrame);
+            Save("hp_badge", 64, 64, 0, CrystalSprites.HpBadge);
+            Save("hp_stars", 440, 22, 0, CrystalSprites.HpStars);
+            Save("tag", 24, 24, 7, CrystalSprites.Chip);
             foreach (string old in new[] { "line_fade", "line_center", "timer_back", "shade_tl", "shade_bl", "shade_br", "shade_bc" })
                 AssetDatabase.DeleteAsset($"{SpriteDir}/{old}.png");
             AssetDatabase.Refresh();
@@ -765,10 +819,26 @@ namespace HJH.EditorTools
             return c;
         }
 
+        private static Color Slant(int x, int y, int w, int h, float slant, bool bothEnds, Color fill, float edgeWidth)
+        {
+            float px = x + 0.5f, py = y + 0.5f;
+            float inset = slant * (1f - py / h);
+            float cos = h / Mathf.Sqrt(h * h + slant * slant);
+            float left = bothEnds ? (px - inset) * cos : px;
+            float right = (w - inset - px) * cos;
+            float edge = Mathf.Min(Mathf.Min(py, h - py), Mathf.Min(left, right));
+            if (edge <= 0f)
+                return Color.clear;
+            Color c = new(fill.r, fill.g, fill.b, fill.a * Mathf.Clamp01(edge));
+            if (edgeWidth > 0f && edge < edgeWidth + 0.5f)
+                c = Over(c, new Color(Silver.r, Silver.g, Silver.b, Mathf.Clamp01(edge) * Mathf.Clamp01(edgeWidth + 0.5f - edge)));
+            return c;
+        }
+
         private static Color ChipPixel(int x, int y, int w, int h)
         {
             int e = Mathf.Min(Mathf.Min(x, y), Mathf.Min(w - 1 - x, h - 1 - y));
-            return e < 1 ? Silver : new Color(Plate.r, Plate.g, Plate.b, 0.92f);
+            return e < 1 ? SkillSilver : new Color(SkillPlate.r, SkillPlate.g, SkillPlate.b, 0.92f);
         }
 
         private static Color Ring(int x, int y, int w, float radius, float width, Color color)
@@ -813,7 +883,7 @@ namespace HJH.EditorTools
             return c;
         }
 
-        private static void Save(string name, int w, int h, int border, Func<int, int, int, int, Color> pixel)
+        private static void Save(string name, int w, int h, int border, Func<int, int, int, int, Color> pixel, int borderY = -1)
         {
             var tex = new Texture2D(w, h, TextureFormat.RGBA32, false);
             for (int y = 0; y < h; y++)
@@ -829,9 +899,25 @@ namespace HJH.EditorTools
             importer.alphaIsTransparency = true;
             importer.mipmapEnabled = false;
             importer.wrapMode = TextureWrapMode.Clamp;
-            importer.spriteBorder = new Vector4(border, border, border, border);
+            if (borderY < 0) borderY = border; importer.spriteBorder = new Vector4(border, borderY, border, borderY);
             importer.SaveAndReimport();
             Sprites[name] = AssetDatabase.LoadAssetAtPath<Sprite>(path);
+        }
+
+        private static void Facet(Image plate)
+        {
+            if (!plate.TryGetComponent(out Mask mask))
+                mask = plate.gameObject.AddComponent<Mask>();
+            mask.showMaskGraphic = true;
+            Image facet = Ensure<Image>(plate.transform, "Sod_Facet");
+            facet.sprite = S("facet");
+            facet.type = Image.Type.Tiled;
+            facet.color = Color.white;
+            facet.raycastTarget = false;
+            Stretch(facet.rectTransform, 9f);
+            facet.transform.SetAsFirstSibling();
+            Dirty(facet);
+            Dirty(plate);
         }
 
         private static Sprite S(string name)
@@ -845,43 +931,25 @@ namespace HJH.EditorTools
 
         private static void MakeFont()
         {
-            _font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontAssetPath);
-            if (_font == null)
-            {
-                Directory.CreateDirectory(FontDir);
-                if (!File.Exists(FontTtf))
-                    File.Copy(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Fonts), "NotoSerifKR-VF.ttf"), FontTtf);
-                AssetDatabase.ImportAsset(FontTtf);
-                var source = AssetDatabase.LoadAssetAtPath<Font>(FontTtf);
-                _font = TMP_FontAsset.CreateFontAsset(source, 72, 9, GlyphRenderMode.SDFAA, 2048, 2048, AtlasPopulationMode.Dynamic, true);
-                _font.name = "NotoSerifKR SDF";
-                AssetDatabase.CreateAsset(_font, FontAssetPath);
-                _font.material.name = "NotoSerifKR SDF Material";
-                AssetDatabase.AddObjectToAsset(_font.material, _font);
-                foreach (Texture2D atlas in _font.atlasTextures)
-                {
-                    atlas.name = "NotoSerifKR SDF Atlas";
-                    AssetDatabase.AddObjectToAsset(atlas, _font);
-                }
-                var fallback = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/TextMesh Pro/Resources/Fonts & Materials/Pretendard-Medium SDF.asset");
-                if (fallback != null)
-                    _font.fallbackFontAssetTable = new List<TMP_FontAsset> { fallback };
-                EditorUtility.SetDirty(_font);
-                AssetDatabase.SaveAssets();
-            }
-
-            _shadow = AssetDatabase.LoadAssetAtPath<Material>(ShadowMatPath);
+            _font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/TextMesh Pro/Resources/Fonts & Materials/Pretendard-Medium SDF.asset");
+            const string shadowPath = FontDir + "/Pretendard SDF Shadow.mat";
+            _shadow = AssetDatabase.LoadAssetAtPath<Material>(shadowPath);
             if (_shadow == null)
             {
-                _shadow = new Material(_font.material) { name = "NotoSerifKR SDF Shadow" };
+                _shadow = new Material(_font.material) { name = "Pretendard SDF Shadow" };
                 _shadow.EnableKeyword("UNDERLAY_ON");
-                _shadow.SetColor("_UnderlayColor", new Color(0f, 0f, 0f, 0.85f));
+                _shadow.SetColor("_UnderlayColor", new Color(0.01f, 0.03f, 0.08f, 0.9f));
                 _shadow.SetFloat("_UnderlayOffsetX", 0f);
-                _shadow.SetFloat("_UnderlayOffsetY", -0.5f);
-                _shadow.SetFloat("_UnderlayDilate", 0.2f);
-                _shadow.SetFloat("_UnderlaySoftness", 0.5f);
-                AssetDatabase.CreateAsset(_shadow, ShadowMatPath);
+                _shadow.SetFloat("_UnderlayOffsetY", -0.6f);
+                _shadow.SetFloat("_UnderlayDilate", 0.3f);
+                _shadow.SetFloat("_UnderlaySoftness", 0.6f);
+                AssetDatabase.CreateAsset(_shadow, shadowPath);
             }
+            _shadow.SetFloat("_UnderlayOffsetY", -0.35f);
+            _shadow.SetFloat("_UnderlayDilate", 0.05f);
+            _shadow.SetFloat("_UnderlaySoftness", 0.25f);
+            _shadow.SetColor("_UnderlayColor", new Color(0f, 0.02f, 0.06f, 0.75f));
+            EditorUtility.SetDirty(_shadow);
         }
 
         // ---------- helpers ----------

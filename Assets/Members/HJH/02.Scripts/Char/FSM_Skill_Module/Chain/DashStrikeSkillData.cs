@@ -52,6 +52,7 @@ namespace Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module.Chain
                 _direction = direction;
                 context.Dash(direction, distance / data.dashDuration, data.dashDuration, data.endSlowdown);
                 context.SetSpinEffect(data.spinEffectPrefab, true, data.strikeRadius);
+                ModelSpin.Begin(context.Transform, 1440f);
             }
 
             private int DashTickCount => _data.tickCount - 1;
@@ -83,6 +84,7 @@ namespace Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module.Chain
 
                 _landed = true;
                 _context.SetSpinEffect(_data.spinEffectPrefab, false, _data.strikeRadius);
+                ModelSpin.End(_context.Transform);
                 DamageTick();
 
                 Vector3 landing = _context.Transform.position;

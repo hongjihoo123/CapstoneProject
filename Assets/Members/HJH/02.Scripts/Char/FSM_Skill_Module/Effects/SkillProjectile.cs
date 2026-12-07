@@ -20,7 +20,12 @@ namespace Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module.Effects
             public float VisualSize;
             public GameObject TravelPrefab;
             public Color TravelColor;
+            public Action<Vector3, Vector3> Moved;
+            public FxLibrary Style;
+            public float VisualLift;
         }
+
+        private const float LiftFadeDistance = 3f;
 
         private readonly ISkillContext _context;
         private readonly Settings _settings;
@@ -63,6 +68,7 @@ namespace Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module.Effects
 
             float remaining = Mathf.Min(_settings.Speed * deltaTime, _settings.MaxDistance - _travelled);
             bool blocked = false;
+            Vector3 from = _position;
 
             while (remaining > 0.0001f && !blocked)
             {
@@ -78,7 +84,10 @@ namespace Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module.Effects
                     _onHit?.Invoke(target, point);
 
                     if (!_settings.Pierce)
+                    {
+                        _settings.Moved?.Invoke(from, point);
                         return Finish(point);
+                    }
                 }
 
                 _position = next;
@@ -86,6 +95,7 @@ namespace Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module.Effects
                 remaining -= step;
             }
 
+            _settings.Moved?.Invoke(from, _position);
             UpdateOrb();
             AttackAreaBus.Raise(AttackArea.Circle(AttackAreaKind.Skill, _position, _settings.Radius, 0.02f));
 
@@ -97,19 +107,26 @@ namespace Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module.Effects
             if (_settings.VisualSize <= 0f && _settings.TravelPrefab == null)
                 return;
 
+            Vector3 shown = Shown(_position);
             if (_orb == null)
-                _orb = _settings.TravelPrefab != null
-                    ? Fx.HoldPrefab(_settings.TravelPrefab, _position, Quaternion.LookRotation(_direction), 1f, _settings.TravelColor)
-                    : Fx.Orb(_position, _settings.Color, _settings.VisualSize);
+            {
+                using (FxLibrary.Use(_settings.Style))
+                    _orb = _settings.TravelPrefab != null
+                    ? Fx.HoldPrefab(_settings.TravelPrefab, shown, Quaternion.LookRotation(_direction), 1f, _settings.TravelColor)
+                    : Fx.Orb(shown, _settings.Color, _settings.VisualSize);
+            }
             else
-                _orb.MoveTo(_position);
+                _orb.MoveTo(shown);
         }
+
+        private Vector3 Shown(Vector3 position) =>
+            position + Vector3.up * (_settings.VisualLift * Mathf.Clamp01(1f - _travelled / LiftFadeDistance));
 
         private bool Finish(Vector3 point)
         {
             if (_orb != null)
             {
-                _orb.MoveTo(point);
+                _orb.MoveTo(Shown(point));
                 _orb.Kill();
             }
 

@@ -1,4 +1,5 @@
 using UnityEngine;
+using Assets.Members.HJH._02.Scripts.Char.Visual;
 using UnityEngine.AI;
 
 namespace Assets.Members.HJH.TEST.FireElement
@@ -86,7 +87,7 @@ namespace Assets.Members.HJH.TEST.FireElement
                 }
             }
             var ground = new Vector3(position.x, GroundY(position), position.z);
-            Spawn(small ? "FX_FireBlastMini" : "FX_FireExplosion", ground, radius, 3f);
+            SodFire.Blast(ground, radius * (small ? 0.7f : 0.6f));
         }
 
         public static void StackPop(Vector3 center) => Spawn("FX_FireStackPop", center, 1f, 2f);

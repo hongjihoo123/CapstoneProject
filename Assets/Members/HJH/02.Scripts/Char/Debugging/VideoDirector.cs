@@ -660,9 +660,9 @@ namespace Assets.Members.HJH._02.Scripts.Char.Character
             if (!aimedClose || dist > 13f)
                 return;
 
-            SkillSlotId? slot = ChooseSkill(out bool finisher);
+            SkillSlotId? slot = ChooseSkill();
             if (slot != null)
-                StartCoroutine(finisher ? Finisher(slot.Value) : Cast(slot.Value));
+                StartCoroutine(Cast(slot.Value));
         }
 
         private AbstractEnemy PickTarget(AbstractEnemy forced, Vector3 me)
@@ -740,20 +740,14 @@ namespace Assets.Members.HJH._02.Scripts.Char.Character
 
         private float _nextSkill;
 
-        private SkillSlotId? ChooseSkill(out bool finisher)
+        private SkillSlotId? ChooseSkill()
         {
-            finisher = false;
             if (Time.time < _nextSkill)
                 return null;
 
             SkillStateModule skills = _player.SkillFsm;
             ElementComboChain chain = FindFirstObjectByType<ElementComboChain>();
 
-            if (chain != null && chain.Stock.Count > 0 && !chain.IsArmed && Ready(skills, SkillSlotId.Ultimate))
-            {
-                finisher = true;
-                return Pick(SkillSlotId.Ultimate);
-            }
 
             if (chain != null && chain.TryGetNext(out ElementType next, out _, out _))
             {
@@ -789,15 +783,6 @@ namespace Assets.Members.HJH._02.Scripts.Char.Character
             return skills.GetMaxCharges(slot) > 1 ? skills.GetCharges(slot) > 0 : skills.GetCooldownRemaining(slot) <= 0f;
         }
 
-        private IEnumerator Finisher(SkillSlotId slot)
-        {
-            _casting = true;
-            Mark("finisher");
-            yield return Tap(Key.C);
-            yield return Frames(18);
-            _casting = false;
-            yield return Cast(slot);
-        }
 
         private IEnumerator Cast(SkillSlotId slot)
         {
