@@ -6,8 +6,17 @@ using UnityEngine;
 namespace Members.JJH._02_Scripts.Agents.Effects
 {
     [RequireComponent(typeof(Rigidbody))]
-    public class PoisonProjectile : PoolableMono
+    public class PoisonProjectile : PoolableMono, IBlockableProjectile
     {
+        public Vector3 Position => transform.position;
+        public Vector3 Heading => transform.forward;
+        public Transform Source => _owner != null ? _owner.transform : null;
+
+        private void OnEnable() => BlockableProjectiles.Add(this);
+        private void OnDisable() => BlockableProjectiles.Remove(this);
+
+        public void Block() => ReturnToPool();
+
         [Header("Projectile Settings")]
         [SerializeField] private float speed = 15f;
         [SerializeField] private float lifeTime = 5f;

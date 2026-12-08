@@ -122,7 +122,7 @@ namespace Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module.ElementSkill
                 }
 
                 if (_skill.blockProjectiles)
-                    BlockProjectiles();
+                    ProjectileBlock.Sweep(_cast, Inside, _skill.blockFx);
 
                 if (_left > 0f)
                     return true;
@@ -134,29 +134,10 @@ namespace Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module.ElementSkill
                 return false;
             }
 
-            private void BlockProjectiles()
-            {
-                IReadOnlyList<Projectile> active = Projectile.Active;
-                for (int i = active.Count - 1; i >= 0; i--)
-                {
-                    Projectile projectile = active[i];
-                    if (projectile == null || IsMine(projectile) || !Inside(projectile.transform.position))
-                        continue;
-
-                    Vector3 point = projectile.transform.position;
-                    projectile.Block();
-                    _cast.Play(_skill.blockFx, point, -projectile.transform.forward);
-                    Fx.Hit(point, -projectile.transform.forward, _cast.Color, false);
-                }
-            }
-
-            private bool IsMine(Projectile projectile) =>
-                projectile.Shooter is Component shooter && shooter.transform == _cast.Context.Transform;
-
             private bool Inside(Vector3 point)
             {
                 Vector3 offset = point - _center;
-                if (offset.y < -0.5f || offset.y > 3.5f)
+                if (offset.y < -0.5f || offset.y > 6f)
                     return false;
                 offset.y = 0f;
 

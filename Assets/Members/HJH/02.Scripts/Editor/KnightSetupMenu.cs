@@ -35,9 +35,9 @@ namespace Assets.Members.HJH._02.Scripts.Editor
             new() { State = "Idle", File = "Idle", Speed = 1f, Loop = true },
             new() { State = "Run", File = "Run", Speed = 1.15f, Loop = true },
             new() { State = "Dash", File = "Dash", Speed = 1.5f, Loop = true },
-            new() { State = "Attack", File = "Attack1", First = 17, Last = 43, Speed = 1.6f, ByAttackSpeed = true },
-            new() { State = "Attack2", File = "Attack2", First = 19, Last = 45, Speed = 1.6f, Mirror = true, ByAttackSpeed = true },
-            new() { State = "Attack3", File = "Attack3", First = 6, Last = 44, Speed = 1.6f, ByAttackSpeed = true },
+            new() { State = "Attack", File = "Attack1", First = 17, Last = 43, Speed = 1.37f, ByAttackSpeed = true },
+            new() { State = "Attack2", File = "Attack2", First = 19, Last = 45, Speed = 1.48f, Mirror = true, ByAttackSpeed = true },
+            new() { State = "Attack3", File = "Attack3", First = 6, Last = 44, Speed = 1.55f, ByAttackSpeed = true },
             new() { State = "Ultimate", File = "Ultimate_Leap", First = 24, Last = 52, Speed = 1.43f, FlatY = true },
             new() { State = "Spin", File = "SpinPose", First = 33, Last = 37, Speed = 0.3f, Loop = true },
             new() { State = "Hit", File = "Hit", First = 0, Last = 24, Speed = 1.5f },
@@ -79,7 +79,7 @@ namespace Assets.Members.HJH._02.Scripts.Editor
                 AnimatorController controller = BuildController(log);
                 GameObject prefab = BuildPrefab(log);
                 float scale = Assign(prefab, controller, log);
-                RenderPreview(prefab, controller, scale, log);
+                RenderPreview(prefab, controller, scale);
                 log.AppendLine("DONE");
             }
             catch (System.Exception e)
@@ -142,7 +142,7 @@ namespace Assets.Members.HJH._02.Scripts.Editor
             AssetDatabase.DeleteAsset(ControllerPath);
             AnimatorController controller = AnimatorController.CreateAnimatorControllerAtPath(ControllerPath);
             controller.AddParameter(new AnimatorControllerParameter
-                { name = "AttackSpeed", type = AnimatorControllerParameterType.Float, defaultFloat = 1f });
+                { name = "SwingSpeed", type = AnimatorControllerParameterType.Float, defaultFloat = 1f });
             AnimatorStateMachine machine = controller.layers[0].stateMachine;
 
             for (int i = 0; i < Clips.Length; i++)
@@ -152,7 +152,7 @@ namespace Assets.Members.HJH._02.Scripts.Editor
                 state.speed = Clips[i].Speed;
                 state.speedParameterActive = Clips[i].ByAttackSpeed;
                 if (Clips[i].ByAttackSpeed)
-                    state.speedParameter = "AttackSpeed";
+                    state.speedParameter = "SwingSpeed";
                 if (Clips[i].State == "Idle")
                     machine.defaultState = state;
                 log.AppendLine($"state {Clips[i].State} length={motions[i].length:0.00} human={motions[i].isHumanMotion}");
@@ -283,13 +283,12 @@ namespace Assets.Members.HJH._02.Scripts.Editor
             return scale;
         }
 
-        private static void RenderPreview(GameObject prefab, RuntimeAnimatorController controller, float scale, StringBuilder log)
+        private static void RenderPreview(GameObject prefab, RuntimeAnimatorController controller, float scale)
         {
-            string[] states = { "Attack", "Run+Attack!", "Run+Attack", "Run@-1,0+Attack",
-                "Attack2", "Run+Attack2!", "Run+Attack2", "Run@-1,0+Attack2",
-                "Attack3", "Run+Attack3!", "Run+Attack3", "Run@-1,0+Attack3" };
+            string[] attacks = { "Attack", "Attack2", "Attack3" };
+            float[] times = { 0.15f, 0.35f, 0.5f, 0.75f };
             const int size = 384;
-            var sheet = new Texture2D(size * 4, size * 3, TextureFormat.RGBA32, false);
+            var sheet = new Texture2D(size * 4, size * 6, TextureFormat.RGBA32, false);
             var preview = new PreviewRenderUtility();
             try
             {
@@ -310,32 +309,22 @@ namespace Assets.Members.HJH._02.Scripts.Editor
                 animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
 
                 Quaternion view = Quaternion.Euler(35f, 160f, 0f);
-                preview.camera.transform.SetPositionAndRotation(new Vector3(0f, 1.3f, 0f) - view * Vector3.forward * 11f, view);
+                preview.camera.transform.SetPositionAndRotation(new Vector3(0f, 1.3f, 0f) - view * Vector3.forward * 9f, view);
 
-                for (int i = 0; i < states.Length; i++)
+                for (int i = 0; i < attacks.Length * 2 * times.Length; i++)
                 {
+                    string attack = attacks[i / (2 * times.Length)];
+                    bool raw = i / times.Length % 2 == 0;
+                    float time = times[i % times.Length];
                     animator.Rebind();
-                    string[] layered = states[i].TrimEnd('!').Split('+');
-                    string[] move = layered[0].Split('@', ',');
-                    if (move.Length > 1)
-                    {
-                        animator.SetFloat("MoveX", float.Parse(move[1]));
-                        animator.SetFloat("MoveY", float.Parse(move[2]));
-                    }
-                    animator.Play(move[0], 0, 0.45f);
-                    animator.SetLayerWeight(1, layered.Length > 1 ? 1f : 0f);
-                    if (layered.Length > 1)
-                        animator.Play(layered[1], 1, 0.45f);
+                    animator.Play(attack, 0, time);
+                    animator.Play(attack, 1, time);
+                    animator.SetLayerWeight(1, 1f);
                     animator.Update(0f);
 
                     var torso = new TorsoMatch();
-                    if (layered.Length > 1 && !states[i].EndsWith("!"))
-                    {
-                        Transform spine = animator.GetBoneTransform(HumanBodyBones.Spine);
-                        Quaternion before = spine.rotation;
+                    if (!raw)
                         torso.Apply(animator, 1);
-                        log.AppendLine($"torso {states[i]} turned={Quaternion.Angle(before, spine.rotation):0}");
-                    }
                     torso.Dispose();
 
                     SkinnedMeshRenderer skin = instance.GetComponentInChildren<SkinnedMeshRenderer>(true);
@@ -358,7 +347,7 @@ namespace Assets.Members.HJH._02.Scripts.Editor
                     var cell = new RenderTexture(size, size, 0);
                     Graphics.Blit(shot, cell);
                     RenderTexture.active = cell;
-                    sheet.ReadPixels(new Rect(0, 0, size, size), i % 4 * size, (2 - i / 4) * size);
+                    sheet.ReadPixels(new Rect(0, 0, size, size), i % 4 * size, (5 - i / 4) * size);
                     RenderTexture.active = null;
                     cell.Release();
                     Object.DestroyImmediate(cell);

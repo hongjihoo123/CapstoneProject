@@ -4,8 +4,21 @@ using UnityEngine;
 namespace Members.JJH._02_Scripts.Agents.Enemies.SkillSystem.Skills.DamageProjectiles
 {
     [RequireComponent(typeof(Rigidbody))]
-    public class BossDamageProjectile : MonoBehaviour
+    public class BossDamageProjectile : MonoBehaviour, IBlockableProjectile
     {
+        public Vector3 Position => transform.position;
+        public Vector3 Heading => _rigidbody.linearVelocity.normalized;
+        public Transform Source => _owner != null ? _owner.transform : null;
+
+        private void OnEnable() => BlockableProjectiles.Add(this);
+        private void OnDisable() => BlockableProjectiles.Remove(this);
+
+        public void Block()
+        {
+            _initialized = false;
+            Destroy(gameObject);
+        }
+
         [SerializeField] private float lifeTime = 5f;
 
         private Rigidbody _rigidbody;

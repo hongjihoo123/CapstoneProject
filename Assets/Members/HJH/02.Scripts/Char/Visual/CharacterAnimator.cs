@@ -22,6 +22,7 @@ namespace Assets.Members.HJH._02.Scripts.Char.Visual
         private static readonly int Hit = Animator.StringToHash("Hit");
         private static readonly int Dead = Animator.StringToHash("Dead");
         private static readonly int AttackSpeed = Animator.StringToHash("AttackSpeed");
+        private static readonly int SwingSpeed = Animator.StringToHash("SwingSpeed");
         private static readonly int MoveX = Animator.StringToHash("MoveX");
         private static readonly int MoveY = Animator.StringToHash("MoveY");
         private const string UpperLayerName = "Upper";
@@ -36,6 +37,7 @@ namespace Assets.Members.HJH._02.Scripts.Char.Visual
 
         [SerializeField, Tooltip("쏘고 나서 이 시간 동안은 견착 자세 유지")] private float shootHold = 0.8f;
         [SerializeField] private float fade = 0.08f;
+        [SerializeField] private float comboFade = 0.18f;
         [SerializeField, Tooltip("이 속도보다 빠르게 움직이면 Run")] private float runSpeed = 0.2f;
         [SerializeField, Tooltip("이동 방향(MoveX/MoveY) 바뀔 때 부드럽게 따라가는 시간")] private float moveDirDamp = 0.1f;
 
@@ -71,6 +73,7 @@ namespace Assets.Members.HJH._02.Scripts.Char.Visual
         private RuntimeAnimatorController _checkedController;
         private bool _hasAttackSpeed;
         private bool _hasMoveDir;
+        private bool _hasSwingSpeed;
 
         private void Awake()
         {
@@ -167,6 +170,8 @@ namespace Assets.Members.HJH._02.Scripts.Char.Visual
 
             if (_hasAttackSpeed)
                 animator.SetFloat(AttackSpeed, CurrentAttackSpeed());
+            if (_hasSwingSpeed)
+                animator.SetFloat(SwingSpeed, CurrentAttackSpeed() * SwingPace.Of(animator, Mathf.Max(0, _upper.Layer)));
             if (_hasMoveDir)
                 UpdateMoveDir(animator);
 
@@ -242,6 +247,8 @@ namespace Assets.Members.HJH._02.Scripts.Char.Visual
             return _upper.OneShot && _upper.Playing != Hit && !Finished(animator, _upper.Layer);
         }
 
+        private static bool IsSwing(int state) => state == Attack || state == Attack2 || state == Attack3;
+
         private bool IsCast(int state) => state == Skill || _startAt.ContainsKey(state);
 
         private void UpdateCastLayer(Animator animator, bool requested)
@@ -303,6 +310,7 @@ namespace Assets.Members.HJH._02.Scripts.Char.Visual
             _swingCombo = false;
             _hasAttackSpeed = HasFloat(animator, AttackSpeed);
             _hasMoveDir = HasFloat(animator, MoveX) && HasFloat(animator, MoveY);
+            _hasSwingSpeed = HasFloat(animator, SwingSpeed);
             _upper.Layer = animator.GetLayerIndex(UpperLayerName);
             _cast.Layer = animator.GetLayerIndex(CastLayerName);
             _base.Reset();
@@ -407,7 +415,8 @@ namespace Assets.Members.HJH._02.Scripts.Char.Visual
             float offset = track == _base || oneShot ? 0f : BaseTimeIn(animator, state);
             if (oneShot && _startAt.TryGetValue(state, out float startAt))
                 offset = startAt;
-            animator.CrossFadeInFixedTime(state, fade, track.Layer, offset);
+            float blend = IsSwing(track.Playing) && IsSwing(state) ? comboFade : fade;
+            animator.CrossFadeInFixedTime(state, blend, track.Layer, offset);
             track.Playing = state;
             track.OneShot = oneShot && state != Idle;
         }

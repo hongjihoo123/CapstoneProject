@@ -17,8 +17,8 @@ MonoBehaviour:
   description:
   resourceMax: 1
   reloadDuration: 1
-  attackShakeForce: 0.3
-  baseDamage: 40
+  attackShakeForce: 0.45
+  baseDamage: 43
   comboResetDelay: 0.8
   hitMask:
     serializedVersion: 2
@@ -26,10 +26,11 @@ MonoBehaviour:
   steps:
   - animId: Chain_Attack1
     damageMultiplier: 1
-    duration: 0.55
-    hitStart: 0.15
-    hitEnd: 0.35
-    inputBufferStart: 0.3
+    duration: 0.75
+    hitStart: 0.28
+    hitEnd: 0.44
+    inputBufferStart: 0.2
+    chainAt: 0.55
     moveSpeedMultiplier: 0.8
     hitCenter: {x: 0, y: 0, z: 1.82}
     hitSize: {x: 4.42, y: 2, z: 4.16}
@@ -47,10 +48,11 @@ MonoBehaviour:
       faceCamera: 0
   - animId: Chain_Attack2
     damageMultiplier: 1
-    duration: 0.55
-    hitStart: 0.15
-    hitEnd: 0.35
-    inputBufferStart: 0.3
+    duration: 0.75
+    hitStart: 0.32
+    hitEnd: 0.46
+    inputBufferStart: 0.2
+    chainAt: 0.56
     moveSpeedMultiplier: 0.8
     hitCenter: {x: 0, y: 0, z: 1.82}
     hitSize: {x: 4.42, y: 2, z: 4.16}
@@ -68,10 +70,11 @@ MonoBehaviour:
       faceCamera: 0
   - animId: Chain_Attack3
     damageMultiplier: 2
-    duration: 0.8
-    hitStart: 0.3
-    hitEnd: 0.5
-    inputBufferStart: 0.8
+    duration: 1.1
+    hitStart: 0.52
+    hitEnd: 0.68
+    inputBufferStart: 0.7
+    chainAt: 0.95
     moveSpeedMultiplier: 0.55
     hitCenter: {x: 0, y: 0, z: 1.82}
     hitSize: {x: 5.46, y: 2.2, z: 5.2}

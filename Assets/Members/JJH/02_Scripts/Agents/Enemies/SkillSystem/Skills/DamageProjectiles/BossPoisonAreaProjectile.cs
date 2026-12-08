@@ -1,11 +1,25 @@
 ﻿using Assets.Members.HJH._02.Scripts.Char.Audio;
+using RobotWeapons;
 using UnityEngine;
 
 namespace Members.JJH._02_Scripts.Agents.Enemies.SkillSystem.Skills.DamageProjectiles
 {
     [RequireComponent(typeof(Rigidbody))]
-    public class BossPoisonAreaProjectile : MonoBehaviour
+    public class BossPoisonAreaProjectile : MonoBehaviour, IBlockableProjectile
     {
+        public Vector3 Position => transform.position;
+        public Vector3 Heading => _isArc ? (_arcTarget - _arcStart).normalized : _rigidbody.linearVelocity.normalized;
+        public Transform Source => _owner != null ? _owner.transform : null;
+
+        private void OnEnable() => BlockableProjectiles.Add(this);
+        private void OnDisable() => BlockableProjectiles.Remove(this);
+
+        public void Block()
+        {
+            _hasHit = true;
+            Destroy(gameObject);
+        }
+
         [SerializeField] private BossPoisonAreaProjectile projectilePrefab;
         [SerializeField] private float lifeTime = 5f;
         [field: SerializeField] public SoundCue sound { get; private set; }
