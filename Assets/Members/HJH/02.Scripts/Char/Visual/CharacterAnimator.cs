@@ -59,9 +59,11 @@ namespace Assets.Members.HJH._02.Scripts.Char.Visual
         private readonly Track _base = new() { Layer = 0 };
         private readonly Track _upper = new() { Layer = -1 };
         private readonly Track _cast = new() { Layer = -1 };
+        private readonly TorsoMatch _torso = new();
         private bool _castFresh;
         private bool _attackRequested;
         private int _comboStep;
+        private bool _swingCombo;
         private bool _passiveShotRequested;
         private bool _hitRequested;
         private bool _dead;
@@ -81,12 +83,14 @@ namespace Assets.Members.HJH._02.Scripts.Char.Visual
             {
                 _attackRequested = true;
                 _comboStep = swing.Step;
+                _swingCombo = true;
             };
         }
 
         private void OnDisable()
         {
             _weapon.Clear();
+            _torso.Dispose();
             BindGun(null);
             BindSkills(null);
         }
@@ -194,7 +198,9 @@ namespace Assets.Members.HJH._02.Scripts.Char.Visual
             int body = action != 0 && !upperAttack ? action : locomotion;
             bool oneShotBody = body != locomotion;
             if (body == Attack)
-                body = ComboState(animator);
+                body = ComboState(animator, 0);
+            else if (!oneShotBody && locomotion == Idle && _swingCombo && SwingingOnUpper(animator, action))
+                body = ComboState(animator, 0);
             Drive(animator, _base, body, oneShotBody);
 
             if (_upper.Layer < 0)
@@ -202,6 +208,9 @@ namespace Assets.Members.HJH._02.Scripts.Char.Visual
                 Hold = HoldFor(locomotion, _base.OneShot);
                 return;
             }
+
+            if (_swingCombo)
+                _torso.Apply(animator, _upper.Layer);
 
             bool fullBody = _base.OneShot;
             float weight = animator.GetLayerWeight(_upper.Layer);
@@ -213,14 +222,24 @@ namespace Assets.Members.HJH._02.Scripts.Char.Visual
                 Hold = GunHold.None;
                 return;
             }
-            Drive(animator, _upper, upperAttack ? action : locomotion, upperAttack);
+            int upperWanted = !upperAttack ? locomotion : action == Attack ? ComboState(animator, _upper.Layer) : action;
+            Drive(animator, _upper, upperWanted, upperAttack);
             Hold = HoldFor(locomotion, false);
         }
 
-        private int ComboState(Animator animator)
+        private int ComboState(Animator animator, int layer)
         {
             int state = _comboStep switch { 1 => Attack2, 2 => Attack3, _ => Attack };
-            return animator.HasState(0, state) ? state : Attack;
+            return animator.HasState(layer, state) ? state : Attack;
+        }
+
+        private bool SwingingOnUpper(Animator animator, int action)
+        {
+            if (_upper.Layer < 0)
+                return false;
+            if (action == Attack)
+                return true;
+            return _upper.OneShot && _upper.Playing != Hit && !Finished(animator, _upper.Layer);
         }
 
         private bool IsCast(int state) => state == Skill || _startAt.ContainsKey(state);
@@ -281,6 +300,7 @@ namespace Assets.Members.HJH._02.Scripts.Char.Visual
         private void CheckController(Animator animator)
         {
             _checkedController = animator.runtimeAnimatorController;
+            _swingCombo = false;
             _hasAttackSpeed = HasFloat(animator, AttackSpeed);
             _hasMoveDir = HasFloat(animator, MoveX) && HasFloat(animator, MoveY);
             _upper.Layer = animator.GetLayerIndex(UpperLayerName);

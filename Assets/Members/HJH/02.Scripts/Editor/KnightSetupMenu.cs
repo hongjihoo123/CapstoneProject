@@ -1,3 +1,4 @@
+using Assets.Members.HJH._02.Scripts.Char.Visual;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -18,6 +19,8 @@ namespace Assets.Members.HJH._02.Scripts.Editor
         private const string LogPath = "Captures/_knight_setup_log.txt";
         private const string PreviewPath = "Captures/knight_preview.png";
         private const float WorldHeight = 2.85f;
+        private const float AxeScale = 1.6f;
+        private const string MaskPath = Folder + "/Knight_Upper.mask";
 
         private struct Clip
         {
@@ -39,6 +42,13 @@ namespace Assets.Members.HJH._02.Scripts.Editor
             new() { State = "Spin", File = "SpinPose", First = 33, Last = 37, Speed = 0.3f, Loop = true },
             new() { State = "Hit", File = "Hit", First = 0, Last = 24, Speed = 1.5f },
             new() { State = "Dead", File = "Dead", Speed = 1f },
+        };
+
+        private static readonly (string Name, float X, float Y, float TimeScale)[] Strafes =
+        {
+            ("RunBack", 0f, -1f, 1f),
+            ("WalkLeft", -1f, 0f, 1.7f),
+            ("WalkRight", 1f, 0f, 1.7f),
         };
 
         [InitializeOnLoadMethod]
@@ -69,7 +79,7 @@ namespace Assets.Members.HJH._02.Scripts.Editor
                 AnimatorController controller = BuildController(log);
                 GameObject prefab = BuildPrefab(log);
                 float scale = Assign(prefab, controller, log);
-                RenderPreview(prefab, controller, scale);
+                RenderPreview(prefab, controller, scale, log);
                 log.AppendLine("DONE");
             }
             catch (System.Exception e)
@@ -148,12 +158,75 @@ namespace Assets.Members.HJH._02.Scripts.Editor
                 log.AppendLine($"state {Clips[i].State} length={motions[i].length:0.00} human={motions[i].isHumanMotion}");
             }
 
+            AddMoveTree(controller, motions.First(m => m.name == "Knight_Run"), log);
             machine.AddState("WeaponSkill").motion = motions.First(m => m.name == "Knight_Spin");
             AnimatorState cast = machine.AddState("Skill");
             cast.motion = motions.First(m => m.name == "Knight_Attack3");
             cast.speed = 1.8f;
+            AddUpperLayer(controller);
             AssetDatabase.SaveAssets();
             return controller;
+        }
+
+        private static void AddMoveTree(AnimatorController controller, AnimationClip forward, StringBuilder log)
+        {
+            controller.AddParameter("MoveX", AnimatorControllerParameterType.Float);
+            controller.AddParameter(new AnimatorControllerParameter
+                { name = "MoveY", type = AnimatorControllerParameterType.Float, defaultFloat = 1f });
+            var tree = new BlendTree
+            {
+                name = "Move", blendType = BlendTreeType.SimpleDirectional2D,
+                blendParameter = "MoveX", blendParameterY = "MoveY", hideFlags = HideFlags.HideInHierarchy
+            };
+            AssetDatabase.AddObjectToAsset(tree, controller);
+            tree.AddChild(forward, new Vector2(0f, 1f));
+            foreach (var strafe in Strafes)
+            {
+                AnimationClip motion = ImportClip(new Clip { State = strafe.Name, File = strafe.Name, Loop = true });
+                tree.AddChild(motion, new Vector2(strafe.X, strafe.Y));
+                log.AppendLine($"move {strafe.Name} length={motion.length:0.00} human={motion.isHumanMotion}");
+            }
+            ChildMotion[] children = tree.children;
+            for (int i = 0; i < Strafes.Length; i++)
+                children[i + 1].timeScale = Strafes[i].TimeScale;
+            tree.children = children;
+            controller.layers[0].stateMachine.states.First(s => s.state.name == "Run").state.motion = tree;
+        }
+
+        private static void AddUpperLayer(AnimatorController controller)
+        {
+            var mask = AssetDatabase.LoadAssetAtPath<AvatarMask>(MaskPath);
+            if (mask == null)
+            {
+                mask = new AvatarMask();
+                AssetDatabase.CreateAsset(mask, MaskPath);
+            }
+            for (var part = AvatarMaskBodyPart.Root; part < AvatarMaskBodyPart.LastBodyPart; part++)
+                mask.SetHumanoidBodyPartActive(part, part is AvatarMaskBodyPart.Body or AvatarMaskBodyPart.Head
+                    or AvatarMaskBodyPart.LeftArm or AvatarMaskBodyPart.RightArm
+                    or AvatarMaskBodyPart.LeftFingers or AvatarMaskBodyPart.RightFingers);
+            EditorUtility.SetDirty(mask);
+
+            controller.AddLayer("Upper");
+            AnimatorControllerLayer[] layers = controller.layers;
+            layers[1].avatarMask = mask;
+            layers[1].defaultWeight = 1f;
+            controller.layers = layers;
+
+            AnimatorStateMachine upper = layers[1].stateMachine;
+            foreach (ChildAnimatorState child in layers[0].stateMachine.states)
+            {
+                AnimatorState source = child.state;
+                if (source.name is not ("Idle" or "Run" or "Attack" or "Attack2" or "Attack3" or "Hit"))
+                    continue;
+                AnimatorState state = upper.AddState(source.name);
+                state.motion = source.motion;
+                state.speed = source.speed;
+                state.speedParameterActive = source.speedParameterActive;
+                state.speedParameter = source.speedParameter;
+                if (source.name == "Idle")
+                    upper.defaultState = state;
+            }
         }
 
         private static Material ToonMaterial(string name)
@@ -179,6 +252,8 @@ namespace Assets.Members.HJH._02.Scripts.Editor
             {
                 Material material = renderer.name.StartsWith("Axe") ? axe : body;
                 renderer.sharedMaterials = Enumerable.Repeat(material, renderer.sharedMaterials.Length).ToArray();
+                if (renderer.name.StartsWith("Axe"))
+                    renderer.transform.localScale *= AxeScale;
                 log.AppendLine($"renderer {renderer.name} parent={renderer.transform.parent.name}");
             }
             GameObject prefab = PrefabUtility.SaveAsPrefabAsset(instance, PrefabPath);
@@ -208,11 +283,13 @@ namespace Assets.Members.HJH._02.Scripts.Editor
             return scale;
         }
 
-        private static void RenderPreview(GameObject prefab, RuntimeAnimatorController controller, float scale)
+        private static void RenderPreview(GameObject prefab, RuntimeAnimatorController controller, float scale, StringBuilder log)
         {
-            string[] states = { "Idle", "Run", "Attack", "Attack2", "Attack3", "WeaponSkill", "Ultimate", "Dead" };
+            string[] states = { "Attack", "Run+Attack!", "Run+Attack", "Run@-1,0+Attack",
+                "Attack2", "Run+Attack2!", "Run+Attack2", "Run@-1,0+Attack2",
+                "Attack3", "Run+Attack3!", "Run+Attack3", "Run@-1,0+Attack3" };
             const int size = 384;
-            var sheet = new Texture2D(size * 4, size * 2, TextureFormat.RGBA32, false);
+            var sheet = new Texture2D(size * 4, size * 3, TextureFormat.RGBA32, false);
             var preview = new PreviewRenderUtility();
             try
             {
@@ -238,8 +315,28 @@ namespace Assets.Members.HJH._02.Scripts.Editor
                 for (int i = 0; i < states.Length; i++)
                 {
                     animator.Rebind();
-                    animator.Play(states[i], 0, states[i] == "Dead" ? 0.95f : 0.45f);
+                    string[] layered = states[i].TrimEnd('!').Split('+');
+                    string[] move = layered[0].Split('@', ',');
+                    if (move.Length > 1)
+                    {
+                        animator.SetFloat("MoveX", float.Parse(move[1]));
+                        animator.SetFloat("MoveY", float.Parse(move[2]));
+                    }
+                    animator.Play(move[0], 0, 0.45f);
+                    animator.SetLayerWeight(1, layered.Length > 1 ? 1f : 0f);
+                    if (layered.Length > 1)
+                        animator.Play(layered[1], 1, 0.45f);
                     animator.Update(0f);
+
+                    var torso = new TorsoMatch();
+                    if (layered.Length > 1 && !states[i].EndsWith("!"))
+                    {
+                        Transform spine = animator.GetBoneTransform(HumanBodyBones.Spine);
+                        Quaternion before = spine.rotation;
+                        torso.Apply(animator, 1);
+                        log.AppendLine($"torso {states[i]} turned={Quaternion.Angle(before, spine.rotation):0}");
+                    }
+                    torso.Dispose();
 
                     SkinnedMeshRenderer skin = instance.GetComponentInChildren<SkinnedMeshRenderer>(true);
                     var baked = new Mesh();
@@ -261,7 +358,7 @@ namespace Assets.Members.HJH._02.Scripts.Editor
                     var cell = new RenderTexture(size, size, 0);
                     Graphics.Blit(shot, cell);
                     RenderTexture.active = cell;
-                    sheet.ReadPixels(new Rect(0, 0, size, size), i % 4 * size, (1 - i / 4) * size);
+                    sheet.ReadPixels(new Rect(0, 0, size, size), i % 4 * size, (2 - i / 4) * size);
                     RenderTexture.active = null;
                     cell.Release();
                     Object.DestroyImmediate(cell);
