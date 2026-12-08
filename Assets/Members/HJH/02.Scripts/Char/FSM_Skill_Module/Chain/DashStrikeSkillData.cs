@@ -42,7 +42,6 @@ namespace Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module.Chain
             private int _dashTicksDone;
             private bool _landed;
             private Vector3 _direction;
-            private int _slashes;
 
             public Execution(DashStrikeSkillData data, ISkillContext context)
             {
@@ -52,6 +51,7 @@ namespace Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module.Chain
                 _direction = direction;
                 context.Dash(direction, distance / data.dashDuration, data.dashDuration, data.endSlowdown);
                 context.SetSpinEffect(data.spinEffectPrefab, true, data.strikeRadius);
+                ModelSpin.Begin(context.Transform, 1440f);
             }
 
             private int DashTickCount => _data.tickCount - 1;
@@ -83,6 +83,7 @@ namespace Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module.Chain
 
                 _landed = true;
                 _context.SetSpinEffect(_data.spinEffectPrefab, false, _data.strikeRadius);
+                ModelSpin.End(_context.Transform);
                 DamageTick();
 
                 Vector3 landing = _context.Transform.position;
@@ -95,7 +96,7 @@ namespace Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module.Chain
             private void DamageTick()
             {
                 _context.FlashRange(_data.strikeRadius, _data.rangeFlashDuration);
-                Fx.Slash(_context.Transform.position + Vector3.up * 0.9f, _direction, _data.strikeRadius, _slashes++ % 2 == 1, 0f, 2.6f);
+                Fx.Slash(_context.Transform.position + Vector3.up * 0.9f, _direction, _data.strikeRadius, false, 0f, 2.6f);
 
                 Vector3 center = _context.Transform.position + Vector3.up;
                 foreach (var target in _context.OverlapSphere(center, _data.strikeRadius))

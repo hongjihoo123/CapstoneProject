@@ -128,7 +128,11 @@ namespace Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module.Gunner
                 Vector3 position = _gun is IMuzzleSource muzzle
                     ? muzzle.CurrentMuzzle
                     : Context.Transform.position + Vector3.up + Context.AimDirection * 0.6f;
-                _glow ??= Fx.Charge(position, _data.shot.color);
+                if (_glow == null)
+                {
+                    using (GunnerFx.Style())
+                        _glow = Fx.Charge(position, GunnerFx.Volt);
+                }
                 _glow.MoveTo(position);
                 _glow.SetValue(0.35f + 0.15f * Mathf.Sin(Time.time * 10f));
             }

@@ -1,0 +1,54 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+:root{--plate:#111826;--edge:#6f8199;--ink:#eef2f5;--sub:#93a3b5;--acc:#5fcfc0}
+*{box-sizing:border-box;margin:0}
+body{width:1907px;height:1086px;overflow:hidden;position:relative;background:url(img/scene2.webp) 0 0/1907px 1086px;font-family:"Noto Serif KR",serif;color:var(--ink)}
+.dim{position:absolute;inset:0;background:rgba(0,3,8,.72)}
+.win{position:absolute;left:173px;top:53px;width:1560px;height:980px;background:rgba(17,24,38,.97);border:1px solid var(--edge);
+ clip-path:polygon(0 0,calc(100% - 28px) 0,100% 28px,100% 100%,28px 100%,0 calc(100% - 28px))}
+.win:before{content:"";position:absolute;inset:7px;border:1px solid rgba(111,129,153,.35);clip-path:inherit;pointer-events:none}
+h1{position:absolute;left:56px;top:28px;font-size:40px;font-weight:600;letter-spacing:.04em}
+.hint{position:absolute;right:56px;top:40px;font-size:20px;color:var(--sub)}
+.rule{position:absolute;left:56px;right:56px;top:96px;height:1px;background:linear-gradient(90deg,var(--edge),rgba(111,129,153,.1))}
+.split{position:absolute;left:420px;top:120px;bottom:48px;width:1px;background:rgba(111,129,153,.3)}
+h2{font-size:24px;font-weight:600;color:var(--acc);letter-spacing:.06em;margin-bottom:18px}
+.stats{position:absolute;left:70px;top:128px;width:310px}
+.row{display:flex;justify-content:space-between;font-size:24px;padding:11px 0;border-bottom:1px solid rgba(111,129,153,.18)}
+.row span{color:var(--sub)}.row b{font-weight:600}
+.right{position:absolute;left:484px;top:124px;width:1020px}
+.combo{display:flex;align-items:center;gap:16px;padding:12px 0;border-bottom:1px solid rgba(111,129,153,.18)}
+.el{width:40px;height:40px;background-size:contain;background-repeat:no-repeat;display:inline-block}
+.pair{display:flex;gap:4px;width:92px}
+.cn{font-size:24px;font-weight:600;width:150px}
+.ce{font-size:22px;color:var(--sub)}.ce em{font-style:normal;color:var(--ink)}
+.items{margin-top:34px}
+.grid{display:grid;grid-template-columns:repeat(6,112px);gap:16px}
+.slot{width:112px;height:112px;background:rgba(255,255,255,.04);border:1px solid rgba(111,129,153,.45);position:relative;
+ clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px))}
+.empty{margin-top:20px;font-size:20px;color:var(--sub)}
+body.shot .tb{display:none}
+</style></head><body>
+<div class="dim"></div>
+<div class="win">
+ <h1>정보</h1><div class="hint">Ctrl  닫기</div><div class="rule"></div>
+ <div class="stats"><h2>능력치</h2>
+  <div class="row"><span>공격력</span><b>+18%</b></div>
+  <div class="row"><span>공격 속도</span><b>+26%</b></div>
+  <div class="row"><span>치명타 확률</span><b>12%</b></div>
+  <div class="row"><span>치명타 피해</span><b>150%</b></div>
+  <div class="row"><span>이동 속도</span><b>+8%</b></div>
+  <div class="row"><span>쿨타임 감소</span><b>10%</b></div>
+ </div>
+ <div class="split"></div>
+ <div class="right">
+  <h2>콤보 효과</h2>
+  <div class="combo"><div class="pair"><i class="el" style="background-image:url(img/Fire.png)"></i><i class="el" style="background-image:url(img/Electric.png)"></i></div><div class="cn">불-번개</div><div class="ce">공격력 <em>+18%</em>, 공격 속도 <em>+26%</em></div></div>
+  <div class="combo"><div class="pair"><i class="el" style="background-image:url(img/Water.png)"></i><i class="el" style="background-image:url(img/Water.png)"></i></div><div class="cn">물-물</div><div class="ce">쿨타임 감소 <em>10%</em></div></div>
+  <div class="combo"><div class="pair"><i class="el" style="background-image:url(img/Earth.png)"></i><i class="el" style="background-image:url(img/Water.png)"></i></div><div class="cn">땅-물</div><div class="ce">받는 피해 <em>-12%</em></div></div>
+  <div class="items"><h2>획득한 아이템</h2>
+   <div class="grid"><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div>
+   <div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div>
+   <div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div></div>
+   <div class="empty">아직 없음</div></div>
+ </div>
+</div>
+</body></html>

@@ -117,7 +117,10 @@ namespace Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module.Gunner
             private int Blast(Vector3 origin, Vector3 direction, float blastRange, ref int crits)
             {
                 Color color = _data.FxColor;
-                GunnerFx.DashBlast(origin, direction, blastRange, _data.blastAngle, color);
+                Vector3 front = Vector3.Dot(direction, _direction) > 0f
+                    ? SkillMuzzle.Of(_context)
+                    : origin + Vector3.up + direction * 0.7f;
+                GunnerFx.DashBlast(origin, front, direction, blastRange, _data.blastAngle, color);
                 AttackAreaBus.Raise(AttackArea.Cone(AttackAreaKind.Skill, origin, Quaternion.LookRotation(direction), blastRange, _data.blastAngle, 0.2f));
 
                 float halfAngle = _data.blastAngle * 0.5f;

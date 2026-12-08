@@ -374,21 +374,34 @@ namespace Assets.Members.HJH._02.Scripts.UI
             if (_tree == null)
                 return;
 
+            if (!string.IsNullOrEmpty(_selected) && !IsRevealed(_tree.FindNode(_selected)))
+                _selected = null;
+
             RefreshSoul();
             RefreshRoute();
 
             foreach (var pair in _views)
             {
                 EnchantTreeNode node = _tree.FindNode(pair.Key);
+                bool revealed = IsRevealed(node);
+                pair.Value.gameObject.SetActive(revealed);
+                if (!revealed)
+                    continue;
                 pair.Value.Show(SkillTreeProgress.Rank(_tree, node), Mathf.Max(1, node.maxRank), SkillTreeProgress.IsOpen(_tree, node), pair.Key == _selected);
                 pair.Value.ShowRoute(_route != null ? _route.OrderOf(pair.Key) : 0, pair.Key == _nextId);
             }
 
             foreach (Edge edge in _edges)
             {
-                bool on = SkillTreeProgress.Rank(_tree, _tree.FindNode(edge.parent)) > 0 && SkillTreeProgress.Rank(_tree, _tree.FindNode(edge.child)) > 0;
+                EnchantTreeNode parent = _tree.FindNode(edge.parent);
+                EnchantTreeNode child = _tree.FindNode(edge.child);
+                bool shown = IsRevealed(parent) && IsRevealed(child);
+                bool on = SkillTreeProgress.Rank(_tree, parent) > 0 && SkillTreeProgress.Rank(_tree, child) > 0;
                 foreach (Image part in edge.parts)
+                {
+                    part.gameObject.SetActive(shown);
                     part.color = on ? lineOnColor : lineColor;
+                }
             }
 
             for (int i = 0; i < _tabs.Count; i++)
@@ -424,7 +437,8 @@ namespace Assets.Members.HJH._02.Scripts.UI
             _nextId = step.nodeId;
             EnchantTreeNode node = _tree.FindNode(step.nodeId);
             bool short_ = SkillTreeProgress.Soul < node.cost;
-            routeNext.text = $"다음  <color=#E0B441>{node.tab} {node.displayName}</color>  ({node.cost} 소울{(short_ ? ", 부족" : "")})";
+            string label = IsRevealed(node) ? node.displayName : "???";
+            routeNext.text = $"다음  <color=#E0B441>{node.tab} {label}</color>  ({node.cost} 소울{(short_ ? ", 부족" : "")})";
         }
 
         private void RefreshSoul() => soulText.text = "소울  <color=#E0B441>" + SkillTreeProgress.Soul + "</color>";
@@ -484,6 +498,9 @@ namespace Assets.Members.HJH._02.Scripts.UI
                 _ => string.Empty,
             };
         }
+
+        private bool IsRevealed(EnchantTreeNode node) =>
+            node != null && (SkillTreeProgress.Rank(_tree, node) > 0 || SkillTreeProgress.IsOpen(_tree, node));
 
         private static bool IsWired(EnchantTreeNode node) => node.SkillEffects.Count > 0 || node.Effects.Count > 0;
 

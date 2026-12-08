@@ -26,6 +26,8 @@ namespace Assets.Members.HJH._02.Scripts.Char.Character
                 player.gameObject.AddComponent<CharacterAnimator>();
             if (!player.TryGetComponent(out GunHoldIK _))
                 player.gameObject.AddComponent<GunHoldIK>();
+            if (!player.TryGetComponent(out GunMuzzleTracker _))
+                player.gameObject.AddComponent<GunMuzzleTracker>();
             if (!player.TryGetComponent(out PlayerHitReaction _))
                 player.gameObject.AddComponent<PlayerHitReaction>();
             if (!player.TryGetComponent(out RobotWeapons.HitStagger _))

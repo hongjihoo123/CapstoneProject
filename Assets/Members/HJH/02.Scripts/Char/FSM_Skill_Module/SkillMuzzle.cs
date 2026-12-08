@@ -8,6 +8,15 @@ namespace Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module
         private const float BodyHeight = 1.1f;
         private const float Forward = 0.6f;
 
+        public static Vector3 Flight(ISkillContext context, Vector3 visual, out float lift)
+        {
+            Vector3 flight = visual;
+            if (context.Transform.TryGetComponent(out IWeaponOwner owner))
+                flight.y = owner.AimOrigin.position.y;
+            lift = visual.y - flight.y;
+            return flight;
+        }
+
         public static Vector3 Of(ISkillContext context)
         {
             if (context.Weapon is IMuzzleSource muzzle)

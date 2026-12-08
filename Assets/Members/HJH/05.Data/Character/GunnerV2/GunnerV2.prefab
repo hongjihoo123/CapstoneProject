@@ -1,5 +1,50 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
+--- !u!1 &9210811761038022161
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3734100634258377558}
+  - component: {fileID: 4628661558561112289}
+  m_Layer: 0
+  m_Name: GunMuzzle
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &3734100634258377558
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9210811761038022161}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0.29701823, y: 0.3052162, z: 0.812309, w: 0.39846858}
+  m_LocalPosition: {x: -12.034818, y: 22.421556, z: 20.817116}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 7692643419488677146}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &4628661558561112289
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9210811761038022161}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 141a2b11020289d4e8a34be41d1e3f0f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RobotWeapons.MuzzleSocket
+  id: Rifle
 --- !u!1001 &5456240233209504050
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -66,6 +111,14 @@ PrefabInstance:
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
-    m_AddedGameObjects: []
+    m_AddedGameObjects:
+    - targetCorrespondingSourceObject: {fileID: 2412161367050800168, guid: 76a81922b8cd04e42a1452157acaae34, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 3734100634258377558}
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 76a81922b8cd04e42a1452157acaae34, type: 3}
+--- !u!4 &7692643419488677146 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 2412161367050800168, guid: 76a81922b8cd04e42a1452157acaae34, type: 3}
+  m_PrefabInstance: {fileID: 5456240233209504050}
+  m_PrefabAsset: {fileID: 0}

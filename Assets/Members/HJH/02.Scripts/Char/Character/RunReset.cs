@@ -15,6 +15,7 @@ namespace Assets.Members.HJH._02.Scripts.Char.Character
             RunStats.Reset();
             RunSoul.Reset();
             RunHealth.Reset();
+            Assets.Members.HJH._02.Scripts.SkillSwap.RunLoadout.Clear();
 
             MapUI map = Object.FindFirstObjectByType<MapUI>(FindObjectsInactive.Include);
             if (map != null)

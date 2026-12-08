@@ -82,7 +82,7 @@ namespace Assets.Members.HJH._02.Scripts.UI
             if (progressText == null)
                 return;
 
-            if (!_hud.TryGetUltimateProgress(out int crits, out int need, out float left))
+            if (!_hud.TryGetUltimateProgress(out int crits, out int need, out float left) || crits <= 0)
             {
                 progressText.enabled = false;
                 return;

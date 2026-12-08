@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Assets.Members.HJH._02.Scripts.Char.Visual;
 using Assets.Members.HJH._02.Scripts.Element.Upgrade;
+using Members.JJH._02_Scripts.ElementsSystem;
 using RobotWeapons;
 using UnityEngine;
 
@@ -22,6 +23,26 @@ namespace Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module.ElementSkill
             _statusTime = LongestCrowdControl(skill.OnHit);
         }
 
+        public static event System.Action<ElementSkillCast, IDamageable, Vector3> TargetHit;
+
+        private void RaiseTargetHit(IDamageable target, Vector3 push)
+        {
+            if (TargetHit == null)
+                return;
+
+            foreach (System.Delegate listener in TargetHit.GetInvocationList())
+            {
+                try
+                {
+                    ((System.Action<ElementSkillCast, IDamageable, Vector3>)listener)(this, target, push);
+                }
+                catch (System.Exception e)
+                {
+                    Debug.LogException(e);
+                }
+            }
+        }
+
         public ElementSkillBase Skill { get; }
         public ISkillContext Context { get; }
         public Color Color { get; }
@@ -40,6 +61,7 @@ namespace Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module.ElementSkill
         {
             HitTint.Mark(target, Color);
             SkillEffects.Apply(Context, Skill, Skill.OnHit, target, push);
+            RaiseTargetHit(target, push);
             if (target is not Component component)
                 return;
 
@@ -135,6 +157,13 @@ namespace Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module.ElementSkill
 
         public void PlayImpact(Vector3 ground, float radius)
         {
+            if (Skill.Element == ElementType.Fire)
+            {
+                SodFire.Blast(ground, Mathf.Max(radius, 0.8f) * 0.75f);
+                Flair(() => ElementFlair.Impact(Skill.Element, ground, radius, Color));
+                return;
+            }
+
             Play(Skill.ImpactFx, ground, Vector3.forward, radius / AuthoredRadius * 1.3f);
             Flair(() => ElementFlair.Impact(Skill.Element, ground, radius, Color));
 

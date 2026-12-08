@@ -1,4 +1,5 @@
 ﻿using Members.JJH._02_Scripts.Agents.Enemies.SkillSystem;
+using Members.JJH._02_Scripts.Systems.AnimatorSystem;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -25,5 +26,6 @@ namespace Members.JJH._02_Scripts.Agents.Enemies
         [field: SerializeField] public float AttackCooltime { get; private set; }
         [field: SerializeField] public float AttackDamage { get; private set; } = 10f;
         [field: SerializeField] public List<EnemySkillSO> EnemySkills { get; private set; }
+        [field: SerializeField] public AnimParamSO NormalAttackParam;
     }
 }

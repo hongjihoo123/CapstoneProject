@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using Members.JJH._02_Scripts.Map;
 using TMPro;
 using UnityEngine;
@@ -21,6 +21,9 @@ namespace Assets.Members.HJH._02.Scripts.UI
         [SerializeField, Min(0f)] private float mapWait = 0.5f;
         [SerializeField] private TMP_Text time;
         [SerializeField] private TMP_Text stage;
+        [SerializeField] private bool showHundredths;
+
+        private const string SubHex = "93A3B5";
 
         private bool _named;
 
@@ -38,8 +41,11 @@ namespace Assets.Members.HJH._02.Scripts.UI
 
             if (time == null)
                 return;
-            int total = Mathf.FloorToInt(Time.timeSinceLevelLoad);
-            time.text = $"{total / 60:00}:{total % 60:00}";
+            float now = Time.timeSinceLevelLoad;
+            int total = Mathf.FloorToInt(now);
+            time.text = showHundredths
+                ? $"{total / 60:00}:{total % 60:00}<size=45%><voffset=1.1em><color=#{SubHex}> {Mathf.FloorToInt((now - total) * 100f):00}</color></voffset></size>"
+                : $"{total / 60:00}:{total % 60:00}";
         }
 
         private void TryName(bool giveUp)

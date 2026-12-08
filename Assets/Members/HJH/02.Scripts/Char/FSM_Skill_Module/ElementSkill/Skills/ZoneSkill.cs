@@ -19,6 +19,7 @@ namespace Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module.ElementSkill
         [SerializeField, Tooltip("0 = 안에 있는 적 전부. 1 이상 = 판정마다 안에서 무작위 N명만 (번개가 떨어짐, 폭풍)")] private int strikesPerPulse;
         [SerializeField, Tooltip("무작위로 맞을 때 그 자리 터지는 범위")] private float strikeRadius = 1.2f;
         [SerializeField, Tooltip("켜면 적을 장판 중심이 아니라 나(시전자)에게서 먼 쪽으로 밂 (역풍: 내 앞에서 맞바람)")] private bool pushFromCaster;
+        [SerializeField, Tooltip("적 투사체 막기 (장막)")] private bool blockProjectiles;
         [SerializeField, Tooltip("장판 깔려 있는 동안 계속 붙어 있는 이펙트 (바닥 불길, 소용돌이 등)")] private FxSlot zoneFx = new();
 
         [Header("내가 안에 있으면 (판정마다)")]
@@ -51,6 +52,8 @@ namespace Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module.ElementSkill
             stats.Add(new SkillStat("범위", $"{radius:0.#}m"));
             stats.Add(new SkillStat("사거리", aroundSelf ? "자신 주변" : $"{range:0.#}m"));
             stats.Add(new SkillStat("유지", $"{zoneTime:0.#}초 ({interval:0.##}초마다)"));
+            if (blockProjectiles)
+                stats.Add(new SkillStat("투사체", "막음"));
         }
 
         private sealed class Zone : ISkillTimedEffect
@@ -88,6 +91,9 @@ namespace Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module.ElementSkill
                 }
                 AttackAreaBus.Raise(AttackArea.Circle(AttackAreaKind.Skill, _center, _skill.radius, 0.02f));
 
+                if (_skill.blockProjectiles)
+                    ProjectileBlock.Sweep(_cast, Inside, null);
+
                 if (_elapsed >= _nextPulse)
                 {
                     _nextPulse += Mathf.Max(0.05f, _skill.interval);
@@ -100,6 +106,15 @@ namespace Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module.ElementSkill
                 _circle?.Kill();
                 _body?.Kill();
                 return false;
+            }
+
+            private bool Inside(Vector3 point)
+            {
+                Vector3 offset = point - _center;
+                if (offset.y < -0.5f || offset.y > 6f)
+                    return false;
+                offset.y = 0f;
+                return offset.sqrMagnitude <= _skill.radius * _skill.radius;
             }
 
             private void Pulse()

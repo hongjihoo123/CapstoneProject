@@ -8,8 +8,21 @@ using UnityEngine;
 namespace Members.JJH._02_Scripts.Agents.Enemies.SkillSystem.Skills.DamageProjectiles
 {
     [RequireComponent(typeof(Rigidbody))]
-    public class BossMovingRootProjectile : PoolableMono
+    public class BossMovingRootProjectile : PoolableMono, IBlockableProjectile
     {
+        public Vector3 Position => transform.position;
+        public Vector3 Heading => _direction;
+        public Transform Source => _owner != null ? _owner.transform : null;
+
+        private void OnEnable() => BlockableProjectiles.Add(this);
+        private void OnDisable() => BlockableProjectiles.Remove(this);
+
+        public void Block()
+        {
+            _hasHit = true;
+            _poolInitializer.Push(this);
+        }
+
         [Header("Moving Root Setting")]
         [SerializeField] private float lifeTime = 5f;
         [SerializeField] private PlayParticleVfx particleVfx;

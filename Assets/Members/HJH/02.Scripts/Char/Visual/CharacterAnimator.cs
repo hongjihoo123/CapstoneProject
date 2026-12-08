@@ -13,6 +13,8 @@ namespace Assets.Members.HJH._02.Scripts.Char.Visual
         private static readonly int Run = Animator.StringToHash("Run");
         private static readonly int Dash = Animator.StringToHash("Dash");
         private static readonly int Attack = Animator.StringToHash("Attack");
+        private static readonly int Attack2 = Animator.StringToHash("Attack2");
+        private static readonly int Attack3 = Animator.StringToHash("Attack3");
         private static readonly int Skill = Animator.StringToHash("Skill");
         private static readonly int WeaponSkill = Animator.StringToHash("WeaponSkill");
         private static readonly int Ultimate = Animator.StringToHash("Ultimate");
@@ -20,6 +22,7 @@ namespace Assets.Members.HJH._02.Scripts.Char.Visual
         private static readonly int Hit = Animator.StringToHash("Hit");
         private static readonly int Dead = Animator.StringToHash("Dead");
         private static readonly int AttackSpeed = Animator.StringToHash("AttackSpeed");
+        private static readonly int SwingSpeed = Animator.StringToHash("SwingSpeed");
         private static readonly int MoveX = Animator.StringToHash("MoveX");
         private static readonly int MoveY = Animator.StringToHash("MoveY");
         private const string UpperLayerName = "Upper";
@@ -28,10 +31,13 @@ namespace Assets.Members.HJH._02.Scripts.Char.Visual
         public enum GunHold { None, Idle, Run, Shoot, Aim }
         public GunHold Hold { get; private set; }
         public bool LeftHandBusy { get; private set; }
+        public bool AimsGun => Hold is GunHold.Shoot or GunHold.Aim
+            || (_base.OneShot && (_base.Playing == WeaponSkill || _base.Playing == Ultimate || _base.Playing == PassiveShot));
         private float _lastShot = -10f;
 
         [SerializeField, Tooltip("쏘고 나서 이 시간 동안은 견착 자세 유지")] private float shootHold = 0.8f;
         [SerializeField] private float fade = 0.08f;
+        [SerializeField] private float comboFade = 0.18f;
         [SerializeField, Tooltip("이 속도보다 빠르게 움직이면 Run")] private float runSpeed = 0.2f;
         [SerializeField, Tooltip("이동 방향(MoveX/MoveY) 바뀔 때 부드럽게 따라가는 시간")] private float moveDirDamp = 0.1f;
 
@@ -55,8 +61,11 @@ namespace Assets.Members.HJH._02.Scripts.Char.Visual
         private readonly Track _base = new() { Layer = 0 };
         private readonly Track _upper = new() { Layer = -1 };
         private readonly Track _cast = new() { Layer = -1 };
+        private readonly TorsoMatch _torso = new();
         private bool _castFresh;
         private bool _attackRequested;
+        private int _comboStep;
+        private bool _swingCombo;
         private bool _passiveShotRequested;
         private bool _hitRequested;
         private bool _dead;
@@ -64,6 +73,7 @@ namespace Assets.Members.HJH._02.Scripts.Char.Visual
         private RuntimeAnimatorController _checkedController;
         private bool _hasAttackSpeed;
         private bool _hasMoveDir;
+        private bool _hasSwingSpeed;
 
         private void Awake()
         {
@@ -72,12 +82,18 @@ namespace Assets.Members.HJH._02.Scripts.Char.Visual
             _controller = GetComponent<CharacterController>();
             _weapon.ShotQueued += () => _attackRequested = true;
             _weapon.ShotFired += _ => _attackRequested |= !_weapon.WaitsForAnimation;
-            _weapon.Swung += _ => _attackRequested = true;
+            _weapon.Swung += swing =>
+            {
+                _attackRequested = true;
+                _comboStep = swing.Step;
+                _swingCombo = true;
+            };
         }
 
         private void OnDisable()
         {
             _weapon.Clear();
+            _torso.Dispose();
             BindGun(null);
             BindSkills(null);
         }
@@ -154,6 +170,8 @@ namespace Assets.Members.HJH._02.Scripts.Char.Visual
 
             if (_hasAttackSpeed)
                 animator.SetFloat(AttackSpeed, CurrentAttackSpeed());
+            if (_hasSwingSpeed)
+                animator.SetFloat(SwingSpeed, CurrentAttackSpeed() * SwingPace.Of(animator, Mathf.Max(0, _upper.Layer)));
             if (_hasMoveDir)
                 UpdateMoveDir(animator);
 
@@ -183,13 +201,21 @@ namespace Assets.Members.HJH._02.Scripts.Char.Visual
             if (upperAttack && action == Attack && _base.OneShot && _base.Playing == PassiveShot)
                 _base.OneShot = false;
             int body = action != 0 && !upperAttack ? action : locomotion;
-            Drive(animator, _base, body, body != locomotion);
+            bool oneShotBody = body != locomotion;
+            if (body == Attack)
+                body = ComboState(animator, 0);
+            else if (!oneShotBody && locomotion == Idle && _swingCombo && SwingingOnUpper(animator, action))
+                body = ComboState(animator, 0);
+            Drive(animator, _base, body, oneShotBody);
 
             if (_upper.Layer < 0)
             {
                 Hold = HoldFor(locomotion, _base.OneShot);
                 return;
             }
+
+            if (_swingCombo)
+                _torso.Apply(animator, _upper.Layer);
 
             bool fullBody = _base.OneShot;
             float weight = animator.GetLayerWeight(_upper.Layer);
@@ -201,9 +227,27 @@ namespace Assets.Members.HJH._02.Scripts.Char.Visual
                 Hold = GunHold.None;
                 return;
             }
-            Drive(animator, _upper, upperAttack ? action : locomotion, upperAttack);
+            int upperWanted = !upperAttack ? locomotion : action == Attack ? ComboState(animator, _upper.Layer) : action;
+            Drive(animator, _upper, upperWanted, upperAttack);
             Hold = HoldFor(locomotion, false);
         }
+
+        private int ComboState(Animator animator, int layer)
+        {
+            int state = _comboStep switch { 1 => Attack2, 2 => Attack3, _ => Attack };
+            return animator.HasState(layer, state) ? state : Attack;
+        }
+
+        private bool SwingingOnUpper(Animator animator, int action)
+        {
+            if (_upper.Layer < 0)
+                return false;
+            if (action == Attack)
+                return true;
+            return _upper.OneShot && _upper.Playing != Hit && !Finished(animator, _upper.Layer);
+        }
+
+        private static bool IsSwing(int state) => state == Attack || state == Attack2 || state == Attack3;
 
         private bool IsCast(int state) => state == Skill || _startAt.ContainsKey(state);
 
@@ -263,8 +307,10 @@ namespace Assets.Members.HJH._02.Scripts.Char.Visual
         private void CheckController(Animator animator)
         {
             _checkedController = animator.runtimeAnimatorController;
+            _swingCombo = false;
             _hasAttackSpeed = HasFloat(animator, AttackSpeed);
             _hasMoveDir = HasFloat(animator, MoveX) && HasFloat(animator, MoveY);
+            _hasSwingSpeed = HasFloat(animator, SwingSpeed);
             _upper.Layer = animator.GetLayerIndex(UpperLayerName);
             _cast.Layer = animator.GetLayerIndex(CastLayerName);
             _base.Reset();
@@ -369,7 +415,8 @@ namespace Assets.Members.HJH._02.Scripts.Char.Visual
             float offset = track == _base || oneShot ? 0f : BaseTimeIn(animator, state);
             if (oneShot && _startAt.TryGetValue(state, out float startAt))
                 offset = startAt;
-            animator.CrossFadeInFixedTime(state, fade, track.Layer, offset);
+            float blend = IsSwing(track.Playing) && IsSwing(state) ? comboFade : fade;
+            animator.CrossFadeInFixedTime(state, blend, track.Layer, offset);
             track.Playing = state;
             track.OneShot = oneShot && state != Idle;
         }

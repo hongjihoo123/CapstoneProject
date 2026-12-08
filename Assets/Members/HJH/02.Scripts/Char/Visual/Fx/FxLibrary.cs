@@ -50,6 +50,60 @@ namespace Assets.Members.HJH._02.Scripts.Char.Visual
         private static bool _searched;
         private static FxLibrary _override;
 
+        public const string GunnerPath = "HJH_FxLibrary_Gunner";
+
+        private static FxLibrary _gunner;
+        private static bool _gunnerSearched;
+
+        public static FxLibrary Gunner
+        {
+            get
+            {
+                if (!_gunnerSearched)
+                {
+                    _gunnerSearched = true;
+                    _gunner = Resources.Load<FxLibrary>(GunnerPath);
+                    if (_gunner == null)
+                        Debug.LogWarning($"[Fx] Resources/{GunnerPath} 가 없습니다. 건너 이펙트는 기본 라이브러리로 나옵니다.");
+                }
+                return _gunner;
+            }
+        }
+
+        public readonly struct Scope : System.IDisposable
+        {
+            private readonly FxLibrary _previous;
+            private readonly bool _active;
+
+            public Scope(FxLibrary previous, bool active)
+            {
+                _previous = previous;
+                _active = active;
+            }
+
+            public void Dispose()
+            {
+                if (_active)
+                    _override = _previous;
+            }
+        }
+
+        public static Scope UseDefault()
+        {
+            FxLibrary previous = _override;
+            _override = null;
+            return new Scope(previous, true);
+        }
+
+        public static Scope Use(FxLibrary library)
+        {
+            if (library == null)
+                return default;
+            FxLibrary previous = _override;
+            _override = library;
+            return new Scope(previous, true);
+        }
+
         public static void SetOverride(FxLibrary library) => _override = library;
 
         public static FxLibrary Override => _override;
@@ -79,6 +133,8 @@ namespace Assets.Members.HJH._02.Scripts.Char.Visual
             _loaded = null;
             _searched = false;
             _override = null;
+            _gunner = null;
+            _gunnerSearched = false;
         }
     }
 }

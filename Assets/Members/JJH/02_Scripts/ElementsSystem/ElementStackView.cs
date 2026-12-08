@@ -93,7 +93,11 @@ namespace Members.JJH._02_Scripts.ElementsSystem
         private int _filledCount;
         private Coroutine _clearRoutine;
         private Vector2 _bannerHome;
-        private bool _listOpen;
+        private const string ListHeader = "<color=#FFD54A>[Tab]</color> <color=#FFFFFF>콤보 리스트</color>";
+        private static bool _listOpen = true;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetListOpen() => _listOpen = true;
 
         private bool _hasPendingCombo;
         private string _pendingComboName;
@@ -133,7 +137,7 @@ namespace Members.JJH._02_Scripts.ElementsSystem
             SetTimer(0f);
             HideBanner();
             DrawFinisherStock();
-            SetListOpen(false);
+            SetListOpen(_listOpen);
         }
 
         private void OnDisable()
@@ -485,10 +489,45 @@ namespace Members.JJH._02_Scripts.ElementsSystem
                     }
                 }
 
+                FitRow(rowRoot, stepsRoot, source.Count);
                 _rows.Add(row);
             }
 
             listRowTemplate.gameObject.SetActive(false);
+        }
+
+        private static void FitRow(RectTransform rowRoot, Transform stepsRoot, int stepCount)
+        {
+            if (rowRoot.Find("Name") is not RectTransform nameRect
+                || !nameRect.TryGetComponent(out TextMeshProUGUI nameText)
+                || stepsRoot is not RectTransform stepsRect)
+                return;
+
+            float stepWidth = stepsRect.childCount > 0 ? ((RectTransform)stepsRect.GetChild(0)).sizeDelta.x : 30f;
+            float spacing = 0f;
+            float padLeft = 0f;
+            if (stepsRect.TryGetComponent(out HorizontalLayoutGroup group))
+            {
+                spacing = group.spacing;
+                padLeft = group.padding.left;
+            }
+
+            float stepsLeft = stepsRect.localPosition.x + stepsRect.rect.xMin + padLeft;
+            float iconsRight = stepsLeft + stepCount * stepWidth + Mathf.Max(0, stepCount - 1) * spacing;
+            float textLeft = iconsRight + 14f - rowRoot.rect.xMin;
+
+            if (!Mathf.Approximately(nameRect.anchorMin.x, nameRect.anchorMax.x))
+                nameRect.offsetMin = new Vector2(Mathf.Max(nameRect.offsetMin.x, textLeft), nameRect.offsetMin.y);
+
+            nameText.alignment = TextAlignmentOptions.MidlineLeft;
+            nameText.ForceMeshUpdate();
+            float needed = nameText.GetPreferredValues(nameText.text, nameRect.rect.width, 0f).y + 10f;
+            if (needed > rowRoot.sizeDelta.y)
+            {
+                rowRoot.sizeDelta = new Vector2(rowRoot.sizeDelta.x, needed);
+                if (rowRoot.TryGetComponent(out LayoutElement element) && element.preferredHeight > 0f)
+                    element.preferredHeight = needed;
+            }
         }
 
         private void RefreshComboList(string comboName, int progress)
@@ -551,8 +590,6 @@ namespace Members.JJH._02_Scripts.ElementsSystem
                 }
             }
 
-            if (listTitle != null)
-                listTitle.text = "콤보 리스트";
         }
 
         private bool IsComboAvailable(ListRow row)
@@ -603,11 +640,16 @@ namespace Members.JJH._02_Scripts.ElementsSystem
             if (listBody != null)
                 listBody.SetActive(open);
 
-            if (listTitle != null)
-                listTitle.gameObject.SetActive(open);
+            TextMeshProUGUI header = listClosedTab != null ? listClosedTab : listTitle;
+            if (listTitle != null && listTitle != header)
+                listTitle.gameObject.SetActive(false);
 
-            if (listClosedTab != null)
-                listClosedTab.gameObject.SetActive(!open);
+            if (header != null)
+            {
+                header.text = ListHeader;
+                header.alpha = 1f;
+                header.gameObject.SetActive(true);
+            }
         }
 
         private void Render(IReadOnlyList<ElementType> stacks)

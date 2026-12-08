@@ -1,4 +1,4 @@
-using Assets.Members.HJH._02.Scripts.Element;
+﻿using Assets.Members.HJH._02.Scripts.Element;
 using Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module;
 using DG.Tweening;
 using Members.JJH._02_Scripts.ElementsSystem;
@@ -19,6 +19,10 @@ namespace Assets.Members.HJH._02.Scripts.UI
         [SerializeField] private TMP_Text keyText;
         [SerializeField] private Image keyIcon;
         [SerializeField] private Color emptyIconColor = new Color(1f, 1f, 1f, 0.15f);
+        [SerializeField, Tooltip("끄면 테두리는 plainFrameColor 한 색, 속성 링도 숨김 (속성은 배지로만)")] private bool elementFrame = true;
+        [SerializeField] private Color plainFrameColor = new(0.8f, 0.82f, 0.85f, 0.85f);
+        [SerializeField, Tooltip("키 글자 뒤 칩. 있으면 글자 길이에 맞춰 폭을 늘림 (오른쪽 아래 기준)")] private RectTransform keyChip;
+        [SerializeField] private float keyChipPadding = 10f;
 
         [Header("부품")]
         [SerializeField, Tooltip("Everything that shakes. The slot root stays where the layout put it.")]
@@ -38,6 +42,8 @@ namespace Assets.Members.HJH._02.Scripts.UI
         private float ringSize = 1.6f;
         [SerializeField, Range(0.5f, 1f), Tooltip("How much of the frame the round slot fills (the circle art is 0.84).")]
         private float circleFraction = 0.84f;
+        [SerializeField] private bool hexShape;
+        [SerializeField, Range(0f, 1f)] private float hexRound = 0.35f;
         [SerializeField, Min(0.1f)] private float emphasisFollow = 18f;
 
         [Header("쿨타임")]
@@ -130,8 +136,15 @@ namespace Assets.Members.HJH._02.Scripts.UI
             }
 
             EnsureRing();
-            if (ring != null)
-                ring.SetIntensity(intensity, snap);
+            if (ring == null)
+                return;
+            if (!elementFrame)
+            {
+                if (ring.gameObject.activeSelf)
+                    ring.gameObject.SetActive(false);
+                return;
+            }
+            ring.SetIntensity(intensity, snap);
         }
 
         private void EnsureRing()
@@ -231,13 +244,21 @@ namespace Assets.Members.HJH._02.Scripts.UI
             _circleBox = box;
             if (TryGetComponent(out SlotIconClipper clipper))
             {
-                const int steps = 40;
+                const int steps = 60;
                 float radius = box * circleFraction * 0.5f * 0.94f;
                 var points = new Vector2[steps];
                 for (int i = 0; i < steps; i++)
                 {
                     float a = i * Mathf.PI * 2f / steps;
-                    points[i] = new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * radius;
+                    float r = radius;
+                    if (hexShape)
+                    {
+                        float apothem = radius * 0.86f;
+                        float local = Mathf.Repeat(a + Mathf.PI / 6f, Mathf.PI / 3f) - Mathf.PI / 6f;
+                        float hex = apothem / Mathf.Cos(local);
+                        r = Mathf.Lerp(hex, apothem * 1.07f, hexRound);
+                    }
+                    points[i] = new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r;
                 }
                 clipper.SetPolygon(points);
             }
@@ -404,9 +425,20 @@ namespace Assets.Members.HJH._02.Scripts.UI
 
             keyText.textWrappingMode = TextWrappingModes.NoWrap;
             keyText.enableAutoSizing = true;
-            keyText.fontSizeMin = 14f;
-            keyText.fontSizeMax = Mathf.Max(keyText.fontSizeMax, 30f);
+            keyText.fontSizeMin = Mathf.Min(keyText.fontSizeMin, keyText.fontSizeMax);
             keyText.text = label;
+            FitKeyChip();
+        }
+
+        private void FitKeyChip()
+        {
+            if (keyChip == null || keyText == null)
+                return;
+
+            float height = keyChip.sizeDelta.y;
+            float width = Mathf.Max(height, keyText.GetPreferredValues(keyText.text).x + keyChipPadding);
+            keyChip.sizeDelta = new Vector2(width, height);
+            keyText.rectTransform.sizeDelta = new Vector2(width, keyText.rectTransform.sizeDelta.y);
         }
 
         public void SetKeyIcon(Sprite sprite)
@@ -436,10 +468,10 @@ namespace Assets.Members.HJH._02.Scripts.UI
             bool hasElement = data != null && palette != null
                               && data.TryGetElement(out ElementType element) && palette.TryGet(element, out entry);
 
-            frame.color = hasElement ? entry.color : palette != null ? palette.NeutralColor : Color.gray;
+            frame.color = !elementFrame ? plainFrameColor : hasElement ? entry.color : palette != null ? palette.NeutralColor : Color.gray;
 
             ElementType ringElement = default;
-            bool hasType = data != null && data.TryGetElement(out ringElement);
+            bool hasType = elementFrame && data != null && data.TryGetElement(out ringElement);
             EnsureRing();
             if (ring != null)
             {

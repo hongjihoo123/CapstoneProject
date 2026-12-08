@@ -15,6 +15,7 @@ namespace Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module.Chain
         [SerializeField] private float spinTickInterval = 0.25f;
         [SerializeField] private float spinRadius = 3.2f;
         [SerializeField] private float spinDamagePerTick = 15f;
+        [SerializeField] private float landingStun = 1f;
         [SerializeField, Tooltip("Enemies closer than this are pushed out on landing so the player never ends up inside one.")]
         private float landingPushRadius = 1.2f;
         [SerializeField] private GameObject spinEffectPrefab;
@@ -152,6 +153,8 @@ namespace Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module.Chain
                 _context.SetScriptedPosition(landing);
                 _context.CancelDash();
                 _context.PushAway(landing, _data.landingPushRadius);
+                foreach (var target in _context.OverlapSphere(landing + Vector3.up, _data.spinRadius))
+                    RobotWeapons.CrowdControl.Of(target)?.ApplyStun(_data.landingStun);
 
                 Vector3 forward = _destination - _origin;
                 Vector3 chest = landing + Vector3.up * 0.9f;
@@ -169,6 +172,7 @@ namespace Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module.Chain
                     _spinning = true;
                     _context.FlashRange(_data.spinRadius, 0.25f);
                     _context.SetSpinEffect(_data.spinEffectPrefab, true, _data.spinRadius);
+                    ModelSpin.Begin(_context.Transform, 1080f);
                 }
                 else if (_spinning && elapsed > spinEnd)
                 {
@@ -189,13 +193,14 @@ namespace Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module.Chain
 
                 _spinning = false;
                 _context.SetSpinEffect(_data.spinEffectPrefab, false, _data.spinRadius);
+                ModelSpin.End(_context.Transform);
             }
 
             private void SpinTick()
             {
-                float yaw = _slashes * 137.5f;
+                float yaw = _slashes++ * 137.5f;
                 Vector3 direction = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward;
-                Fx.Slash(_context.Transform.position + Vector3.up * 0.9f, direction, _data.spinRadius, _slashes++ % 2 == 1, (_slashes % 3 - 1) * 20f, 3f);
+                Fx.Slash(_context.Transform.position + Vector3.up * 0.9f, direction, _data.spinRadius, false, 0f, 3f);
                 Vector3 center = _context.Transform.position + Vector3.up;
                 foreach (var target in _context.OverlapSphere(center, _data.spinRadius))
                     _context.DealDamage(target, _data.spinDamagePerTick);

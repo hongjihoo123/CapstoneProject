@@ -73,7 +73,7 @@ namespace RobotWeapons
                 if (inHitWindow)
                     CheckHits(step);
 
-                if (stepTimer >= step.duration)
+                if (stepTimer >= step.duration || queuedNext && step.chainAt > 0f && stepTimer >= step.chainAt)
                     FinishStep();
             }
             else if (nextStep > 0)

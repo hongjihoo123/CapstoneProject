@@ -16,6 +16,7 @@ namespace Assets.Members.HJH._02.Scripts.Char.Visual
         [SerializeField] private PlayerAgent player;
         [SerializeField] private Color themeColor = new(1f, 0.7f, 0.3f);
         private Color _hitColor = new(1f, 0.7f, 0.3f);
+        private static Color _surfaceColor = new(1f, 0.7f, 0.3f);
 
         [Header("Damage numbers")]
         [SerializeField] private float bigHitThreshold = 30f;
@@ -63,27 +64,6 @@ namespace Assets.Members.HJH._02.Scripts.Char.Visual
         [Header("강한 처치 (SoD식: 줌인 + 슬로모션 + 소리 펀치 → 부드럽게 복귀)")]
         [SerializeField] private StrongKillSettings strongKill = new();
 
-        [Header("연속 처치")]
-        [SerializeField, Tooltip("이 시간(실제 초) 안에 또 잡으면 연속 처치")] private float streakWindow = 2.5f;
-        [SerializeField, Tooltip("연속 처치 1회마다 더해지는 멈칫 시간")] private float streakHitStop = 0.012f;
-        [SerializeField, Tooltip("연속 처치 1회마다 더해지는 흔들림")] private float streakShake = 0.06f;
-
-        private int _streak;
-        private float _lastKillTime = -999f;
-
-        private int CountKill(Vector3 position, Color color)
-        {
-            _streak = Time.unscaledTime - _lastKillTime <= streakWindow ? _streak + 1 : 1;
-            _lastKillTime = Time.unscaledTime;
-            if (_streak < 2)
-                return _streak;
-
-            Fx.PopText(position + Vector3.up * 2.4f, $"{_streak} 연속 처치", Color.Lerp(Color.white, color, 0.6f),
-                1.1f + 0.1f * Mathf.Min(_streak, 6));
-            if (SoundManager.Library != null)
-                SoundManager.Play(SoundManager.Library.weakpointHit, position, 0.7f, 0.8f + 0.08f * Mathf.Min(_streak, 8));
-            return _streak;
-        }
 
         private readonly WeaponVisualTracker _weapon = new();
         private CharacterSwitcher _switcher;
@@ -100,6 +80,7 @@ namespace Assets.Members.HJH._02.Scripts.Char.Visual
             if (player == null)
                 player = GetComponent<PlayerAgent>();
             _hitColor = themeColor;
+            _surfaceColor = themeColor;
 
             _lastPosition = transform.position;
         }
@@ -248,7 +229,6 @@ namespace Assets.Members.HJH._02.Scripts.Char.Visual
                 if (_killBurst && !bossFx)
                     Fx.Explosion(target.position, strong ? 2.2f : 1.6f, sparkColor, strong ? 1.6f : 1.3f);
 
-                int streak = CountKill(target.position, sparkColor);
                 AbstractEnemy enemy = component.GetComponentInParent<AbstractEnemy>();
                 if (enemy != null && enemy is not BossEnemy)
                     EnemyDeathFx.Play(enemy, transform, direction, sparkColor);
@@ -256,7 +236,7 @@ namespace Assets.Members.HJH._02.Scripts.Char.Visual
                 if (strong)
                     PlayStrongKill(target.position, impact, sparkColor);
                 else
-                    HitFeel.Play(killHitStop + Mathf.Min(streak - 1, 4) * streakHitStop, killShake + Mathf.Min(streak - 1, 4) * streakShake);
+                    HitFeel.Play(killHitStop, killShake);
             }
             else if (strong)
             {
@@ -407,10 +387,21 @@ namespace Assets.Members.HJH._02.Scripts.Char.Visual
             Fx.Spawn(_flarePrefab, point, facing, scale, color);
         }
 
+        public static void SurfaceImpact(Vector3 point, Vector3 incoming, float scale = 1f)
+        {
+            if (incoming.sqrMagnitude < 0.0001f)
+                return;
+            Vector3 back = -incoming.normalized;
+            using (FxLibrary.UseDefault())
+                Fx.Hit(point, back, _surfaceColor, false);
+            SpawnFlare(point, back, _surfaceColor, 0.7f * scale);
+        }
+
         private void HandleShot(ShotVisual shot)
         {
             Vector3 direction = shot.End - shot.Start;
-            GunnerFx.Shot(shot.Start, direction, shot.Color, shot.Empowered);
+            using FxLibrary.Scope style = GunnerFx.Style();
+            GunnerFx.Shot(shot.Start, direction, shot.Color, shot.Empowered, player != null ? player.transform : null);
             if (SoundManager.Library != null)
                 SoundManager.Play(shot.Empowered ? SoundManager.Library.empoweredShot : SoundManager.Library.shot, shot.Start);
 
@@ -420,12 +411,10 @@ namespace Assets.Members.HJH._02.Scripts.Char.Visual
                 Fx.Tracer(shot.Start, shot.End, GunnerFx.Hot(shot.Color, 0.8f), shot.Empowered ? 0.1f : 0.04f, shot.Empowered ? 0.08f : 0.045f);
                 if (!shot.Hit)
                 {
-                    Fx.ProjectileImpact(shot.End, direction, shot.Color, 0.4f, false);
                     if (shot.Blocked && direction.sqrMagnitude > 0.0001f)
                     {
-                        Vector3 back = -direction.normalized;
-                        Fx.Hit(shot.End, back, GunnerFx.Hot(shot.Color, 0.4f), shot.Empowered);
-                        GunnerFx.Flash(shot.End + back * 0.2f, shot.Color, shot.Empowered ? 3.5f : 1.6f, 2.2f, 0.06f);
+                        SurfaceImpact(shot.End, direction, shot.Empowered ? 1.4f : 1f);
+                        GunnerFx.Flash(shot.End - direction.normalized * 0.2f, GunnerFx.Fire, shot.Empowered ? 3.5f : 1.6f, 2.2f, 0.06f);
                     }
                 }
             }
@@ -461,7 +450,8 @@ namespace Assets.Members.HJH._02.Scripts.Char.Visual
                     return true;
 
                 _orb.Kill();
-                Fx.ProjectileImpact(_projectile.Position, _projectile.Direction, _projectile.Color, _projectile.Size, _projectile.Hit);
+                if (!_projectile.Hit)
+                    SurfaceImpact(_projectile.Position, _projectile.Direction, Mathf.Max(0.8f, _projectile.Size * 2f));
                 return false;
             }
         }
@@ -533,6 +523,7 @@ namespace Assets.Members.HJH._02.Scripts.Char.Visual
         {
             themeColor = character.ThemeColor;
             _hitColor = character.HitColor;
+            _surfaceColor = character.HitColor;
             _hitParticles = character.HitParticles;
             _killBurst = character.KillBurst;
             _dashTrail?.SetTint(themeColor);

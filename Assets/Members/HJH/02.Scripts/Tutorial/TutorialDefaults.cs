@@ -57,11 +57,7 @@ namespace Assets.Members.HJH._02.Scripts.Tutorial
             ComboStep combo = Step<ComboStep>();
             combo.Configure("콤보", "", pauseTime: false);
             combo.Prefer(1, RecommendedCombo);
-            combo.SetTarget(targetPrefab);
 
-            FinisherStep finisher = Step<FinisherStep>();
-            finisher.Configure("피니시", "", pauseTime: false);
-            finisher.SetTarget(targetPrefab);
 
             TargetWaveStep wave = Step<TargetWaveStep>();
             wave.Configure("실전", "", pauseTime: false).Goal("더미 4개 부수기");
@@ -78,7 +74,6 @@ namespace Assets.Members.HJH._02.Scripts.Tutorial
                 Step<SkillStatueStep>().Configure("스킬 석상", "", pauseTime: false),
                 bind,
                 combo,
-                finisher,
                 wave,
                 Step<HealStep>().Configure("회복", "", pauseTime: false).Goal("회복 석상 {F}, 1골드당 체력 1"),
                 Step<InfoStep>().Configure("훈련 완료", "", pauseTime: false, resumeHint: "{Confirm} 메인 화면으로"));

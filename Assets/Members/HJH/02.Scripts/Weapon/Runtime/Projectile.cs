@@ -3,7 +3,7 @@ namespace RobotWeapons
 {
     [RequireComponent(typeof(Collider))]
     [RequireComponent(typeof(Rigidbody))]
-    public class Projectile : MonoBehaviour
+    public class Projectile : MonoBehaviour, IBlockableProjectile
     {
         [SerializeField] private float lifeTime = 5f;
         [SerializeField] private GameObject defaultHitEffectPrefab;
@@ -18,12 +18,12 @@ namespace RobotWeapons
 
         private static readonly RaycastHit[] HitBuffer = new RaycastHit[16];
 
-        private static readonly System.Collections.Generic.List<Projectile> ActiveList = new();
-        public static System.Collections.Generic.IReadOnlyList<Projectile> Active => ActiveList;
-        public IWeaponOwner Shooter => shooter;
+        public Vector3 Position => transform.position;
+        public Vector3 Heading => transform.forward;
+        public Transform Source => shooter is Component component ? component.transform : null;
 
-        private void OnEnable() => ActiveList.Add(this);
-        private void OnDisable() => ActiveList.Remove(this);
+        private void OnEnable() => BlockableProjectiles.Add(this);
+        private void OnDisable() => BlockableProjectiles.Remove(this);
 
         public void Block()
         {

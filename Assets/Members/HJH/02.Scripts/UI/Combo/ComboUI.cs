@@ -50,12 +50,6 @@ namespace Assets.Members.HJH._02.Scripts.UI
         [SerializeField] private CanvasGroup gaugeGroup;
         [SerializeField] private Image gaugeFill;
 
-        [Header("피니시 스톡")]
-        [SerializeField] private Image[] stockPips;
-        [SerializeField] private TMP_Text[] stockNames;
-        [SerializeField] private TMP_Text finisherKey;
-        [SerializeField] private TMP_Text readyLabel;
-
         [Header("콤보 리스트 (Tab)")]
         [SerializeField] private RectTransform listRowTemplate;
         [SerializeField] private RectTransform listRowParent;
@@ -74,9 +68,6 @@ namespace Assets.Members.HJH._02.Scripts.UI
         [SerializeField] private Color gold = new(1f, 0.83f, 0.3f);
         [SerializeField] private Color emptyCellColor = new(1f, 1f, 1f, 0.22f);
         [SerializeField] private Color comboBarColor = new(0.42f, 0.28f, 0.03f, 0.92f);
-        [SerializeField] private Color finisherBarColor = new(0.55f, 0.07f, 0.1f, 0.95f);
-        [SerializeField] private Color pipOn = new(1f, 0.83f, 0.3f);
-        [SerializeField] private Color pipOff = new(1f, 1f, 1f, 0.18f);
         [SerializeField] private Color listRowColor = new(0.55f, 0.48f, 0.32f, 0.75f);
 
         private class ListRow
@@ -91,11 +82,21 @@ namespace Assets.Members.HJH._02.Scripts.UI
         private PlayerHudSource _hud;
         private Vector2 _bannerHome;
         private bool _breaking;
-        private bool _listOpen;
+        private const string ListHeader = "<color=#FFD54A>[Tab]</color> <color=#FFFFFF>콤보 리스트</color>";
+        private static bool _listOpen = true;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetListOpen() => _listOpen = true;
         private readonly List<ListRow> _rows = new();
         private readonly List<ElementType> _elements = new();
 
         private void Start()
+        {
+            SetListOpen(_listOpen);
+            TryBind();
+        }
+
+        private void TryBind()
         {
             _hud = PlayerHudSource.Instance;
             if (_hud == null)
@@ -111,15 +112,12 @@ namespace Assets.Members.HJH._02.Scripts.UI
                 bracket.gameObject.SetActive(false);
 
             BuildList();
-            SetListOpen(false);
+            SetListOpen(_listOpen);
 
             _hud.ComboInputAdded += OnInputAdded;
             _hud.ComboChanged += Redraw;
             _hud.ComboLanded += OnComboLanded;
             _hud.ComboBroken += OnComboBroken;
-            _hud.FinisherReleased += OnFinisher;
-            _hud.FinisherArmed += OnFinisherArmed;
-            _hud.FinisherExpired += OnFinisherExpired;
             _hud.LoadoutChanged += Redraw;
             _hud.ComboListChanged += RebuildList;
             Redraw();
@@ -134,44 +132,27 @@ namespace Assets.Members.HJH._02.Scripts.UI
             _hud.ComboChanged -= Redraw;
             _hud.ComboLanded -= OnComboLanded;
             _hud.ComboBroken -= OnComboBroken;
-            _hud.FinisherReleased -= OnFinisher;
-            _hud.FinisherArmed -= OnFinisherArmed;
-            _hud.FinisherExpired -= OnFinisherExpired;
             _hud.LoadoutChanged -= Redraw;
             _hud.ComboListChanged -= RebuildList;
         }
 
         private void Update()
         {
-            if (_hud == null)
-                return;
-
             Keyboard keyboard = Keyboard.current;
-            if (keyboard != null && keyboard.tabKey.wasPressedThisFrame)
+            if (keyboard != null && (keyboard.tabKey.wasPressedThisFrame))
                 SetListOpen(!_listOpen);
+
+            if (_hud == null)
+            {
+                TryBind();
+                if (_hud == null)
+                    return;
+            }
 
             UpdateGauge();
 
             if (nextCell.ring != null && nextCell.ring.enabled)
                 nextCell.ring.color = WithAlpha(nextCell.ring.color, 0.3f + 0.65f * Pulse(6f));
-
-            if (readyLabel != null)
-            {
-                int stock = _hud.ComboStock.Count;
-                bool full = stock >= _hud.MaxComboStock;
-                if (_hud.FinisherReady)
-                {
-                    readyLabel.enabled = true;
-                    readyLabel.text = $"다음 스킬 ×{_hud.FinisherScale:0.0#}  {_hud.FinisherTimeLeft:0.0}초";
-                    readyLabel.alpha = 0.6f + 0.4f * Pulse(12f);
-                }
-                else
-                {
-                    readyLabel.enabled = stock > 0;
-                    readyLabel.text = $"{(full ? "MAX" : "READY")} ×{_hud.FinisherScaleFor(stock):0.0#}";
-                    readyLabel.alpha = 0.45f + 0.55f * Pulse(full ? 10f : 4f);
-                }
-            }
         }
 
         private void Redraw()
@@ -218,7 +199,6 @@ namespace Assets.Members.HJH._02.Scripts.UI
                         : "<color=#8A8A96>이어지는 콤보 없음</color>";
             }
 
-            DrawStock();
             RefreshList();
         }
 
@@ -278,26 +258,6 @@ namespace Assets.Members.HJH._02.Scripts.UI
             gaugeGroup.alpha = left < 0.8f ? 0.55f + 0.45f * Pulse(16f) : 1f;
         }
 
-        private void DrawStock()
-        {
-            IReadOnlyList<ElementComboBook.Recipe> stock = _hud.ComboStock;
-
-            if (stockPips != null)
-            {
-                for (int i = 0; i < stockPips.Length; i++)
-                    stockPips[i].color = i < stock.Count ? pipOn : pipOff;
-            }
-
-            if (stockNames != null)
-            {
-                for (int i = 0; i < stockNames.Length; i++)
-                    stockNames[i].text = i < stock.Count ? stock[i].Name : string.Empty;
-            }
-
-            if (finisherKey != null)
-                finisherKey.text = $"[{_hud.FinisherKey}] 피니시";
-        }
-
         private void OnInputAdded()
         {
             if (_breaking)
@@ -331,29 +291,6 @@ namespace Assets.Members.HJH._02.Scripts.UI
             ShowBracket(first, inputs.Count - 1, combo.Name);
             FlashListRow(combo);
         }
-
-        private void OnFinisher(SkillSlotId slot, float scale)
-        {
-            ShowBanner($"FINISH  ×{scale:0.0#}", "피니시", "피해 강화", finisherBarColor);
-            Bounce(IconOf(slot), 0.4f);
-
-            if (screenFlash != null)
-            {
-                screenFlash.DOKill();
-                screenFlash.enabled = true;
-                screenFlash.color = WithAlpha(screenFlash.color, 0.35f);
-                screenFlash.DOFade(0f, 0.25f).SetUpdate(true).OnComplete(() => screenFlash.enabled = false);
-            }
-        }
-
-        private void OnFinisherArmed(int stacks, float scale)
-        {
-            ShowBanner("READY", "피니시 준비", $"다음 스킬 ×{scale:0.0#}", finisherBarColor);
-            foreach (SkillSlotId slot in new[] { SkillSlotId.Basic1, SkillSlotId.Basic2, SkillSlotId.Weapon, SkillSlotId.Ultimate })
-                Bounce(IconOf(slot), 0.2f);
-        }
-
-        private void OnFinisherExpired() => ShowBanner("MISS", "피니시 시간 끝", string.Empty, comboBarColor);
 
         private void OnComboBroken()
         {
@@ -542,8 +479,6 @@ namespace Assets.Members.HJH._02.Scripts.UI
                 order[i].background.transform.SetSiblingIndex(i + 1);
             }
 
-            if (listTitle != null)
-                listTitle.text = anyOnRoute ? "이어갈 수 있는 콤보" : "콤보 리스트";
         }
 
         private void FlashListRow(ElementComboBook.Recipe combo)
@@ -564,10 +499,15 @@ namespace Assets.Members.HJH._02.Scripts.UI
             _listOpen = open;
             if (listBody != null)
                 listBody.SetActive(open);
-            if (listTitle != null)
-                listTitle.gameObject.SetActive(open);
-            if (listClosedTab != null)
-                listClosedTab.gameObject.SetActive(!open);
+            TMP_Text header = listClosedTab != null ? listClosedTab : listTitle;
+            if (listTitle != null && listTitle != header)
+                listTitle.gameObject.SetActive(false);
+            if (header != null)
+            {
+                header.text = ListHeader;
+                header.alpha = 1f;
+                header.gameObject.SetActive(true);
+            }
         }
 
         private string KeySequence(IReadOnlyList<ElementType> sequence)

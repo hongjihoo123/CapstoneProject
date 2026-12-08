@@ -1,4 +1,4 @@
-using Assets.Members.HJH._02.Scripts.Char.Health;
+﻿using Assets.Members.HJH._02.Scripts.Char.Health;
 using Members.KYR._01.Scripts.Player;
 using TMPro;
 using UnityEngine;
@@ -13,6 +13,7 @@ namespace Assets.Members.HJH._02.Scripts.UI
         [SerializeField] private Image fill;
         [SerializeField] private Image trail;
         [SerializeField] private TMP_Text label;
+        [SerializeField, Tooltip("현재 체력을 크게, / 최대 체력을 작고 흐리게")] private bool splitMax;
 
         private IHealthSignal _signal;
         private float _ratio = 1f;
@@ -51,7 +52,9 @@ namespace Assets.Members.HJH._02.Scripts.UI
                 _trailRatio = Mathf.Max(_trailRatio, _ratio);
 
             if (label != null)
-                label.text = $"{Mathf.CeilToInt(change.Current)}/{Mathf.CeilToInt(change.Max)}";
+                label.text = splitMax
+                    ? $"{Mathf.CeilToInt(change.Current)}<size=60%><color=#93A3B5>  / {Mathf.CeilToInt(change.Max)}</color></size>"
+                    : $"{Mathf.CeilToInt(change.Current)}/{Mathf.CeilToInt(change.Max)}";
         }
 
         private void Update()

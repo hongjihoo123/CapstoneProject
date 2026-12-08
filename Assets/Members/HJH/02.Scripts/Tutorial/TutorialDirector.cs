@@ -42,8 +42,10 @@ namespace Assets.Members.HJH._02.Scripts.Tutorial
                 return null;
             }
             director._ctx.View = director._view;
-            if (sequence.CardAtBottom)
-                director._view.DockBottom(sequence.CardOffset);
+            if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name.Contains("Pick"))
+                director._view.DockRightCenter();
+            else
+                director._view.DockTopRight();
             Current = director;
             return director;
         }

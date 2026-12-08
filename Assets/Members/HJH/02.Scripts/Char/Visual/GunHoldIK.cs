@@ -42,6 +42,11 @@ namespace Assets.Members.HJH._02.Scripts.Char.Visual
         [SerializeField, Range(0f, 1f), Tooltip("전체 강도")] private float weight = 1f;
         [SerializeField, Range(0f, 1f), Tooltip("몸통이 흔들리고 기울 때 총이 따라가는 정도")] private float bodyFollow = 0.85f;
 
+        [SerializeField, Range(0f, 90f), Tooltip("쏠 때 총신을 조준 방향에 맞추려고 상체를 돌리는 최대 각도")] private float maxBarrelCorrection = 60f;
+
+        private GunMuzzleTracker _muzzle;
+        private float _barrelBlend;
+
         private const string TemplateClip = "AimIdle";
         private const float BlenderLeftGripAlong = 0.177f;
 
@@ -127,6 +132,29 @@ namespace Assets.Members.HJH._02.Scripts.Char.Visual
 
             if (_blend > 0.001f)
                 Apply(animator.transform, _blend);
+
+            _barrelBlend = Mathf.MoveTowards(_barrelBlend, _anim != null && _anim.AimsGun ? 1f : 0f, blendStep);
+            AlignBarrel(_barrelBlend);
+        }
+
+        private void AlignBarrel(float w)
+        {
+            if (_muzzle == null)
+                _muzzle = GetComponent<GunMuzzleTracker>();
+            if (w <= 0.001f || _muzzle == null || _muzzle.Socket == null)
+                return;
+
+            Vector3 barrel = _muzzle.Socket.forward;
+            Vector3 facing = transform.forward;
+            barrel.y = 0f;
+            facing.y = 0f;
+            if (barrel.sqrMagnitude < 1e-4f || facing.sqrMagnitude < 1e-4f)
+                return;
+
+            float yaw = Mathf.Clamp(Vector3.SignedAngle(barrel, facing, Vector3.up), -maxBarrelCorrection, maxBarrelCorrection) * w;
+            _chest.rotation = Quaternion.AngleAxis(yaw, Vector3.up) * _chest.rotation;
+            if (_neck != null) _neck.rotation = Quaternion.AngleAxis(-yaw * 0.5f, Vector3.up) * _neck.rotation;
+            if (_head != null) _head.rotation = Quaternion.AngleAxis(-yaw * 0.5f, Vector3.up) * _head.rotation;
         }
 
         private static void Copy(HoldPose from, HoldPose to)

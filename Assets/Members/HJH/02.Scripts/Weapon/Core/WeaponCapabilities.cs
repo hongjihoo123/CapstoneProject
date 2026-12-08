@@ -40,6 +40,11 @@ namespace RobotWeapons
         void OnFireFrame();
     }
 
+    public interface IVisualMuzzle
+    {
+        bool TryGetMuzzle(out UnityEngine.Vector3 position);
+    }
+
     public interface IMuzzleSource
     {
         UnityEngine.Vector3 CurrentMuzzle { get; }

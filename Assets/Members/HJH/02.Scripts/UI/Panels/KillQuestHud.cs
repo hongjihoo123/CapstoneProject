@@ -71,8 +71,6 @@ namespace Assets.Members.HJH._02.Scripts.UI
             Refresh();
             ((RectTransform)transform).DOKill(true);
             ((RectTransform)transform).DOPunchScale(Vector3.one * 0.12f, 0.35f, 6, 0.6f).SetUpdate(true).SetLink(gameObject);
-            if (!BossClearOverlay.IsPlaying)
-                RoomClearFx.Play();
         }
 
         private void ShowCleared()

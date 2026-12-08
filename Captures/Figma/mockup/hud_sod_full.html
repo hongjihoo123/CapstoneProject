@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SoD식 HUD 전체</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --plate:rgba(11,16,26,.80); --plate-solid:#0b101a;
+  --line:rgba(205,210,216,.30); --silver:#cdd2d8;
+  --text:#eef0f2; --sub:#9aa6b2; --accent:#8fd6dc; --coin:#e3c07a;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#000;overflow:hidden}
+#wrap{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+#stage{position:relative;width:1920px;height:1080px;flex:none;transform-origin:center;overflow:hidden;
+  background:url(img/bg.jpg) 0 0/1920px 1080px;font-family:"Noto Serif KR",serif;color:var(--text)}
+.cur{position:absolute;inset:0;background:url(img/current.png) 0 0/1920px 1080px;display:none;z-index:50}
+body.before .cur{display:block}
+.t{text-shadow:0 1px 2px #000,0 0 4px rgba(0,0,0,.8)}
+
+/* 공통 판: 모서리 깎인 반투명 판 + 얇은 은색 선 */
+.box{position:absolute;background:var(--plate);
+  clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
+.box::before{content:"";position:absolute;inset:0;pointer-events:none;border:1px solid var(--line);
+  clip-path:inherit}
+.box::after{content:"";position:absolute;left:0;top:0;width:15px;height:15px;pointer-events:none;
+  background:linear-gradient(135deg,transparent 6.5px,var(--silver) 6.5px,var(--silver) 7.5px,transparent 7.5px)}
+.key{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:20px;padding:0 5px;
+  border:1px solid rgba(205,210,216,.45);border-radius:3px;font-size:11px;font-weight:700;color:var(--sub);background:rgba(0,0,0,.35)}
+.hr{height:1px;background:linear-gradient(90deg,var(--line),transparent);margin:8px 0}
+.el{width:18px;height:18px;border-radius:50%;background-size:cover;flex:none}
+
+/* 아래쪽 바닥 그늘 (판 없이 바닥만 어둡게) */
+.floor{position:absolute;left:0;right:0;bottom:0;height:230px;pointer-events:none;
+  background:linear-gradient(180deg,rgba(6,9,15,0),rgba(6,9,15,.55) 55%,rgba(6,9,15,.8))}
+.ceil{position:absolute;left:0;right:0;top:0;height:140px;pointer-events:none;
+  background:linear-gradient(0deg,rgba(6,9,15,0),rgba(6,9,15,.45))}
+
+/* 왼쪽 위: 콤보 */
+.combo{left:28px;top:26px;width:330px;padding:14px 18px 12px}
+.combo .hd{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:700}
+.crow{display:flex;align-items:center;gap:6px;padding:6px 0;font-size:14px}
+.crow .nm{width:78px}
+.crow .ef{margin-left:auto;font-size:12.5px;color:var(--sub)}
+.crow .dot{width:3px;height:3px;border-radius:50%;background:var(--sub);opacity:.7}
+.crow.on .nm,.crow.on .ef{color:var(--accent)}
+.crow.on .tm{font-size:12px;color:var(--accent);margin-left:6px}
+
+/* 가운데 위: 타이머 + 목표 */
+.timer{position:absolute;left:50%;top:20px;transform:translateX(-50%);width:400px;height:50px;display:flex;align-items:center;justify-content:center;gap:14px;
+  background:linear-gradient(90deg,rgba(11,16,26,0),rgba(11,16,26,.82) 18%,rgba(11,16,26,.82) 82%,rgba(11,16,26,0))}
+.timer::after{content:"";position:absolute;left:18%;right:18%;bottom:0;height:1px;background:linear-gradient(90deg,transparent,var(--line),transparent)}
+.timer .tm{font-size:27px;font-weight:500}
+.timer .tm sup{font-size:12px;margin-left:2px;color:var(--sub)}
+.timer .bar{width:1px;height:20px;background:var(--line)}
+.timer .st{font-size:18px}
+.quest{left:50%;top:84px;transform:translateX(-50%);width:330px;padding:9px 16px 10px}
+.quest .q1{display:flex;align-items:baseline;gap:10px;font-size:15px}
+.quest .q1 b{color:var(--accent);font-size:14px}
+.quest .q1 .n{margin-left:auto;font-size:15px}
+.quest .q2{font-size:12.5px;color:var(--sub);margin-top:3px;font-style:italic}
+.quest .prog{height:2px;margin-top:8px;background:rgba(205,210,216,.15)}
+.quest .prog i{display:block;height:100%;width:0%;background:var(--accent)}
+
+/* 오른쪽 위: 미니맵 */
+.mini{position:absolute;right:34px;top:26px;width:196px;height:196px}
+.mini .disc{position:absolute;inset:8px;border-radius:50%;overflow:hidden;background:#0c1320;box-shadow:inset 0 0 24px #000}
+.mini .land{position:absolute;border-radius:48% 52% 45% 55%/55% 45% 55% 45%;background:#2b3d55}
+.mini .ring{position:absolute;inset:0;border-radius:50%;border:3px solid #1a2230;box-shadow:inset 0 0 0 1px var(--silver),0 0 0 1px rgba(205,210,216,.5)}
+.mini .n{position:absolute;left:50%;top:12px;transform:translateX(-50%);font-size:12px;font-weight:700;color:var(--silver)}
+.mini .me{position:absolute;left:50%;top:50%;width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-bottom:14px solid #fff;transform:translate(-50%,-55%) rotate(20deg)}
+.mini .foe{position:absolute;width:6px;height:6px;border-radius:50%;background:#e06a5a}
+
+/* 가운데: 알림 */
+.notice{position:absolute;left:50%;top:196px;transform:translateX(-50%);width:560px;padding:10px 0;text-align:center;
+  background:linear-gradient(90deg,rgba(11,16,26,0),rgba(11,16,26,.78) 20%,rgba(11,16,26,.78) 80%,rgba(11,16,26,0))}
+.notice .a{font-size:21px}
+.notice .b{font-size:14px;color:var(--accent);margin-top:2px}
+
+/* 콤보 입력 줄 */
+.chain{position:absolute;left:50%;top:850px;transform:translateX(-50%);display:flex;align-items:center}
+.chain .c{width:40px;height:40px;border-radius:50%;border:1px solid rgba(205,210,216,.55);background:rgba(11,16,26,.7);display:flex;align-items:center;justify-content:center}
+.chain .c .el{width:26px;height:26px}
+.chain .c.next{border-color:var(--accent);box-shadow:0 0 8px rgba(143,214,220,.5)}
+.chain .ln{width:26px;height:1px;background:rgba(205,210,216,.45)}
+
+/* 스킬 줄 */
+.skills{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);display:flex;align-items:flex-start;gap:16px}
+.slot{position:relative;width:72px;height:72px}
+.slot .ic{position:absolute;inset:3px;border-radius:50%;background-size:cover;background-position:center}
+.slot .rg{position:absolute;inset:0;border-radius:50%;border:2px solid rgba(205,210,216,.85);box-shadow:inset 0 0 0 1px rgba(0,0,0,.7),0 0 0 1px rgba(0,0,0,.6)}
+.slot .k{position:absolute;right:-3px;bottom:-3px;font-size:14px;font-weight:700}
+.slot .gem{position:absolute;left:50%;top:78px;transform:translateX(-50%)}
+.slot .cd{position:absolute;inset:3px;border-radius:50%;background:rgba(18,24,36,.82)}
+.slot .cdn{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:19px}
+.slot .chg{position:absolute;right:-6px;top:-6px;width:24px;height:24px;border-radius:50%;background:#0b101a;border:1px solid rgba(205,210,216,.6);
+  display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700}
+.slot.next .rg{border-color:var(--accent);box-shadow:inset 0 0 0 1px rgba(0,0,0,.7),0 0 10px rgba(143,214,220,.6)}
+.slot.sm{width:54px;height:54px;margin-top:9px}
+.slot.sm .ic{background-color:#1b2540}
+
+/* 왼쪽 아래: 체력 */
+.vit{position:absolute;left:34px;bottom:40px;width:360px}
+.buffs{display:flex;gap:10px;margin-bottom:14px}
+.buff{position:relative;width:34px;height:34px;border-radius:50%;border:1px solid rgba(205,210,216,.7);background:rgba(11,16,26,.8);display:flex;align-items:center;justify-content:center}
+.buff .el{width:22px;height:22px}
+.buff span{position:absolute;left:42px;top:50%;transform:translateY(-50%);font-size:12px;color:var(--accent);white-space:nowrap}
+.hpline{display:flex;align-items:baseline;gap:8px;margin-bottom:6px}
+.hpline .v{font-size:22px;font-weight:700}
+.hpline .m{font-size:14px;color:var(--sub)}
+.hpbar{position:relative;height:18px;background:rgba(11,16,26,.85);border:1px solid rgba(205,210,216,.55);
+  clip-path:polygon(0 0,100% 0,calc(100% - 9px) 100%,0 100%)}
+.hpbar .f{position:absolute;left:2px;top:2px;bottom:2px;width:calc(50% - 2px);background:linear-gradient(180deg,#d9e7ef 0,#9fc3d6 18%,#5e8fb0 100%)}
+.hpbar .s{position:absolute;top:2px;bottom:2px;left:50%;width:9%;background:rgba(238,240,242,.45)}
+.hpbar .tick{position:absolute;inset:2px;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 1px),rgba(11,16,26,.7) calc(10% - 1px) 10%)}
+.money{display:flex;gap:20px;margin-top:10px;font-size:16px}
+.money span{display:flex;align-items:center;gap:7px}
+.coin{width:13px;height:13px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#f6e2ae,var(--coin) 55%,#7a5a20)}
+.soul{width:11px;height:14px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:radial-gradient(circle at 40% 60%,#e4dcf7,#9a88c9 60%,#3d3366)}
+
+/* 오른쪽 아래: 능력치 */
+.stats{right:34px;bottom:34px;width:250px;padding:13px 18px 12px}
+.stats .hd{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:700}
+.srow{display:flex;justify-content:space-between;font-size:13.5px;padding:4px 0}
+.srow span{color:var(--sub)}
+
+.tb{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:99;display:flex;gap:4px;background:rgba(10,11,13,.92);border:1px solid #333;border-radius:8px;padding:4px;font:600 13px system-ui,sans-serif}
+.tb button{font:inherit;color:#aaa;background:none;border:0;border-radius:5px;padding:6px 14px;cursor:pointer}
+.tb button.on{background:#262a30;color:#fff}
+body.shot .tb{display:none}
+</style>
+</head>
+<body>
+<div class="tb"><button id="bA" class="on">SoD식 전체</button><button id="bB">현재 HUD</button></div>
+<div id="wrap"><div id="stage">
+ <div class="cur"></div>
+ <div class="ceil"></div><div class="floor"></div>
+
+ <div class="box combo t">
+  <div class="hd">콤보 <span class="key">Tab</span></div>
+  <div class="hr"></div>
+  <div class="crow on"><span class="nm">불-번개</span><i class="el" style="background-image:url(img/Fire.png)"></i><i class="dot"></i><i class="el" style="background-image:url(img/Electric.png)"></i><span class="ef">공격 +10%</span><span class="tm">7초</span></div>
+  <div class="crow"><span class="nm">물-물</span><i class="el" style="background-image:url(img/Water.png)"></i><i class="dot"></i><i class="el" style="background-image:url(img/Water.png)"></i><span class="ef">체력 회복 8%</span></div>
+  <div class="crow"><span class="nm">땅-물</span><i class="el" style="background-image:url(img/Earth.png)"></i><i class="dot"></i><i class="el" style="background-image:url(img/Water.png)"></i><span class="ef">쉴드 20</span></div>
+  <div class="crow"><span class="nm">번개-번개</span><i class="el" style="background-image:url(img/Electric.png)"></i><i class="dot"></i><i class="el" style="background-image:url(img/Electric.png)"></i><span class="ef">공격 속도 +20%</span></div>
+ </div>
+
+ <div class="timer t"><span class="tm">00:03<sup>41</sup></span><span class="bar"></span><span class="st">폭포 다리</span></div>
+ <div class="box quest t">
+  <div class="q1"><b>목표</b><span>숲의 적 처치</span><span class="n">0 / 21</span></div>
+  <div class="q2">정글의 몬스터를 처치하세요</div>
+  <div class="prog"><i></i></div>
+ </div>
+
+ <div class="mini">
+  <div class="disc">
+   <div class="land" style="left:30px;top:40px;width:120px;height:90px"></div>
+   <div class="land" style="left:70px;top:110px;width:70px;height:60px"></div>
+   <div class="foe" style="left:120px;top:62px"></div><div class="foe" style="left:58px;top:70px"></div><div class="foe" style="left:126px;top:120px"></div>
+  </div>
+  <div class="ring"></div><div class="n t">N</div><div class="me"></div>
+ </div>
+
+ <div class="notice t"><div class="a">포탈이 아직 활성화되지 않았습니다</div><div class="b">남은 적 21마리</div></div>
+
+ <div class="chain">
+  <div class="c"><i class="el" style="background-image:url(img/Fire.png)"></i></div><div class="ln"></div>
+  <div class="c"><i class="el" style="background-image:url(img/Electric.png)"></i></div><div class="ln"></div>
+  <div class="c next"></div><div class="ln"></div>
+  <div class="c"></div>
+ </div>
+
+ <div class="skills t">
+  <div class="slot sm"><div class="ic" style="background-image:url(img/GunnerPassive.png);background-size:60%;background-repeat:no-repeat"></div><div class="rg"></div></div>
+  <div class="slot"><div class="ic" style="background-image:url(img/sk_q.png)"></div><div class="rg"></div><div class="k">Q</div><i class="el gem" style="background-image:url(img/Water.png)"></i></div>
+  <div class="slot"><div class="ic" style="background-image:url(img/sk_e.png)"></div><div class="cd"></div><div class="cdn">8.3</div><div class="rg"></div><div class="k">E</div><i class="el gem" style="background-image:url(img/Earth.png)"></i></div>
+  <div class="slot next"><div class="ic" style="background-image:url(img/sk_rmb.png)"></div><div class="rg"></div><div class="k">RMB</div><i class="el gem" style="background-image:url(img/Electric.png)"></i></div>
+  <div class="slot"><div class="ic" style="background-image:url(img/sk_r.png)"></div><div class="rg"></div><div class="k">R</div><i class="el gem" style="background-image:url(img/Fire.png)"></i></div>
+  <div class="slot"><div class="ic" style="background-image:url(img/sk_sp.png)"></div><div class="rg"></div><div class="chg">2</div><div class="k">Space</div><i class="el gem" style="background-image:url(img/Wind.png)"></i></div>
+ </div>
+
+ <div class="vit t">
+  <div class="buffs">
+   <div class="buff"><i class="el" style="background-image:url(img/Fire.png)"></i><span>불-번개 7초</span></div>
+  </div>
+  <div class="hpline"><span class="v">50</span><span class="m">/ 100</span></div>
+  <div class="hpbar"><div class="f"></div><div class="s"></div><div class="tick"></div></div>
+  <div class="money"><span><i class="coin"></i>200</span><span><i class="soul"></i>0</span></div>
+ </div>
+
+ <div class="box stats t">
+  <div class="hd">능력치 <span class="key">Ctrl</span></div>
+  <div class="hr"></div>
+  <div class="srow"><span>공격력</span>×1</div>
+  <div class="srow"><span>마법 공격력</span>×0</div>
+  <div class="srow"><span>공격 속도</span>×1</div>
+  <div class="srow"><span>치명타 확률</span>0%</div>
+  <div class="srow"><span>치명타 피해</span>×1.5</div>
+  <div class="srow"><span>최대 체력</span>100</div>
+ </div>
+</div></div>
+<script>
+if(location.hash==='#shot')document.body.classList.add('shot');
+const st=document.getElementById('stage');
+function fit(){st.style.transform='scale('+Math.min(innerWidth/1920,innerHeight/1080)+')'}
+addEventListener('resize',fit);fit();
+const a=document.getElementById('bA'),b=document.getElementById('bB');
+a.onclick=()=>{document.body.classList.remove('before');a.classList.add('on');b.classList.remove('on')};
+b.onclick=()=>{document.body.classList.add('before');b.classList.add('on');a.classList.remove('on')};
+</script>
+</body>
+</html>

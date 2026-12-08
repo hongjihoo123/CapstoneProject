@@ -15,6 +15,7 @@ namespace RobotWeapons
             public float hitStart = 0.15f;
             public float hitEnd = 0.35f;
             public float inputBufferStart = 0.3f;
+            public float chainAt;
             public float moveSpeedMultiplier = 0.5f;
             public Vector3 hitCenter = new Vector3(0f, 0f, 1.1f);
             public Vector3 hitSize = new Vector3(2.4f, 1.6f, 2.2f);

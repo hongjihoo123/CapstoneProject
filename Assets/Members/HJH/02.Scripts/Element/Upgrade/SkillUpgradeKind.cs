@@ -12,9 +12,8 @@ namespace Assets.Members.HJH._02.Scripts.Element.Upgrade
         Range,
         ComboPower,
         ComboDuration,
-        FinisherPower,
 
-        CritChance,
+        CritChance = 8,
         CritDamage,
         AttackSpeed,
         ChargeNeed,
@@ -150,7 +149,6 @@ namespace Assets.Members.HJH._02.Scripts.Element.Upgrade
             SkillUpgradeKind.Range => "폭발 범위",
             SkillUpgradeKind.ComboPower => "콤보 효과",
             SkillUpgradeKind.ComboDuration => "콤보 지속시간",
-            SkillUpgradeKind.FinisherPower => "피니셔 피해",
             SkillUpgradeKind.CritChance => "치명 확률",
             SkillUpgradeKind.CritDamage => "치명 피해",
             SkillUpgradeKind.AttackSpeed => "공격 속도",

@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SoD식 HUD 미리보기</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#000;overflow:hidden}
+#wrap{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+#stage{position:relative;width:1920px;height:1080px;flex:none;transform-origin:center;overflow:hidden;
+  background:url(img/current.png) 0 0/1920px 1080px;font-family:"Noto Serif KR",serif;color:#eef0f2}
+body.before .new{display:none}
+.t{text-shadow:0 1px 2px #000,0 0 3px #000}
+
+/* 스킬 줄 바닥판 */
+.plate{position:absolute;left:440px;top:900px;width:940px;height:180px;
+  background:linear-gradient(180deg,rgba(12,18,30,0),rgba(12,18,30,1) 22%);
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}
+.plate::before{content:"";position:absolute;left:110px;right:110px;top:42px;height:1px;background:linear-gradient(90deg,transparent,rgba(190,198,208,.35),transparent)}
+.row{position:absolute;left:50%;top:958px;transform:translateX(-50%);display:flex;align-items:flex-start;gap:16px}
+.slot{position:relative;width:72px;height:72px}
+.slot .ic{position:absolute;inset:3px;border-radius:50%;background-size:cover;background-position:center}
+.slot .ring{position:absolute;inset:0;border-radius:50%;border:2px solid rgba(205,210,216,.8);box-shadow:inset 0 0 0 1px rgba(0,0,0,.7),0 0 0 1px rgba(0,0,0,.6)}
+.slot .key{position:absolute;right:-2px;bottom:-2px;font-size:15px;font-weight:700}
+.slot .gem{position:absolute;left:50%;top:78px;transform:translateX(-50%);width:18px;height:18px;border-radius:50%;background-size:cover}
+.slot .cd{position:absolute;inset:3px;border-radius:50%;background:rgba(92,86,28,.88)}
+.slot .cdn{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:19px}
+.slot .chg{position:absolute;right:-6px;top:-6px;width:24px;height:24px;border-radius:50%;background:#0d0f13;border:1px solid rgba(205,210,216,.6);
+  display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700}
+.slot.next .ring{border-color:#bfe8ff;box-shadow:inset 0 0 0 1px rgba(0,0,0,.7),0 0 10px rgba(120,200,255,.7)}
+.slot.small{width:54px;height:54px;margin-top:9px}
+.slot.small .ic{background:url(img/current.png) -556px -965px/1920px 1080px}
+
+/* 체력 */
+.hpcover{position:absolute;left:0;top:945px;width:440px;height:135px;
+  background:linear-gradient(180deg,rgba(10,14,22,0),rgba(10,14,22,1) 22%);
+  -webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}
+.hp{position:absolute;left:34px;top:984px;width:330px;height:30px;background:#0c1018;
+  clip-path:polygon(0 0,100% 0,96% 100%,0 100%);box-shadow:inset 0 0 0 1px rgba(205,210,216,.35)}
+.hp .fill{position:absolute;left:0;top:0;bottom:0;width:50%;
+  background:repeating-linear-gradient(115deg,rgba(255,255,255,.07) 0 6px,transparent 6px 15px),linear-gradient(180deg,#5fc0f0,#2a7fc4 55%,#1d5a96)}
+.hp .num{position:absolute;left:10px;top:3px;font-size:17px;font-weight:700}
+.money{position:absolute;left:36px;top:1026px;display:flex;gap:22px;font-size:18px}
+.money span{display:flex;align-items:center;gap:7px}
+.coin{width:15px;height:15px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe7a6,#d39a32 60%,#7a5112)}
+.soul{width:12px;height:16px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:radial-gradient(circle at 40% 60%,#d8c6ff,#7c5ad8 60%,#33206d)}
+
+/* 타이머 */
+.timer{position:absolute;left:50%;top:18px;transform:translateX(-50%);height:56px;width:380px;justify-content:center;display:flex;align-items:center;gap:14px;
+  background:linear-gradient(90deg,rgba(10,14,22,0),rgba(10,14,22,.98) 16%,rgba(10,14,22,.98) 84%,rgba(10,14,22,0))}
+.timer .tm{font-size:28px;font-weight:500}
+.timer .tm sup{font-size:13px;margin-left:2px;opacity:.8}
+.timer .st{font-size:19px}
+
+.tb{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:9;display:flex;gap:4px;background:rgba(10,11,13,.9);border:1px solid #333;border-radius:8px;padding:4px;font:600 13px system-ui,sans-serif}
+.tb button{font:inherit;color:#aaa;background:none;border:0;border-radius:5px;padding:6px 14px;cursor:pointer}
+.tb button.on{background:#262a30;color:#fff}
+body.shot .tb{display:none}
+</style>
+</head>
+<body>
+<div class="tb"><button id="bA" class="on">SoD식 미리보기</button><button id="bB">현재</button></div>
+<div id="wrap"><div id="stage">
+ <div class="new">
+  <div class="timer t"><span class="tm">00:03<sup>41</sup></span><span class="st">폭포 다리</span></div>
+
+  <div class="hpcover"></div>
+  <div class="hp"><div class="fill"></div><div class="num t">50/100</div></div>
+  <div class="money t"><span><i class="coin"></i>200</span><span><i class="soul"></i>0</span></div>
+
+  <div class="plate"></div>
+  <div class="row">
+   <div class="slot small"><div class="ic"></div><div class="ring"></div></div>
+   <div class="slot"><div class="ic" style="background-image:url(img/sk_q.png)"></div><div class="ring"></div><div class="key t">Q</div><div class="gem" style="background-image:url(img/Water.png)"></div></div>
+   <div class="slot"><div class="ic" style="background-image:url(img/sk_e.png)"></div><div class="cd"></div><div class="cdn t">8.3</div><div class="ring"></div><div class="key t">E</div><div class="gem" style="background-image:url(img/Earth.png)"></div></div>
+   <div class="slot next"><div class="ic" style="background-image:url(img/sk_rmb.png)"></div><div class="ring"></div><div class="key t">RMB</div><div class="gem" style="background-image:url(img/Electric.png)"></div></div>
+   <div class="slot"><div class="ic" style="background-image:url(img/sk_r.png)"></div><div class="ring"></div><div class="key t">R</div><div class="gem" style="background-image:url(img/Fire.png)"></div></div>
+   <div class="slot"><div class="ic" style="background-image:url(img/sk_sp.png)"></div><div class="ring"></div><div class="chg">2</div><div class="key t">Space</div><div class="gem" style="background-image:url(img/Wind.png)"></div></div>
+  </div>
+ </div>
+</div></div>
+<script>
+if(location.hash==='#shot')document.body.classList.add('shot');
+if(location.hash==='#before')document.body.classList.add('shot','before');
+const st=document.getElementById('stage');
+function fit(){st.style.transform='scale('+Math.min(innerWidth/1920,innerHeight/1080)+')'}
+addEventListener('resize',fit);fit();
+const a=document.getElementById('bA'),b=document.getElementById('bB');
+a.onclick=()=>{document.body.classList.remove('before');a.classList.add('on');b.classList.remove('on')};
+b.onclick=()=>{document.body.classList.add('before');b.classList.add('on');a.classList.remove('on')};
+</script>
+</body>
+</html>
