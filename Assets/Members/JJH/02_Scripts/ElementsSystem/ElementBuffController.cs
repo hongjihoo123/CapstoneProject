@@ -14,11 +14,8 @@ namespace Members.JJH._02_Scripts.ElementsSystem
         {
             public string name;
             public ElementType[] sequence;
-            [Tooltip("효과 설명 (아직 실제 효과는 안 걸림, 글자만)")]
             public string effect;
-            [Tooltip("효과형 버프. 비어 있으면 아래 지속 시간만 관리한다.")]
             public EffectBuff effectBuff;
-            [Tooltip("지속 시간(초). 효과형 버프가 있으면 그 에셋의 시간을 쓴다. 같은 콤보를 다시 터뜨리면 시간만 처음부터 다시")]
             public float duration;
         }
 
@@ -29,28 +26,24 @@ namespace Members.JJH._02_Scripts.ElementsSystem
         [SerializeField]
         private List<ElementCombo> combos = new()
         {
-            // 단일 속성 (해당 속성 스킬 쓸 때마다 터짐)
             new ElementCombo { name = "불", sequence = new[] { ElementType.Fire }, effect = "불 속성 피해 증가 3%", duration = 30f },
             new ElementCombo { name = "물", sequence = new[] { ElementType.Water }, effect = "물 속성 피해 증가 3%", duration = 30f },
             new ElementCombo { name = "바람", sequence = new[] { ElementType.Wind }, effect = "바람 속성 피해 증가 3%", duration = 30f },
             new ElementCombo { name = "땅", sequence = new[] { ElementType.Earth }, effect = "땅 속성 피해 증가 3%", duration = 30f },
             new ElementCombo { name = "번개", sequence = new[] { ElementType.Electric }, effect = "번개 속성 피해 증가 3%", duration = 30f },
 
-            // 2개 조합 (마지막 입력들이 맞으면 터짐, 길이가 긴 콤보가 단일 콤보보다 우선)
             new ElementCombo { name = "불-번개", sequence = new[] { ElementType.Fire, ElementType.Electric }, effect = "공격 증가 10%", duration = 10f },
             new ElementCombo { name = "물-물", sequence = new[] { ElementType.Water, ElementType.Water }, effect = "체력 회복 8%", duration = 10f },
             new ElementCombo { name = "땅-물", sequence = new[] { ElementType.Earth, ElementType.Water }, effect = "쉴드 20", duration = 20f },
             new ElementCombo { name = "번개-번개", sequence = new[] { ElementType.Electric, ElementType.Electric }, effect = "공격 속도 증가 20%", duration = 15f },
         };
 
-        // 지금 켜져 있는 콤보와 남은 시간 (효과는 아직 없고 시간만 관리)
         private readonly Dictionary<string, float> _active = new();
 
         private int[] _counts;
 
         public int ComboCount => combos.Count;
 
-        // (HJH) 픽 화면에서 고른 콤보로 표를 통째로 바꿈. 켜져 있던 콤보는 정리하고 시작
         public void SetCombos(List<ElementCombo> list)
         {
             if (list == null)
@@ -75,13 +68,19 @@ namespace Members.JJH._02_Scripts.ElementsSystem
         {
             elementsChannel.AddListener<ElementStackChangedEvent>(HandleStackChanged);
             elementsChannel.AddListener<ElementBuffTriggeredEvent>(HandleTriggered);
+            elementsChannel.AddListener<ElementCombosChangedEvent>(HandleCombosChanged);
+            elementsChannel.AddListener<ElementBuffRemainingRequestedEvent>(HandleRemainingRequested);
         }
 
         private void OnDisable()
         {
             elementsChannel.RemoveListener<ElementStackChangedEvent>(HandleStackChanged);
             elementsChannel.RemoveListener<ElementBuffTriggeredEvent>(HandleTriggered);
+            elementsChannel.RemoveListener<ElementCombosChangedEvent>(HandleCombosChanged);
+            elementsChannel.RemoveListener<ElementBuffRemainingRequestedEvent>(HandleRemainingRequested);
         }
+
+        #region Event Handlers
 
         private void HandleStackChanged(ElementStackChangedEvent evt)
         {
@@ -132,6 +131,19 @@ namespace Members.JJH._02_Scripts.ElementsSystem
                 ApplyElement((ElementType)i, _counts[i]);
             }
         }
+
+        private void HandleCombosChanged(ElementCombosChangedEvent evt)
+        {
+            SetCombos(evt.Combos);
+        }
+
+        private void HandleRemainingRequested(ElementBuffRemainingRequestedEvent evt)
+        {
+            evt.Found = TryGetRemaining(evt.ComboName, out float seconds);
+            evt.Seconds = seconds;
+        }
+
+        #endregion
 
         private bool TryFindCombo(
             IReadOnlyList<ElementType> stacks,
@@ -277,8 +289,6 @@ namespace Members.JJH._02_Scripts.ElementsSystem
             return false;
         }
 
-        // 처음 터지면 시간 시작, 이미 켜져 있는 콤보가 또 터지면 겹치지 않고 시간만 처음부터 다시.
-        // 효과형 버프가 있으면 그 에셋 시간으로 플레이어 실행기에 넘긴다.
         private void ApplyCombo(ElementCombo combo)
         {
             float duration = combo.effectBuff != null ? combo.effectBuff.Duration : combo.duration;
@@ -303,7 +313,7 @@ namespace Members.JJH._02_Scripts.ElementsSystem
 
             _ended.Clear();
             _names.Clear();
-            _names.AddRange(_active.Keys);   // 돌면서 값 바꿔야 해서 이름만 따로 복사
+            _names.AddRange(_active.Keys);
             foreach (string name in _names)
             {
                 float left = _active[name] - Time.deltaTime;
@@ -334,7 +344,6 @@ namespace Members.JJH._02_Scripts.ElementsSystem
             return null;
         }
 
-        // 남은 시간 (UI 에서 쓰려고). 꺼져 있으면 false
         public bool TryGetRemaining(string comboName, out float seconds) => _active.TryGetValue(comboName, out seconds);
 
         private void ApplyElement(ElementType type, int count)

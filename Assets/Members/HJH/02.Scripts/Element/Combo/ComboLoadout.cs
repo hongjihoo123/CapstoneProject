@@ -166,11 +166,8 @@ namespace Assets.Members.HJH._02.Scripts.Element
         public static IReadOnlyList<ComboStatBuff.Mod> ModsOf(string comboName) =>
             _effects.TryGetValue(comboName, out ComboEffect effect) ? effect.Total : Array.Empty<ComboStatBuff.Mod>();
 
-        public static void ApplyTo(ElementBuffController controller)
+        public static List<ElementBuffController.ElementCombo> BuildCombos()
         {
-            if (controller == null)
-                return;
-
             ComboElementTable table = ComboElementTable.Default;
             float duration = table != null ? table.Duration : 10f;
             _effects.Clear();
@@ -205,7 +202,7 @@ namespace Assets.Members.HJH._02.Scripts.Element
             }
 
             combos.Sort((a, b) => b.sequence.Length.CompareTo(a.sequence.Length));
-            controller.SetCombos(combos);
+            return combos;
         }
 
         private static IEnumerable<ElementType[]> Owned()
