@@ -57,6 +57,8 @@ namespace Members.JJH._02_Scripts.Map
         [SerializeField] private EventChannelSO mapChannel;
         [SerializeField] private MapChoiceUI choicePrefab;
 
+        public EventChannelSO MapChannel => mapChannel;
+
         private readonly List<MapChoiceUI> _choices = new();
 
         private int _currentRoomCount = 1;
@@ -66,33 +68,18 @@ namespace Members.JJH._02_Scripts.Map
         private bool _choicesGenerated;
         private bool _bossEntered;
 
-        // 런 동안 하나만 존재 (Start 씬에서 넘어온 것 / 맵 씬을 바로 Play 해서 MapSystemBootstrap 이 만든 것)
-        public static MapUI Instance { get; private set; }
 
         private void Awake()
         {
             GameObject root = transform.parent != null ? transform.parent.gameObject : gameObject;
-            if (Instance != null && Instance != this)
-            {
-                root.SetActive(false);   // OnEnable(리스너 등록) 전에 끈다
-                Destroy(root);
-                return;
-            }
-
-            Instance = this;
             DontDestroyOnLoad(root);
-        }
-
-        private void OnDestroy()
-        {
-            if (Instance == this)
-                Instance = null;
         }
 
         private void OnEnable()
         {
             mapChannel.AddListener<ToggleMapEvent>(OnToggleMap);
             mapChannel.AddListener<SelectRoomEvent>(OnSelectRoom);
+            mapChannel.AddListener<MapNameRequestedEvent>(OnMapNameRequested);
             SceneManager.sceneLoaded += OnSceneLoaded;
         }
 
@@ -100,6 +87,7 @@ namespace Members.JJH._02_Scripts.Map
         {
             mapChannel.RemoveListener<ToggleMapEvent>(OnToggleMap);
             mapChannel.RemoveListener<SelectRoomEvent>(OnSelectRoom);
+            mapChannel.RemoveListener<MapNameRequestedEvent>(OnMapNameRequested);
             SceneManager.sceneLoaded -= OnSceneLoaded;
         }
 
@@ -122,6 +110,12 @@ namespace Members.JJH._02_Scripts.Map
         private void OnSelectRoom(SelectRoomEvent evt)
         {
             SelectRoom(evt.Choice, evt.RoomOption);
+        }
+
+        private void OnMapNameRequested(MapNameRequestedEvent evt)
+        {
+            if (TryGetMapName(evt.SceneName, out string mapName))
+                evt.SetMapName(mapName);
         }
 
         private void OnSceneLoaded(Scene scene, LoadSceneMode mode)

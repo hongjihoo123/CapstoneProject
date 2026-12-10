@@ -12,6 +12,7 @@ namespace Members.JJH._02_Scripts.Systems.EventChannelSystem.Events
         public static readonly ElementBuffTriggeredEvent ElementBuffTriggeredEvent = new();
         public static readonly ElementComboNextEvent ElementComboNextEvent = new();
         public static readonly ElementComboCompleteEvent ElementComboCompleteEvent = new();
+        public static readonly CorruptionManagerPresenceEvent CorruptionManagerPresenceEvent = new();
 
         public static readonly ElementCombosChangedEvent ElementCombosChangedEvent = new();
         public static readonly ElementBuffRemainingRequestedEvent ElementBuffRemainingRequestedEvent = new();
@@ -138,4 +139,9 @@ namespace Members.JJH._02_Scripts.Systems.EventChannelSystem.Events
             return this;
         }
     }
+
+    /// <summary>
+    /// CorruptionGaugeManager의 존재 여부를 EventChannelSO에서 확인하기 위한 전용 리스너 이벤트.
+    /// </summary>
+    public class CorruptionManagerPresenceEvent : GameEvent { }
 }

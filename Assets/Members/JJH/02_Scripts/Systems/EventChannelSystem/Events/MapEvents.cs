@@ -8,6 +8,8 @@ namespace Members.JJH._02_Scripts.Systems.EventChannelSystem.Events
         public static readonly ToggleMapEvent ToggleMapEvent = new();
         public static readonly SelectRoomEvent SelectRoomEvent = new();
         public static readonly ChangeSceneEvent ChangeSceneEvent = new();
+        public static readonly SceneLoadedEvent SceneLoadedEvent = new();
+        public static readonly MapNameRequestedEvent MapNameRequestedEvent = new();
     }
 
     public class ToggleMapEvent : GameEvent { }
@@ -25,11 +27,37 @@ namespace Members.JJH._02_Scripts.Systems.EventChannelSystem.Events
         }
     }
 
+    public class MapNameRequestedEvent : GameEvent
+    {
+        public string SceneName { get; private set; }
+        public string MapName { get; private set; }
+
+        public MapNameRequestedEvent Init(string sceneName)
+        {
+            SceneName = sceneName;
+            MapName = null;
+            return this;
+        }
+
+        public void SetMapName(string mapName) => MapName = mapName;
+    }
+
     public class ChangeSceneEvent : GameEvent
     {
         public string SceneName { get; private set; }
 
         public ChangeSceneEvent Init(string sceneName)
+        {
+            SceneName = sceneName;
+            return this;
+        }
+    }
+
+    public class SceneLoadedEvent : GameEvent
+    {
+        public string SceneName { get; private set; }
+
+        public SceneLoadedEvent Init(string sceneName)
         {
             SceneName = sceneName;
             return this;

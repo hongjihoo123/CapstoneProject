@@ -1,5 +1,7 @@
 ﻿using System;
 using Members.JJH._02_Scripts.Map;
+using Members.JJH._02_Scripts.Systems.EventChannelSystem;
+using Members.JJH._02_Scripts.Systems.EventChannelSystem.Events;
 using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -22,6 +24,7 @@ namespace Assets.Members.HJH._02.Scripts.UI
         [SerializeField] private TMP_Text time;
         [SerializeField] private TMP_Text stage;
         [SerializeField] private bool showHundredths;
+        [SerializeField] private EventChannelSO mapChannel;
 
         private const string SubHex = "93A3B5";
 
@@ -67,14 +70,20 @@ namespace Assets.Members.HJH._02.Scripts.UI
         {
             if (!string.IsNullOrEmpty(stageName))
                 return stageName;
-            if (MapUI.Instance != null && MapUI.Instance.TryGetMapName(scene, out string mapName))
-                return mapName;
+
+            MapNameRequestedEvent request =
+                MapEvents.MapNameRequestedEvent.Init(scene);
+            mapChannel.RaiseEvent(request);
+
+            if (!string.IsNullOrEmpty(request.MapName))
+                return request.MapName;
+
             foreach (SceneTitle extra in extraTitles)
                 if (extra.scene == scene && !string.IsNullOrEmpty(extra.title))
                     return extra.title;
+
             return giveUp ? scene : null;
         }
-
         [ContextMenu("레이아웃 굽기 (자식 다시 만들기)")]
         public void BakeLayout()
         {

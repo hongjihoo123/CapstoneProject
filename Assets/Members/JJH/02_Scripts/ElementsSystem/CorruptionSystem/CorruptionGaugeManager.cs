@@ -8,9 +8,13 @@ namespace Members.JJH._02_Scripts.ElementsSystem.CorruptionSystem
     {
         [Header("Event Channel")]
         [SerializeField] private EventChannelSO elementsChannel;
+        [SerializeField] private EventChannelSO mapChannel;
 
         [Header("UI")]
         [SerializeField] private CorruptionGaugeUI gaugeUI;
+        [SerializeField] private string mainMenuSceneName = "MainMenu";
+
+        public EventChannelSO ElementsChannel => elementsChannel;
 
         [Header("Gauge")]
         [SerializeField, Min(0f)] private float maxGauge = 100f;
@@ -41,28 +45,19 @@ namespace Members.JJH._02_Scripts.ElementsSystem.CorruptionSystem
 
         private void OnEnable()
         {
-            if (elementsChannel == null)
-                return;
-
             elementsChannel.AddListener<ElementComboCompleteEvent>(HandleComboComplete);
+            elementsChannel.AddListener<CorruptionManagerPresenceEvent>(HandlePresenceProbe);
+            mapChannel.AddListener<SceneLoadedEvent>(HandleSceneLoaded);
         }
 
         private void OnDisable()
         {
-            if (elementsChannel != null)
-                elementsChannel.RemoveListener<ElementComboCompleteEvent>(HandleComboComplete);
+            elementsChannel.RemoveListener<ElementComboCompleteEvent>(HandleComboComplete);
+            elementsChannel.RemoveListener<CorruptionManagerPresenceEvent>(HandlePresenceProbe);
+            mapChannel.RemoveListener<SceneLoadedEvent>(HandleSceneLoaded);
         }
 
-        private void Update()
-        {
-            if (_gauge >= maxGauge || _timeSinceCombo < recoveryDelay)
-            {
-                _timeSinceCombo += Time.deltaTime;
-                return;
-            }
-
-            SetGauge(_gauge + increasePerSecond * Time.deltaTime);
-        }
+        private void HandlePresenceProbe(CorruptionManagerPresenceEvent evt) { }
 
         private void HandleComboComplete(ElementComboCompleteEvent evt)
         {
@@ -81,6 +76,22 @@ namespace Members.JJH._02_Scripts.ElementsSystem.CorruptionSystem
             _gauge = Mathf.Max(0f, _gauge);
             _timeSinceCombo = 0f;
             UpdateGaugeUI();
+        }
+
+        private void HandleSceneLoaded(SceneLoadedEvent evt)
+        {
+            gaugeUI.SetHudVisible(evt.SceneName != mainMenuSceneName);
+        }
+
+        private void Update()
+        {
+            if (_gauge >= maxGauge || _timeSinceCombo < recoveryDelay)
+            {
+                _timeSinceCombo += Time.deltaTime;
+                return;
+            }
+
+            SetGauge(_gauge + increasePerSecond * Time.deltaTime);
         }
 
         private void SetGauge(float value)

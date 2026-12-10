@@ -16,11 +16,20 @@ namespace Members.JJH._02_Scripts.ElementsSystem
 
     public class ElementStackManager : MonoBehaviour
     {
+        [Header("Event Channel")]
         [SerializeField] private EventChannelSO elementsChannel;
+        [SerializeField] private EventChannelSO mapChannel;
+
+        [Header("UI")]
+        [SerializeField] private ElementStackView stackView;
+        [SerializeField] private string mainMenuSceneName = "MainMenu";
+
+        public EventChannelSO ElementsChannel => elementsChannel;
+
+        [Header("Stack")]
         [SerializeField, Min(1)] private int maxStack = 4;
         [SerializeField, Min(0.1f)] private float triggerDelay = 3f;
 
-        // (HJH) The time the stack UI counts down; the combo chain uses the same length so the screen and the rules agree.
         public float TriggerDelay => triggerDelay;
 
         private ElementStackModel _model;
@@ -38,23 +47,14 @@ namespace Members.JJH._02_Scripts.ElementsSystem
         {
             elementsChannel.AddListener<UseSkillEvent>(HandleUseSkill);
             elementsChannel.AddListener<ElementBuffTriggeredEvent>(HandleBuffTriggered);
+            mapChannel.AddListener<SceneLoadedEvent>(HandleSceneLoaded);
         }
 
         private void OnDisable()
         {
             elementsChannel.RemoveListener<UseSkillEvent>(HandleUseSkill);
             elementsChannel.RemoveListener<ElementBuffTriggeredEvent>(HandleBuffTriggered);
-        }
-
-        private void Update()
-        {
-            if (!_timerRunning)
-                return;
-
-            _timer -= Time.deltaTime;
-
-            if (_timer <= 0f)
-                ResetStacks();
+            mapChannel.RemoveListener<SceneLoadedEvent>(HandleSceneLoaded);
         }
 
         private void HandleUseSkill(UseSkillEvent evt)
@@ -78,6 +78,22 @@ namespace Members.JJH._02_Scripts.ElementsSystem
         {
             _timer = triggerDelay;
             _timerRunning = true;
+        }
+
+        private void HandleSceneLoaded(SceneLoadedEvent evt)
+        {
+            stackView.SetHudVisible(evt.SceneName != mainMenuSceneName);
+        }
+
+        private void Update()
+        {
+            if (!_timerRunning)
+                return;
+
+            _timer -= Time.deltaTime;
+
+            if (_timer <= 0f)
+                ResetStacks();
         }
 
         private void ResetStacks()

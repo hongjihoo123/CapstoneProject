@@ -249,6 +249,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1501148613996600686}
   - component: {fileID: 3544148113665279394}
+  - component: {fileID: 3119099469699525021}
   m_Layer: 5
   m_Name: Corruption_UI
   m_TagString: Untagged
@@ -289,6 +290,19 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Members.JJH._02_Scripts.ElementsSystem.CorruptionSystem.CorruptionGaugeUI
   corruptionSlider: {fileID: 1501503480041310561}
+  _hudGroup: {fileID: 3119099469699525021}
+--- !u!225 &3119099469699525021
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6988081167595694994}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &7675210635388066885
 GameObject:
   m_ObjectHideFlags: 0
@@ -371,7 +385,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Members.JJH._02_Scripts.ElementsSystem.CorruptionSystem.CorruptionGaugeManager
   elementsChannel: {fileID: 11400000, guid: 16f6fa92395d5b04997ba6c0d72c22e9, type: 2}
+  mapChannel: {fileID: 11400000, guid: 614892680d75cf04a8e9a48130139e1e, type: 2}
   gaugeUI: {fileID: 3544148113665279394}
+  mainMenuSceneName: MainMenu
   maxGauge: 100
   initialGauge: 100
   recoveryDelay: 7
