@@ -30,6 +30,8 @@ namespace Members.JJH._02_Scripts.ElementsSystem
         private void Awake()
         {
             _model = new ElementStackModel(maxStack);
+
+            DontDestroyOnLoad(gameObject);
         }
 
         private void OnEnable()
