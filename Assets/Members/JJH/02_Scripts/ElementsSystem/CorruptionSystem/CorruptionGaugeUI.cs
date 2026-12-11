@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -6,15 +7,16 @@ namespace Members.JJH._02_Scripts.ElementsSystem.CorruptionSystem
     public class CorruptionGaugeUI : MonoBehaviour
     {
         [SerializeField] private Slider corruptionSlider;
+        [SerializeField] private TextMeshProUGUI corruptionText;
         [SerializeField] private CanvasGroup _hudGroup;
 
         private bool _hudVisible = true;
 
         public void Initialize(float maxGauge, float currentGauge)
         {
-            if (corruptionSlider == null)
+            if (corruptionSlider == null || corruptionText == null)
             {
-                Debug.LogWarning($"{nameof(CorruptionGaugeUI)}: Slider가 연결되지 않았습니다.", this);
+                Debug.LogWarning($"[CorruptionGaugeUI] Slider나 Text가 연결되지 않았습니다.", this);
                 return;
             }
 
@@ -27,8 +29,11 @@ namespace Members.JJH._02_Scripts.ElementsSystem.CorruptionSystem
 
         public void SetGauge(float value)
         {
-            if (corruptionSlider != null)
-                corruptionSlider.value = Mathf.Clamp(value, corruptionSlider.minValue, corruptionSlider.maxValue);
+            float clampedValue = Mathf.Clamp(value, corruptionSlider.minValue, corruptionSlider.maxValue);
+            corruptionSlider.value = clampedValue;
+
+            float normalizedValue = Mathf.InverseLerp(corruptionSlider.minValue, corruptionSlider.maxValue, clampedValue);
+            corruptionText.text = $"{Mathf.RoundToInt(normalizedValue * 100f)}%";
         }
 
         public void SetHudVisible(bool visible)
