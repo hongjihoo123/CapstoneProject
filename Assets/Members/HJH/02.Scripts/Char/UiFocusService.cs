@@ -54,9 +54,20 @@ public static class UiFocusService
         Requesters.RemoveWhere(o => o == null);
     }
 
+    private static CursorLockMode _lockBefore = CursorLockMode.None;
+
     private static void Apply(bool focused)
     {
-        Cursor.lockState = focused ? CursorLockMode.None : CursorLockMode.Locked;
+        if (focused)
+        {
+            _lockBefore = Cursor.lockState;
+            Cursor.lockState = CursorLockMode.None;
+        }
+        else
+        {
+            Cursor.lockState = _lockBefore;
+        }
+
         CursorService.Refresh();
         OnUiFocusChanged?.Invoke(focused);
     }
@@ -66,5 +77,6 @@ public static class UiFocusService
     {
         Requesters.Clear();
         OnUiFocusChanged = null;
+        _lockBefore = CursorLockMode.None;
     }
 }
