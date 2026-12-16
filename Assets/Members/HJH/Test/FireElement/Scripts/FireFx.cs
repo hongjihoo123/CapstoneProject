@@ -11,15 +11,19 @@ namespace Assets.Members.HJH.TEST.FireElement
 
         private const string PrefabDir = "Assets/Members/HJH/Test/FireElement/Prefabs/";
         private static readonly int TintId = Shader.PropertyToID("_Tint");
+        private static readonly int FadeId = Shader.PropertyToID("_Fade");
         private static bool _warned;
 
         private static GameObject Prefab(string name)
         {
-            var prefab = FireTestAssets.Load<GameObject>(PrefabDir + name + ".prefab");
+            FireElementKit kit = FireElementKit.Instance;
+            GameObject prefab = kit != null ? kit.Find(name) : null;
+            if (prefab == null)
+                prefab = FireTestAssets.Load<GameObject>(PrefabDir + name + ".prefab");
             if (prefab == null && !_warned)
             {
                 _warned = true;
-                Debug.LogWarning("[FireTest] 불 이펙트 프리팹이 없습니다. 메뉴 HJH/TEST/불 이펙트 프리팹 만들기를 먼저 실행하세요: " + name);
+                Debug.LogWarning("[Fire] 불 이펙트 프리팹이 없습니다. 메뉴 HJH/불 노드/게임 연결 에셋 만들기를 실행하세요: " + name);
             }
             return prefab;
         }
@@ -129,6 +133,9 @@ namespace Assets.Members.HJH.TEST.FireElement
         {
             if (groundFire == null)
                 return;
+            Transform sheet = groundFire.transform.Find("Sheet");
+            if (sheet != null && sheet.TryGetComponent(out MeshRenderer sheetRenderer))
+                sheetRenderer.material.SetFloat(FadeId, alpha);
             Transform scorch = groundFire.transform.Find("Scorch");
             if (scorch == null || !scorch.TryGetComponent(out MeshRenderer renderer))
                 return;

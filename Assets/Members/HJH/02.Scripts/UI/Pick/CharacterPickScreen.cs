@@ -30,6 +30,7 @@ namespace Assets.Members.HJH._02.Scripts.UI
         [SerializeField, Tooltip("모델을 정면에서 이만큼 돌려 세움 (도)")] private float modelTurn = -22f;
         [SerializeField, Tooltip("끄면 픽 화면에 3D 모델을 안 세우고 플레이스홀더(원형 초상)만 보여줌 (재킷이 총에 뚫려 보여서 임시로 끔)")] private bool showModel;
         [SerializeField, Tooltip("모델이 올라가는 자리")] private Transform stage;
+        [SerializeField, Tooltip("있으면 모두를 통나무에 앉혀 보여줌 (이때 가운데 단일 모델은 안 씀)")] private PickCampStage camp;
 
         [Serializable]
         public sealed class PortraitView
@@ -164,11 +165,15 @@ namespace Assets.Members.HJH._02.Scripts.UI
             }
 
             _selected = Mathf.Clamp(CharacterSelection.HasPick ? CharacterSelection.Index : 0, 0, Mathf.Max(0, Count - 1));
+            if (UsesCamp)
+                camp.Populate(roster);
             ShowCharacter();
             RefreshCombos();
         }
 
         private int Count => roster != null ? roster.Length : 0;
+
+        private bool UsesCamp => camp != null && camp.HasSeats;
 
         private ElementPalette Palette => palette != null ? palette : ElementPalette.Default;
 
@@ -324,6 +329,12 @@ namespace Assets.Members.HJH._02.Scripts.UI
             }
 
             FillInfo(data);
+            if (UsesCamp)
+            {
+                camp.Highlight(_selected);
+                placeholder.SetActive(false);
+                return;
+            }
             bool hasModel = ShowModel(data);
             placeholder.SetActive(!hasModel);
             if (!hasModel)
@@ -421,7 +432,7 @@ namespace Assets.Members.HJH._02.Scripts.UI
                 slot.root.DOKill();
                 slot.root.DOScale(on ? 1.1f : 0.94f, 0.15f).SetUpdate(true);
                 slot.group.alpha = on ? 1f : 0.6f;
-                slot.ring.color = on ? HudUiKit.Gold : new Color(_theme.r, _theme.g, _theme.b, 0.85f);
+                slot.ring.color = on ? HudUiKit.Accent : new Color(_theme.r, _theme.g, _theme.b, 0.85f);
             }
 
             if (_entries.Count == 0)
@@ -827,7 +838,7 @@ namespace Assets.Members.HJH._02.Scripts.UI
                 Wire(NewButton(disc).onClick, SelectSkill, i);
                 Wire(slot.gameObject.AddComponent<HoverSelect>().OnEnter, SelectSkill, i);
 
-                TMP_Text key = HudUiKit.NewText("Key_" + i, skillsArea, "키", 16f, HudUiKit.Gold, TextAlignmentOptions.Center, 2f);
+                TMP_Text key = HudUiKit.NewText("Key_" + i, skillsArea, "키", 16f, HudUiKit.Accent, TextAlignmentOptions.Center, 2f);
                 HudUiKit.Place(key.rectTransform, new Vector2(0f, 1f), new Vector2(i * 138f - 18f, -160f), new Vector2(120f, 24f));
                 TMP_Text elementName = HudUiKit.NewText("ElementName_" + i, skillsArea, "속성", 15f, HudUiKit.Label, TextAlignmentOptions.Center);
                 HudUiKit.Place(elementName.rectTransform, new Vector2(0f, 1f), new Vector2(i * 138f - 18f, -184f), new Vector2(120f, 22f));
@@ -845,7 +856,7 @@ namespace Assets.Members.HJH._02.Scripts.UI
             HudUiKit.Place(detailBadge.rectTransform, new Vector2(1f, 1f), new Vector2(-96f, -4f), new Vector2(30f, 30f), new Vector2(1f, 1f));
             detailElement = HudUiKit.NewText("ElementText", detail, "속성", 19f, HudUiKit.Label, TextAlignmentOptions.TopRight, 1f);
             HudUiKit.Place(detailElement.rectTransform, new Vector2(1f, 1f), new Vector2(0f, -4f), new Vector2(92f, 30f), new Vector2(1f, 1f));
-            detailLine = HudUiKit.NewImage("Line", detail, HudUiKit.Load("divider"), new Color(1f, 1f, 1f, 0.5f));
+            detailLine = HudUiKit.NewImage("Line", detail, HudUiKit.Load("divider_cyan"), new Color(1f, 1f, 1f, 0.8f));
             HudUiKit.Place(detailLine.rectTransform, new Vector2(0f, 1f), new Vector2(0f, -42f), new Vector2(ColumnWidth, 14f));
             detailDesc = HudUiKit.NewText("Description", detail, "스킬 설명", 18f, HudUiKit.Label, TextAlignmentOptions.TopLeft);
             detailDesc.textWrappingMode = TextWrappingModes.Normal;
@@ -949,7 +960,8 @@ namespace Assets.Members.HJH._02.Scripts.UI
             comboHint.textWrappingMode = TextWrappingModes.Normal;
             HudUiKit.Place(comboHint.rectTransform, new Vector2(0f, 1f), new Vector2(0f, -108f - rowHeight * 2f - 16f), new Vector2(ColumnWidth, 60f));
 
-            Image upgrade = HudUiKit.NewImage("OutUpgrade", column, HudUiKit.Load("button_normal"), Color.white);
+            Image upgrade = HudUiKit.NewImage("OutUpgrade", column, null, new Color(0.07f, 0.13f, 0.23f, 1f));
+            AddEdge(upgrade, new Color(0.37f, 0.72f, 1f, 0.55f));
             HudUiKit.Place(upgrade.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 112f), new Vector2(ColumnWidth, 64f));
             upgrade.raycastTarget = true;
             TMP_Text upgradeLabel = HudUiKit.NewText("Label", upgrade.transform, "아웃 업그레이드", 24f, HudUiKit.Title, TextAlignmentOptions.Center, 4f);
@@ -957,7 +969,8 @@ namespace Assets.Members.HJH._02.Scripts.UI
             Wire(NewButton(upgrade), OpenOutUpgrade);
             upgrade.gameObject.AddComponent<HoverScale>().Scale = 1.03f;
 
-            Image start = HudUiKit.NewImage("Start", column, HudUiKit.Load("button_hover"), Color.white);
+            Image start = HudUiKit.NewImage("Start", column, null, new Color(0.09f, 0.3f, 0.38f, 1f));
+            AddEdge(start, new Color(0.62f, 0.88f, 1f, 0.9f));
             HudUiKit.Place(start.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 0f), new Vector2(ColumnWidth, 92f));
             start.raycastTarget = true;
             TMP_Text startLabel = HudUiKit.NewText("Label", start.transform, "게임 시작", 34f, HudUiKit.Title, TextAlignmentOptions.Center, 8f);
@@ -965,6 +978,13 @@ namespace Assets.Members.HJH._02.Scripts.UI
             Wire(NewButton(start), Confirm);
             startButton = start.rectTransform;
             start.gameObject.AddComponent<HoverScale>().Scale = 1.03f;
+        }
+
+        private static void AddEdge(Image image, Color color)
+        {
+            var edge = image.gameObject.AddComponent<Outline>();
+            edge.effectColor = color;
+            edge.effectDistance = new Vector2(1f, -1f);
         }
 #endif
     }

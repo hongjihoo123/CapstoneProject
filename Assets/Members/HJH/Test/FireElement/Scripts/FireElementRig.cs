@@ -34,16 +34,38 @@ namespace Assets.Members.HJH.TEST.FireElement
         private ElementSkillBase _fireball;
         private ElementSkillBase _flame;
 
+        public bool GameMode { get; private set; }
+
         public bool Has(int tier, int side) => _on[tier, side];
         public PlayerAgent Player => _player;
         public ISkillContext Context => _player != null && _player.SkillFsm != null ? _player.SkillFsm.Context : null;
         public ElementSkillBase Fireball => _fireball;
 
         private void OnEnable() => ElementSkillCast.TargetHit += OnTargetHit;
-        private void OnDisable() => ElementSkillCast.TargetHit -= OnTargetHit;
+        private void OnDisable()
+        {
+            ElementSkillCast.TargetHit -= OnTargetHit;
+            Assets.Members.HJH._02.Scripts.Element.Upgrade.SkillTreeProgress.Changed -= ReadLearnedNodes;
+        }
 
         private IEnumerator Start()
         {
+            GameMode = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name != FireTestBoot.SceneName;
+            if (GameMode)
+            {
+                ReadLearnedNodes();
+                Assets.Members.HJH._02.Scripts.Element.Upgrade.SkillTreeProgress.Changed += ReadLearnedNodes;
+                float wait = Time.unscaledTime + 15f;
+                while (Time.unscaledTime < wait && _player == null)
+                {
+                    _player = FindFirstObjectByType<PlayerAgent>();
+                    yield return null;
+                }
+                if (_player == null)
+                    Destroy(gameObject);
+                yield break;
+            }
+
             _fireball = FireTestAssets.Load<ElementSkillBase>(FireTestAssets.FireballPath);
             _flame = FireTestAssets.Load<ElementSkillBase>(FireTestAssets.FlameThrowerPath);
 
@@ -79,7 +101,6 @@ namespace Assets.Members.HJH.TEST.FireElement
                 _on[2, 0] = true;
             }
             SpawnTargets();
-            Say(fromTree ? "스킬 트리에서 찍은 노드: " + PickedSummary() : "불 원소 테스트  Q 화염구 · E 화염방사  F1~F6 노드  F7 허수아비  F8 처치", 1.1f);
             Debug.Log("[FireTest] 준비 완료. F1~F6 노드 토글, F7 허수아비 다시, F8 가장 가까운 화상 적 처치");
 
 #if UNITY_EDITOR
@@ -93,12 +114,19 @@ namespace Assets.Members.HJH.TEST.FireElement
 #endif
         }
 
-        private bool LoadPickedNodes()
+        private void ReadLearnedNodes() => LoadPickedNodes(true);
+
+        private bool LoadPickedNodes() => LoadPickedNodes(false);
+
+        private bool LoadPickedNodes(bool game)
         {
-            var tree = FireTestAssets.Load<global::Members.KYR._01.Scripts.Enchant.So.EnchantTree>(FireTestAssets.TreePath);
+            FireElementKit kit = FireElementKit.Instance;
+            var tree = kit != null ? kit.tree : null;
+            if (tree == null)
+                tree = FireTestAssets.Load<global::Members.KYR._01.Scripts.Enchant.So.EnchantTree>(FireTestAssets.TreePath);
             if (tree == null || tree.FindNode("fire_1a") == null)
                 return false;
-            if (!FireTestRoute.CameFromPick)
+            if (!game && !FireTestRoute.CameFromPick)
                 return false;
 
             for (int tier = 0; tier < 3; tier++)
@@ -179,6 +207,8 @@ namespace Assets.Members.HJH.TEST.FireElement
 
         private void OnDestroy()
         {
+            if (GameMode)
+                return;
             typeof(CombatFeedback).GetField("_flareLoaded", Private)?.SetValue(null, false);
             if (_impactHandler != null && _presentation != null)
                 SkillImpacts.ImpactedBy += _impactHandler;
@@ -188,6 +218,9 @@ namespace Assets.Members.HJH.TEST.FireElement
         {
             Keyboard kb = Keyboard.current;
             if (kb == null)
+                return;
+
+            if (GameMode)
                 return;
 
             if (kb.f1Key.wasPressedThisFrame) Toggle(0, 0);
@@ -211,13 +244,6 @@ namespace Assets.Members.HJH.TEST.FireElement
         {
             bool turnOn = !_on[tier, side];
             Set(tier, side, turnOn);
-            Say((tier + 1) + "단계 " + Names[tier, side] + (turnOn ? " 켬" : " 끔"), 1f);
-        }
-
-        public void Say(string text, float scale)
-        {
-            if (_player != null)
-                Fx.PopText(_player.transform.position + Vector3.up * 2.9f, text, FireFx.Hot, scale);
         }
 
         /* ---------- 허수아비 ---------- */
@@ -380,7 +406,6 @@ namespace Assets.Members.HJH.TEST.FireElement
                 context.ReduceCooldown(SkillSlotId.Basic1, 0.5f);
                 context.ReduceCooldown(SkillSlotId.Basic2, 0.5f);
                 FireFx.Reflux(_player.transform.position);
-                Say("쿨 -0.5초", 0.9f);
             }
 
             if (Has(1, 0))
@@ -442,6 +467,20 @@ namespace Assets.Members.HJH.TEST.FireElement
             if (scene.name != SceneName || Object.FindFirstObjectByType<FireElementRig>() != null)
                 return;
             new GameObject("FireElementRig").AddComponent<FireElementRig>();
+        }
+
+        private static bool AnyFireNodeLearned()
+        {
+            FireElementKit kit = FireElementKit.Instance;
+            if (kit == null || kit.tree == null)
+                return false;
+            foreach (string id in new[] { "fire_1a", "fire_1b", "fire_2a", "fire_2b", "fire_3a", "fire_3b" })
+            {
+                var node = kit.tree.FindNode(id);
+                if (node != null && Assets.Members.HJH._02.Scripts.Element.Upgrade.SkillTreeProgress.Rank(kit.tree, node) > 0)
+                    return true;
+            }
+            return false;
         }
     }
 }

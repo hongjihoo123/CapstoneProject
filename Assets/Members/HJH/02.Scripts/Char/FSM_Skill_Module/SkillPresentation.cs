@@ -100,7 +100,7 @@ namespace Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module
             PlayImpactSound(skill, position, w);
             ScreenPulse.Play(color, Mathf.Clamp(0.12f * w + radius * 0.05f, 0.15f, 0.7f), 0.3f);
 
-            if (skill is not ElementSkillBase)
+            if (skill is not ElementSkillBase && skill is not Player_1.DashSkillData)
                 Fx.Shockwave(position, color, radius * 1.2f);
 
             if (w >= 1.3f && radius >= 1.5f)

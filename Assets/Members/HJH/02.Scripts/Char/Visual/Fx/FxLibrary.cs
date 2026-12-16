@@ -46,6 +46,12 @@ namespace Assets.Members.HJH._02.Scripts.Char.Visual
         public GameObject frenzyStack;
         [Tooltip("Held on the player. Value = stacks.")] public GameObject frenzyAura;
 
+        [Header("Knight")]
+        public Material knightArc;
+        public GameObject knightSpark;
+        public GameObject knightBurst;
+        public GameObject knightChips;
+
         private static FxLibrary _loaded;
         private static bool _searched;
         private static FxLibrary _override;

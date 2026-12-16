@@ -20,7 +20,12 @@ namespace Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module.Chain
         private float landingPushRadius = 1.2f;
         [SerializeField] private GameObject spinEffectPrefab;
 
-        protected override Color DefaultFxColor => new(1f, 0.5f, 0.2f);
+        public System.Action<bool> SecondLeap { get; set; }
+        public float SecondLeapDuration => riseDuration + diveDuration;
+
+        protected override Color DefaultFxColor => DefaultFlame;
+
+        private static readonly Color DefaultFlame = new(1f, 0.5f, 0.2f);
 
         public override float CancelStartTime => riseDuration + diveDuration + CancelDelay;
 
@@ -53,8 +58,12 @@ namespace Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module.Chain
             private Vector3 _dropEnd;
             private float _dropStartTime;
             private bool _spinning;
-            private int _slashes;
             private float _nextTick;
+            private readonly float _tickInterval;
+            private FxWhirl _whirl;
+            private float _leapStart = -1f;
+            private Vector3 _leapFrom;
+            private Vector3 _leapTo;
 
             public Execution(ChainPullSpinSkillData data, ISkillContext context)
             {
@@ -66,12 +75,19 @@ namespace Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module.Chain
                 Vector3 flat = _origin + direction * distance;
                 _destination = context.TryFindGround(flat + Vector3.up * data.riseHeight, out Vector3 ground) ? ground : flat;
                 _nextTick = LandTime;
+                _tickInterval = Mathf.Max(0.05f, data.spinTickInterval) / SpinCount.Speed(context);
             }
 
             private float LandTime => _data.riseDuration + _data.diveDuration;
 
             public void Tick(float elapsed)
             {
+                if (_leapStart >= 0f)
+                {
+                    FlyAgain(elapsed - _leapStart);
+                    return;
+                }
+
                 if (_phase != Phase.Landed)
                 {
                     if (elapsed >= LandTime)
@@ -88,6 +104,8 @@ namespace Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module.Chain
             public void End()
             {
                 StopSpin();
+                if (_leapStart >= 0f)
+                    LandAgain(_leapTo);
                 _context.CancelDash();
             }
 
@@ -153,14 +171,20 @@ namespace Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module.Chain
                 _context.SetScriptedPosition(landing);
                 _context.CancelDash();
                 _context.PushAway(landing, _data.landingPushRadius);
+                int bursts = 0;
                 foreach (var target in _context.OverlapSphere(landing + Vector3.up, _data.spinRadius))
+                {
                     RobotWeapons.CrowdControl.Of(target)?.ApplyStun(_data.landingStun);
+                    if (target is Component hit && bursts++ < 3)
+                        KnightFx.Burst(hit.transform.position + Vector3.up);
+                }
 
                 Vector3 forward = _destination - _origin;
-                Vector3 chest = landing + Vector3.up * 0.9f;
-                Fx.Slash(chest, forward, _data.spinRadius * 1.3f, false, 30f, 1.8f);
-                Fx.Slash(chest, forward, _data.spinRadius * 1.3f, true, -30f, 1.8f);
-                _context.PlayHitFeel(0.08f, 0.5f);
+                KnightFx.CrossSlash(_context.Transform, forward, _data.spinRadius * 1.3f, 270f, 2.2f, 0.2f);
+                KnightFx.Chips(landing);
+                Fx.Shockwave(landing + Vector3.up * 0.1f, DefaultFlame, _data.spinRadius);
+                HitFeel.Zoom(0.035f, 0.3f);
+                _context.PlayHitFeel(0.14f, 0.7f);
             }
 
             private void UpdateSpin(float elapsed, float spinStart)
@@ -171,19 +195,87 @@ namespace Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module.Chain
                 {
                     _spinning = true;
                     _context.FlashRange(_data.spinRadius, 0.25f);
-                    _context.SetSpinEffect(_data.spinEffectPrefab, true, _data.spinRadius);
-                    ModelSpin.Begin(_context.Transform, 1080f);
+                    if (!KnightFx.CanSlash)
+                        _context.SetSpinEffect(_data.spinEffectPrefab, true, _data.spinRadius);
+                    ModelSpin.Begin(_context.Transform, SpinCount.DegreesPerSecond(1, _tickInterval));
+                    _whirl = KnightFx.Whirl(_context.Transform, _data.spinRadius, 1f / _tickInterval);
                 }
                 else if (_spinning && elapsed > spinEnd)
                 {
                     StopSpin();
+                    FinalSweep();
+                    if (_data.SecondLeap != null)
+                        LeapAgain(elapsed);
                 }
 
                 while (elapsed >= _nextTick && _nextTick <= spinEnd)
                 {
                     SpinTick();
-                    _nextTick += _data.spinTickInterval;
+                    _nextTick += _tickInterval;
                 }
+            }
+
+            private void LeapAgain(float elapsed)
+            {
+                _leapStart = elapsed;
+                _leapFrom = _context.Transform.position;
+                Vector3 flat = _leapFrom + SkillAim.Resolve(_context, _data.minRange, _data.maxRange, out float distance) * distance;
+                _leapTo = _context.TryFindGround(flat + Vector3.up * _data.riseHeight, out Vector3 ground) ? ground : flat;
+                KnightFx.Chips(_leapFrom);
+                Fx.Shockwave(_leapFrom + Vector3.up * 0.1f, DefaultFlame, 2f);
+                _data.SecondLeap?.Invoke(false);
+            }
+
+            private void FlyAgain(float time)
+            {
+                if (time >= _data.SecondLeapDuration)
+                {
+                    LandAgain(_leapTo);
+                    return;
+                }
+
+                Vector3 apex = _leapFrom + Vector3.up * _data.riseHeight;
+                float up = Mathf.Clamp01(time / _data.riseDuration);
+                float down = Mathf.Clamp01((time - _data.riseDuration) / _data.diveDuration);
+                Vector3 target = time < _data.riseDuration
+                    ? Vector3.Lerp(_leapFrom, apex, 1f - (1f - up) * (1f - up))
+                    : Vector3.Lerp(apex, _leapTo, down * down);
+
+                Vector3 current = _context.Transform.position;
+                if (_context.SweepEnvironment(current, target))
+                {
+                    LandAgain(_context.TryFindGround(current, out Vector3 ground) ? ground : _leapFrom);
+                    return;
+                }
+
+                _context.SetScriptedPosition(target);
+            }
+
+            private void LandAgain(Vector3 landing)
+            {
+                _leapStart = -1f;
+                _context.SetScriptedPosition(landing);
+                _context.CancelDash();
+                _context.PushAway(landing, _data.landingPushRadius);
+                KnightFx.CrossSlash(_context.Transform, landing - _leapFrom, _data.spinRadius * 1.5f, 270f, 2.6f, 0.22f);
+                KnightFx.Chips(landing);
+                Fx.Shockwave(landing + Vector3.up * 0.1f, DefaultFlame, _data.spinRadius * 1.3f);
+                HitFeel.Zoom(0.035f, 0.3f);
+                _context.PlayHitFeel(0.14f, 0.8f);
+                _data.SecondLeap?.Invoke(true);
+            }
+
+            private void FinalSweep()
+            {
+                Vector3 feet = _context.Transform.position;
+                KnightFx.Slash(new CrescentShape
+                {
+                    Follow = _context.Transform, Forward = _destination - _origin, Radius = _data.spinRadius * 1.2f, Arc = 360f,
+                    Width = 2.4f, Height = 0.9f, Duration = 0.2f, Clockwise = true
+                });
+                KnightFx.Chips(feet);
+                Fx.Shockwave(feet + Vector3.up * 0.1f, DefaultFlame, _data.spinRadius);
+                _context.PlayHitFeel(0.08f, 0.5f);
             }
 
             private void StopSpin()
@@ -192,18 +284,22 @@ namespace Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module.Chain
                     return;
 
                 _spinning = false;
+                if (_whirl != null)
+                    _whirl.Stop();
                 _context.SetSpinEffect(_data.spinEffectPrefab, false, _data.spinRadius);
                 ModelSpin.End(_context.Transform);
             }
 
             private void SpinTick()
             {
-                float yaw = _slashes++ * 137.5f;
-                Vector3 direction = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward;
-                Fx.Slash(_context.Transform.position + Vector3.up * 0.9f, direction, _data.spinRadius, false, 0f, 3f);
+                int sparks = 0;
                 Vector3 center = _context.Transform.position + Vector3.up;
                 foreach (var target in _context.OverlapSphere(center, _data.spinRadius))
+                {
                     _context.DealDamage(target, _data.spinDamagePerTick);
+                    if (target is Component hit && sparks++ < 3)
+                        KnightFx.Spark(hit.transform.position + Vector3.up);
+                }
             }
         }
     }

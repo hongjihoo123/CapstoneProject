@@ -7,6 +7,8 @@ public static class UiFocusService
 
     public static event System.Action<bool> OnUiFocusChanged;
 
+    private static CursorLockMode _lockBeforeFocus;
+
     public static bool IsUiFocused
     {
         get
@@ -56,7 +58,9 @@ public static class UiFocusService
 
     private static void Apply(bool focused)
     {
-        Cursor.lockState = focused ? CursorLockMode.None : CursorLockMode.Locked;
+        if (focused)
+            _lockBeforeFocus = Cursor.lockState;
+        Cursor.lockState = focused ? CursorLockMode.None : _lockBeforeFocus;
         CursorService.Refresh();
         OnUiFocusChanged?.Invoke(focused);
     }
@@ -66,5 +70,6 @@ public static class UiFocusService
     {
         Requesters.Clear();
         OnUiFocusChanged = null;
+        _lockBeforeFocus = CursorLockMode.None;
     }
 }

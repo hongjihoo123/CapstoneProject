@@ -34,14 +34,14 @@ namespace Assets.Members.HJH._02.Scripts.UI
         [SerializeField] private TMP_Text routeNumber;
 
         [Header("색")]
-        [SerializeField] private Color fillColor = new(0.17f, 0.17f, 0.155f, 1f);
-        [SerializeField] private Color fillOnColor = new(0.36f, 0.34f, 0.27f, 1f);
-        [SerializeField] private Color lineColor = new(0.45f, 0.44f, 0.39f, 1f);
-        [SerializeField] private Color lineOnColor = new(0.87f, 0.84f, 0.74f, 1f);
-        [SerializeField] private Color goldColor = new(0.878f, 0.706f, 0.255f, 1f);
-        [SerializeField] private Color textColor = new(0.914f, 0.902f, 0.863f, 1f);
-        [SerializeField] private Color mutedColor = new(0.55f, 0.535f, 0.49f, 1f);
-        [SerializeField] private Color darkColor = new(0.078f, 0.078f, 0.071f, 1f);
+        [SerializeField] private Color fillColor = new(0.06f, 0.11f, 0.19f, 1f);
+        [SerializeField] private Color fillOnColor = new(0.12f, 0.3f, 0.45f, 1f);
+        [SerializeField] private Color lineColor = new(0.3f, 0.5f, 0.7f, 1f);
+        [SerializeField] private Color lineOnColor = new(0.75f, 0.9f, 1f, 1f);
+        [SerializeField] private Color goldColor = new(0.62f, 0.88f, 1f, 1f);
+        [SerializeField] private Color textColor = new(0.88f, 0.94f, 1f, 1f);
+        [SerializeField] private Color mutedColor = new(0.5f, 0.62f, 0.74f, 1f);
+        [SerializeField] private Color darkColor = new(0.03f, 0.07f, 0.13f, 1f);
 
         private EnchantNodeKind _kind;
         private Sprite _icon;

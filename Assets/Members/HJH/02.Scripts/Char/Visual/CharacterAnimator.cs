@@ -66,6 +66,8 @@ namespace Assets.Members.HJH._02.Scripts.Char.Visual
         private bool _attackRequested;
         private int _comboStep;
         private bool _swingCombo;
+        private bool _swung;
+        private bool _dashCut;
         private bool _passiveShotRequested;
         private bool _hitRequested;
         private bool _dead;
@@ -87,6 +89,7 @@ namespace Assets.Members.HJH._02.Scripts.Char.Visual
                 _attackRequested = true;
                 _comboStep = swing.Step;
                 _swingCombo = true;
+                _swung = true;
             };
         }
 
@@ -112,6 +115,8 @@ namespace Assets.Members.HJH._02.Scripts.Char.Visual
         private void OnShotIntercepted() => _passiveShotRequested = true;
 
         public void PlayHit() => _hitRequested = true;
+
+        public void ReplaySkillMotion() => _base.Reset();
 
         private SkillStateModule _skills;
         private SkillData _castRequested;
@@ -180,6 +185,7 @@ namespace Assets.Members.HJH._02.Scripts.Char.Visual
             if (action == Attack || action == PassiveShot)
                 _lastShot = Time.time;
             _attackRequested = false;
+            _swung = false;
             _passiveShotRequested = false;
             _hitRequested = false;
 
@@ -198,7 +204,7 @@ namespace Assets.Members.HJH._02.Scripts.Char.Visual
                 _lastShot = Time.time;
 
             bool upperAttack = (action == Attack || action == PassiveShot || action == Hit) && _upper.Layer >= 0 && animator.HasState(_upper.Layer, action);
-            if (upperAttack && action == Attack && _base.OneShot && _base.Playing == PassiveShot)
+            if (upperAttack && action == Attack && _base.OneShot && (_base.Playing == PassiveShot || _swingCombo && _base.Playing == Dash))
                 _base.OneShot = false;
             int body = action != 0 && !upperAttack ? action : locomotion;
             bool oneShotBody = body != locomotion;
@@ -227,6 +233,8 @@ namespace Assets.Members.HJH._02.Scripts.Char.Visual
                 Hold = GunHold.None;
                 return;
             }
+            if (!upperAttack && locomotion == Run && _swingCombo && _upper.OneShot && IsSwing(_upper.Playing) && PastHit(animator, _upper.Layer))
+                _upper.OneShot = false;
             int upperWanted = !upperAttack ? locomotion : action == Attack ? ComboState(animator, _upper.Layer) : action;
             Drive(animator, _upper, upperWanted, upperAttack);
             Hold = HoldFor(locomotion, false);
@@ -245,6 +253,16 @@ namespace Assets.Members.HJH._02.Scripts.Char.Visual
             if (action == Attack)
                 return true;
             return _upper.OneShot && _upper.Playing != Hit && !Finished(animator, _upper.Layer);
+        }
+
+        private const float SwingReleaseTime = 0.55f;
+
+        private bool PastHit(Animator animator, int layer)
+        {
+            AnimatorStateInfo state = animator.IsInTransition(layer)
+                ? animator.GetNextAnimatorStateInfo(layer)
+                : animator.GetCurrentAnimatorStateInfo(layer);
+            return state.shortNameHash == _upper.Playing && state.normalizedTime >= SwingReleaseTime;
         }
 
         private static bool IsSwing(int state) => state == Attack || state == Attack2 || state == Attack3;
@@ -355,7 +373,11 @@ namespace Assets.Members.HJH._02.Scripts.Char.Visual
             }
 
             SkillStateModule skills = _player.SkillFsm;
-            if (skills != null && skills.Machine?.Current is GenericSkillState state && !state.IsFinished)
+            var state = skills?.Machine?.Current as GenericSkillState;
+            if (state is { IsFinished: true })
+                state = null;
+            _dashCut = state != null && state.Slot == SkillSlotId.Dash && (_dashCut || _swung);
+            if (state != null && !_dashCut)
             {
                 return state.Slot switch
                 {

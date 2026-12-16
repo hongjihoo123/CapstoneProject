@@ -87,8 +87,39 @@ namespace Assets.Members.HJH._02.Scripts.Element.Upgrade
                 }
             }
 
+            MigrateElementNodes();
             Hook(wallet);
             PushApplied();
+        }
+
+        private const string ElementTreeName = "EnchantTree_Element";
+
+        private static void MigrateElementNodes()
+        {
+            TreeSave element = _save.trees.Find(t => t.tree == ElementTreeName);
+            bool moved = false;
+            foreach (TreeSave other in _save.trees.ToArray())
+            {
+                if (other.tree == ElementTreeName)
+                    continue;
+                for (int i = other.ids.Count - 1; i >= 0; i--)
+                {
+                    if (!other.ids[i].StartsWith("fire_"))
+                        continue;
+                    if (element == null)
+                    {
+                        element = new TreeSave { tree = ElementTreeName };
+                        _save.trees.Add(element);
+                    }
+                    element.ids.Add(other.ids[i]);
+                    element.ranks.Add(other.ranks[i]);
+                    other.ids.RemoveAt(i);
+                    other.ranks.RemoveAt(i);
+                    moved = true;
+                }
+            }
+            if (moved)
+                Persist();
         }
 
         public static void CompleteFirstRun()

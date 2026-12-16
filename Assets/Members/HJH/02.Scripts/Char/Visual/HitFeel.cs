@@ -1,3 +1,4 @@
+using Assets.Members.HJH._02.Scripts.Settings;
 using Unity.Cinemachine;
 using UnityEngine;
 
@@ -44,24 +45,28 @@ namespace Assets.Members.HJH._02.Scripts.Char.Visual
                 Instance.Stop(hitStop);
         }
 
-        public const float ShakeScale = 1f;
+        private const float MaxKick = 0.18f;
+        private const float KickGap = 0.2f;
+        private const float CinematicZoom = 0.15f;
+        private const float MaxPunchZoom = 0.035f;
+        private const float ZoomGap = 0.6f;
+        private static ShakeLimiter _limiter = new();
 
         public static void Shake(float amplitude, float duration)
         {
-            amplitude *= ShakeScale;
-            duration = Mathf.Max(duration, 0.2f);
-            float current = CurrentShake;
-            if (amplitude < current)
+            float strength = GameSettings.ShakeStrength;
+            if (strength <= 0f || !_limiter.Admit(amplitude, duration, Time.unscaledTime, out float allowed, out float length))
                 return;
 
-            SendImpulse(amplitude, duration, current > 0f);
+            allowed *= strength;
+            SendImpulse(allowed, length, CurrentShake > 0f);
 
-            ShakeAmplitude = amplitude;
-            _shakeDuration = duration;
-            _shakeEndTime = Time.unscaledTime + duration;
+            ShakeAmplitude = allowed;
+            _shakeDuration = length;
+            _shakeEndTime = Time.unscaledTime + length;
         }
 
-        private const float ShakeFrequency = 22f;
+        private const float ShakeFrequency = 16f;
 
         private static void SendImpulse(float amplitude, float duration, bool replace)
         {
@@ -104,7 +109,8 @@ namespace Assets.Members.HJH._02.Scripts.Char.Visual
 
         public static void Kick(Vector3 offset, float duration = 0.22f)
         {
-            if (duration <= 0f || offset.sqrMagnitude < CurrentKick.sqrMagnitude)
+            offset = Vector3.ClampMagnitude(offset, MaxKick) * GameSettings.ShakeStrength;
+            if (duration <= 0f || Time.unscaledTime - _kickStart < KickGap || offset.sqrMagnitude < CurrentKick.sqrMagnitude)
                 return;
 
             _kick = offset;
@@ -114,6 +120,12 @@ namespace Assets.Members.HJH._02.Scripts.Char.Visual
 
         public static void Zoom(float amount, float duration = 0.3f, float hold = 0f)
         {
+            if (Mathf.Abs(amount) < CinematicZoom)
+            {
+                if (Time.unscaledTime - _zoomStart < ZoomGap)
+                    return;
+                amount = Mathf.Clamp(amount, -MaxPunchZoom, MaxPunchZoom) * GameSettings.ShakeStrength;
+            }
             if (duration <= 0f || Mathf.Abs(amount) < Mathf.Abs(CurrentZoom))
                 return;
 
@@ -295,6 +307,7 @@ namespace Assets.Members.HJH._02.Scripts.Char.Visual
             _shakeEndTime = 0f;
             _shakeDuration = 0f;
             _shakeEvent = null;
+            _limiter = new ShakeLimiter();
             _kick = Vector3.zero;
             _kickStart = 0f;
             _kickDuration = 0f;

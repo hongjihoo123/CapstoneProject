@@ -24,6 +24,19 @@ namespace Assets.Members.HJH._02.Scripts.Settings
         private const string HeightKey = "Screen.Height";
         private const string VSyncKey = "Screen.VSync";
         private const string FpsKey = "Screen.FpsCap";
+        private const string ShakeKey = "Screen.Shake";
+
+        private static float? _shake;
+
+        public static float ShakeStrength
+        {
+            get => _shake ??= Mathf.Clamp01(PlayerPrefs.GetFloat(ShakeKey, 1f));
+            set
+            {
+                _shake = Mathf.Clamp01(value);
+                PlayerPrefs.SetFloat(ShakeKey, _shake.Value);
+            }
+        }
 
         public static readonly Vector2Int DefaultSize = new(1920, 1080);
 

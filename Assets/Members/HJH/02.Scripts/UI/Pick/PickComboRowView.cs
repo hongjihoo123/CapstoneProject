@@ -11,15 +11,15 @@ namespace Assets.Members.HJH._02.Scripts.UI
     public class PickComboRowView : MonoBehaviour, IUiBake
     {
         [SerializeField] private Image back;
-        [SerializeField, Tooltip("고른 줄 왼쪽 금색 막대")] private Image mark;
+        [SerializeField, Tooltip("고른 줄 왼쪽 막대")] private Image mark;
         [SerializeField, Tooltip("원소 아이콘 (콤보 길이만큼 켜짐)")] private Image[] icons;
         [SerializeField] private TMP_Text nameText;
         [SerializeField] private TMP_Text effectText;
         [SerializeField] private TMP_Text bonusText;
         [SerializeField] private Button button;
-        [SerializeField] private Color selectedBack = new(0.84f, 0.72f, 0.47f, 0.06f);
+        [SerializeField] private Color selectedBack = new(0.37f, 0.72f, 1f, 0.1f);
         [SerializeField] private Color normalBack = new(1f, 1f, 1f, 0.015f);
-        [SerializeField] private Color selectedName = new(0.84f, 0.72f, 0.47f, 1f);
+        [SerializeField] private Color selectedName = new(0.62f, 0.88f, 1f, 1f);
         [SerializeField] private Color normalName = new(0.91f, 0.94f, 0.97f, 1f);
 
         public ElementType[] Sequence { get; private set; }
@@ -80,7 +80,7 @@ namespace Assets.Members.HJH._02.Scripts.UI
             HudUiKit.Stretch(back.rectTransform);
             back.raycastTarget = true;
 
-            mark = HudUiKit.NewImage("Mark", root, null, HudUiKit.Gold);
+            mark = HudUiKit.NewImage("Mark", root, null, HudUiKit.Accent);
             HudUiKit.Place(mark.rectTransform, new Vector2(0f, 0.5f), Vector2.zero, new Vector2(4f, height - 12f));
 
             icons = new Image[4];
