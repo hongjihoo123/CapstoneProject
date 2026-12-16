@@ -43,13 +43,13 @@ namespace Assets.Members.HJH._02.Scripts.Char.Visual
         [SerializeField] private float killHitStop = 0.05f;
         [SerializeField] private float killShake = 0.3f;
         [SerializeField, Tooltip("근접 평타가 맞았을 때 멈추는 시간 (마지막 타는 finisherFreeze)")]
-        private float swingHitStop = 0.04f;
+        private float swingHitStop = 0.035f;
         [SerializeField, Tooltip("마지막 타 히트스톱. SoD 는 3프레임(0.066초) 이하")]
-        private float finisherFreeze = 0.06f;
+        private float finisherFreeze = 0.12f;
         [SerializeField, Tooltip("평타가 맞았을 때 카메라가 때린 방향으로 툭 밀리는 거리 (마지막 타는 2.2배)")]
-        private float swingKick = 0.07f;
+        private float swingKick = 0.06f;
         [SerializeField, Tooltip("마지막 타가 맞았을 때 카메라가 다가가는 정도 (0.04 = 4%)")]
-        private float finisherZoom = 0.04f;
+        private float finisherZoom = 0.035f;
         [SerializeField, Tooltip("A jump longer than this in one frame (blink, scripted flight) draws a streak.")]
         private float teleportStreakDistance = 1.5f;
 
@@ -67,10 +67,17 @@ namespace Assets.Members.HJH._02.Scripts.Char.Visual
 
         private readonly WeaponVisualTracker _weapon = new();
         private CharacterSwitcher _switcher;
-        private FxHandle _dashTrail;
-        private Color _dashTrailColor;
+        private FxDashStreak _dashStreak;
         private Vector3 _lastPosition;
         private float _lastHitShakeTime;
+        private const int MaxFinisherBursts = 2;
+        private const int MaxSwingSparks = 3;
+        private int _finisherBursts;
+        private int _swingSparks;
+        private const float FinisherShake = 0.5f;
+        private const float SwingHitWindow = 0.25f;
+        private float _swingHitTime = -99f;
+        private bool _swingHitFinisher;
         private bool _hitParticles = true;
         private bool _killBurst = true;
         private bool _wasDashing;
@@ -117,8 +124,9 @@ namespace Assets.Members.HJH._02.Scripts.Char.Visual
             _weapon.Swung -= HandleSwing;
             _weapon.SwingHit -= HandleSwingHit;
             _weapon.Clear();
-            _dashTrail?.Kill();
-            _dashTrail = null;
+            if (_dashStreak != null)
+                _dashStreak.End();
+            _dashStreak = null;
         }
 
         private void Update()
@@ -193,7 +201,15 @@ namespace Assets.Members.HJH._02.Scripts.Char.Visual
                 && BossFightFx.PlayHit(impact, direction, info.IsWeakpoint || info.Amount >= critNumberThreshold);
             if (_hitParticles && !skillHit && !bossFx)
                 Fx.Hit(impact, direction, sparkColor, big);
-            Fx.Punch(target, direction, Mathf.Clamp(info.Amount / 80f, 0.08f, 0.45f), knockbackMove);
+            bool swingHit = !skillHit && HitSource.Current != HitSourceKind.Passive && Time.unscaledTime - _swingHitTime < SwingHitWindow;
+            if (swingHit && _swingHitFinisher && _finisherBursts++ < MaxFinisherBursts)
+                KnightFx.Burst(impact);
+            else if (swingHit && !_swingHitFinisher && _swingSparks++ < MaxSwingSparks)
+                KnightFx.Spark(impact);
+            if (swingHit)
+                Fx.Punch(target, direction, _swingHitFinisher ? 0.7f : 0.2f, knockbackMove * (_swingHitFinisher ? 2.5f : 1f));
+            else
+                Fx.Punch(target, direction, Mathf.Clamp(info.Amount / 80f, 0.08f, 0.45f), knockbackMove);
 
             if (!bossFx && (big || skillHit || info.Killed))
                 SpawnFlare(impact, direction, sparkColor, big || info.Killed ? 1.3f : 0.9f);
@@ -208,7 +224,7 @@ namespace Assets.Members.HJH._02.Scripts.Char.Visual
                 if (direction.sqrMagnitude > 0.0001f)
                     HitFeel.Kick(direction.normalized * passiveHitKick, 0.2f);
             }
-            else if (Time.unscaledTime - _lastHitShakeTime > 0.04f)
+            else if (!swingHit && Time.unscaledTime - _lastHitShakeTime > 0.04f)
             {
                 _lastHitShakeTime = Time.unscaledTime;
                 HitFeel.Shake(hitShake, 0.12f);
@@ -456,57 +472,106 @@ namespace Assets.Members.HJH._02.Scripts.Char.Visual
             }
         }
 
-        private static void HandleSwing(SwingVisual swing)
+        private void HandleSwing(SwingVisual swing)
         {
             SwingShape shape = swing.Shape ?? new SwingShape();
-            Fx.Swipe(swing.Origin, swing.Reach, shape, swing.Color, swing.Delay, swing.Duration);
+            _swingSparks = 0;
+            bool heavy = swing.Step == swing.StepCount - 1;
+            if (swing.Origin != null && KnightFx.CanSlash)
+                PlayKnightSwing(swing, shape, heavy);
+            else
+                Fx.Swipe(swing.Origin, swing.Reach, shape, swing.Color, swing.Delay, swing.Duration);
 
             SoundLibrary sounds = SoundManager.Library;
             if (sounds == null || swing.Origin == null)
                 return;
             bool finisher = swing.Step == swing.StepCount - 1;
             Transform origin = swing.Origin;
+            if (finisher)
+                SoundManager.Play(sounds.swing, origin.position, 0.7f, 0.55f);
             Fx.After(swing.Delay, () =>
             {
                 if (origin != null)
-                    SoundManager.Play(sounds.swing, origin.position, finisher ? 1f : 0.8f, finisher ? 0.85f : 1f + 0.05f * swing.Step);
+                    SoundManager.Play(sounds.swing, origin.position, finisher ? 1.15f : 0.7f, finisher ? 0.75f : 1.05f + 0.08f * swing.Step);
+            });
+        }
+
+        private void PlayKnightSwing(SwingVisual swing, SwingShape shape, bool heavy)
+        {
+            KnightFx.Slash(new CrescentShape
+            {
+                Follow = swing.Origin,
+                Radius = heavy ? swing.Reach : swing.Reach * 0.92f,
+                Arc = shape.arc,
+                Yaw = shape.yaw,
+                Roll = shape.roll * 0.3f,
+                Width = heavy ? 1.6f : 0.8f,
+                Height = shape.height * 0.5f,
+                Delay = swing.Delay,
+                Duration = swing.Duration,
+                Clockwise = shape.clockwise,
+                Finisher = heavy
+            });
+            if (!heavy)
+                return;
+
+            _finisherBursts = 0;
+            Transform origin = swing.Origin;
+            float reach = swing.Reach;
+            Fx.After(swing.Delay + swing.Duration * 0.5f, () =>
+            {
+                if (origin == null)
+                    return;
+                Vector3 forward = origin.forward;
+                forward.y = 0f;
+                forward.Normalize();
+                Vector3 point = origin.position + forward * (reach * 0.65f);
+                point.y = transform.position.y;
+                KnightFx.Chips(point);
             });
         }
 
         private void HandleSwingHit(SwingHitVisual hit)
         {
             bool finisher = hit.Step == hit.StepCount - 1;
-            float shake = hit.ShakeForce * (finisher ? 0.7f : 0.4f);
-            HitFeel.Play(finisher ? finisherFreeze : swingHitStop, shake);
+            _swingHitTime = Time.unscaledTime;
+            _swingHitFinisher = finisher;
+            HitFeel.Play(finisher ? finisherFreeze : swingHitStop, finisher ? FinisherShake : 0f);
 
             float more = 1f + 0.1f * (Mathf.Min(hit.Targets, 6) - 1);
             Vector3 forward = transform.forward;
             forward.y = 0f;
             if (forward.sqrMagnitude > 0.0001f)
-                HitFeel.Kick(forward.normalized * swingKick * (finisher ? 2.2f : 1f) * more, finisher ? 0.22f : 0.14f);
+                HitFeel.Kick(forward.normalized * swingKick * (finisher ? 3f : 1f) * more, finisher ? 0.22f : 0.14f);
             if (finisher)
                 HitFeel.Zoom(finisherZoom, 0.26f);
 
             SoundLibrary sounds = SoundManager.Library;
             if (sounds != null)
-                SoundManager.Play(finisher ? sounds.finisherHit : sounds.swingHit, transform.position + forward, Mathf.Min(more, 1.2f));
+            {
+                SoundManager.Play(finisher ? sounds.finisherHit : sounds.swingHit, transform.position + forward, finisher ? Mathf.Min(more, 1.2f) : 0.75f);
+                if (finisher)
+                {
+                    SoundManager.Play(sounds.heavyImpact, transform.position + forward, 1f, 0.8f);
+                    SoundManager.Punch(1.25f, 0.12f, 0.3f);
+                }
+            }
         }
 
         private void UpdateMovementTrails()
         {
-            _dashTrail ??= Fx.DashTrail(transform, themeColor);
             bool dashing = player != null && player.Mover != null && player.Mover.IsDashing;
-            _dashTrail.SetValue(dashing ? 1f : 0f);
-            if (dashing && !_wasDashing && SoundManager.Library != null)
-                SoundManager.Play(SoundManager.Library.dash, transform.position);
-            _wasDashing = dashing;
-
-            Color trailColor = DashTint.TryGet(out Color skillColor) ? skillColor : themeColor;
-            if (trailColor != _dashTrailColor)
+            if (dashing && !_wasDashing)
             {
-                _dashTrailColor = trailColor;
-                _dashTrail.SetTint(trailColor);
+                _dashStreak = FxDashStreak.Begin(KnightFx.ArcMaterial, transform, DashTint.TryGet(out Color tint) ? tint : themeColor);
+                if (SoundManager.Library != null)
+                    SoundManager.Play(SoundManager.Library.dash, transform.position);
             }
+            else if (!dashing && _wasDashing && _dashStreak != null)
+            {
+                _dashStreak.End();
+            }
+            _wasDashing = dashing;
 
             Vector3 position = transform.position;
             Vector3 jump = position - _lastPosition;
@@ -526,7 +591,6 @@ namespace Assets.Members.HJH._02.Scripts.Char.Visual
             _surfaceColor = character.HitColor;
             _hitParticles = character.HitParticles;
             _killBurst = character.KillBurst;
-            _dashTrail?.SetTint(themeColor);
             Fx.CharacterSwap(transform.position, themeColor);
         }
     }

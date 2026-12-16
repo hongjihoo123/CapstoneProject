@@ -177,6 +177,7 @@ namespace Assets.Members.HJH._02.Scripts.Hud
             {
                 string name = t.Modifier.Source switch
                 {
+                    INamedBuff named => named.BuffName,
                     SkillData skill => skill.DisplayName,
                     ElementSkillCast cast => cast.Skill.DisplayName,
                     _ => "스킬 효과"

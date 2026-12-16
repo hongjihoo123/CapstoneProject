@@ -44,6 +44,8 @@ namespace Assets.Members.HJH._02.Scripts.UI.HealthBar
         private float _healFrom = 1f;
         private float _healAt;
         private bool _healing;
+        private float _scale = 1f;
+        private static readonly Color ShieldColor = new(0.5f, 0.82f, 1f, 1f);
 
         private float Now => unscaledTime ? Time.unscaledTime : Time.time;
 
@@ -155,20 +157,20 @@ namespace Assets.Members.HJH._02.Scripts.UI.HealthBar
         {
             if (fill != null)
             {
-                fill.fillAmount = _shown;
+                fill.fillAmount = _shown * _scale;
                 fill.color = _isPlayer ? Color.Lerp(lowColor, highColor, _shown) : enemyColor;
             }
 
             if (damageGhost != null)
             {
-                damageGhost.fillAmount = _ghost;
+                damageGhost.fillAmount = _ghost * _scale;
                 damageGhost.color = Now < _flashUntil ? Color.white : damageGhostColor;
                 damageGhost.enabled = _ghost > _shown + 0.0005f;
             }
 
             if (healGhost != null)
             {
-                healGhost.fillAmount = _target;
+                healGhost.fillAmount = _target * _scale;
                 healGhost.color = healGhostColor;
                 healGhost.enabled = _healing;
             }
@@ -176,11 +178,15 @@ namespace Assets.Members.HJH._02.Scripts.UI.HealthBar
 
         private void DrawShield(HealthChange change)
         {
+            float total = change.Current + change.Shield;
+            _scale = change.Max > 0f && total > change.Max ? change.Max / total : 1f;
+            Draw();
             if (shield == null)
                 return;
 
             shield.enabled = change.Shield > 0.01f;
-            shield.fillAmount = change.Max > 0f ? Mathf.Clamp01((change.Current + change.Shield) / change.Max) : 0f;
+            shield.color = ShieldColor;
+            shield.fillAmount = change.Max > 0f ? Mathf.Clamp01(total / change.Max * _scale) : 0f;
         }
 
         private static float EaseOutCubic(float t) => 1f - Mathf.Pow(1f - t, 3f);

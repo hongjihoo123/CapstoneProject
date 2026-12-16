@@ -1,4 +1,5 @@
 using Assets.Members.HJH._02.Scripts.Char.Visual;
+using RobotWeapons;
 using UnityEngine;
 using UnityEngine.Serialization;
 
@@ -40,6 +41,8 @@ namespace Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module.Chain
             private readonly DashStrikeSkillData _data;
             private readonly ISkillContext _context;
             private int _dashTicksDone;
+            private readonly int _tickCount;
+            private readonly FxWhirl _whirl;
             private bool _landed;
             private Vector3 _direction;
 
@@ -49,12 +52,15 @@ namespace Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module.Chain
                 _context = context;
                 Vector3 direction = SkillAim.Resolve(context, data.minRange, data.maxRange, out float distance);
                 _direction = direction;
+                _tickCount = SpinCount.Scaled(data.tickCount, context);
                 context.Dash(direction, distance / data.dashDuration, data.dashDuration, data.endSlowdown);
-                context.SetSpinEffect(data.spinEffectPrefab, true, data.strikeRadius);
-                ModelSpin.Begin(context.Transform, 1440f);
+                if (!KnightFx.CanSlash)
+                    context.SetSpinEffect(data.spinEffectPrefab, true, data.strikeRadius);
+                ModelSpin.Begin(context.Transform, SpinCount.DegreesPerSecond(_tickCount, data.dashDuration));
+                _whirl = KnightFx.Whirl(context.Transform, data.strikeRadius, _tickCount / data.dashDuration);
             }
 
-            private int DashTickCount => _data.tickCount - 1;
+            private int DashTickCount => _tickCount - 1;
             private float DashTickInterval => _data.dashDuration / Mathf.Max(1, DashTickCount);
 
             public void Tick(float elapsed)
@@ -84,23 +90,35 @@ namespace Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module.Chain
                 _landed = true;
                 _context.SetSpinEffect(_data.spinEffectPrefab, false, _data.strikeRadius);
                 ModelSpin.End(_context.Transform);
+                if (_whirl != null)
+                    _whirl.Stop();
                 DamageTick();
 
                 Vector3 landing = _context.Transform.position;
-                Vector3 chest = landing + Vector3.up * 0.9f;
-                Fx.Slash(chest, _direction, _data.strikeRadius * 1.2f, false, 25f, 2.2f);
-                Fx.Slash(chest, _direction, _data.strikeRadius * 1.2f, true, -25f, 2.2f);
-                _context.PlayHitFeel(0.04f, 0.25f);
+                KnightFx.CrossSlash(_context.Transform, _direction, _data.strikeRadius * 1.2f, 230f, 1.8f, 0.16f);
+                KnightFx.Chips(landing);
+                Burst(landing + Vector3.up);
+                _context.PlayHitFeel(0.1f, 0.5f);
+            }
+
+            private void Burst(Vector3 center)
+            {
+                int bursts = 0;
+                foreach (var target in _context.OverlapSphere(center, _data.strikeRadius))
+                    if (target is Component hit && bursts++ < 2)
+                        KnightFx.Burst(hit.transform.position + Vector3.up);
             }
 
             private void DamageTick()
             {
                 _context.FlashRange(_data.strikeRadius, _data.rangeFlashDuration);
-                Fx.Slash(_context.Transform.position + Vector3.up * 0.9f, _direction, _data.strikeRadius, false, 0f, 2.6f);
-
                 Vector3 center = _context.Transform.position + Vector3.up;
                 foreach (var target in _context.OverlapSphere(center, _data.strikeRadius))
+                {
                     _context.DealDamage(target, _data.damagePerTick);
+                    if (target is Component hit)
+                        KnightFx.Spark(hit.transform.position + Vector3.up);
+                }
             }
         }
     }

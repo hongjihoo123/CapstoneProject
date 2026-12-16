@@ -51,16 +51,14 @@ namespace Assets.Members.HJH._02.Scripts.Element
         public IReadOnlyList<Recipe> Recipes => _recipes;
         public int LongestLength { get; private set; }
 
-        public static ElementComboBook From(ElementBuffController controller)
+        public static ElementComboBook From(List<ElementBuffController.ElementCombo> combos)
         {
             var book = new ElementComboBook();
-            if (controller == null)
-                return book;
 
-            for (int i = 0; i < controller.ComboCount; i++)
+            for (int i = 0; i < combos.Count; i++)
             {
-                string name = controller.GetComboName(i);
-                IReadOnlyList<ElementType> source = controller.GetComboSequence(i);
+                string name = combos[i].name;
+                IReadOnlyList<ElementType> source = combos[i].sequence;
                 if (source == null || source.Count == 0)
                     continue;
 

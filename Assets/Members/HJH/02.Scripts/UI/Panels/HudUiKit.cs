@@ -10,6 +10,7 @@ namespace Assets.Members.HJH._02.Scripts.UI
         public const string FontPath = "Assets/TextMesh Pro/Resources/Fonts & Materials/Pretendard-Medium SDF.asset";
 
         public static readonly Color Gold = new(0.84f, 0.72f, 0.47f, 1f);
+        public static readonly Color Accent = new(0.62f, 0.88f, 1f, 1f);
         public static readonly Color Cyan = new(0.51f, 0.88f, 1f, 1f);
         public static readonly Color Title = new(0.91f, 0.94f, 0.97f, 1f);
         public static readonly Color Label = new(0.69f, 0.75f, 0.82f, 1f);
@@ -136,7 +137,7 @@ namespace Assets.Members.HJH._02.Scripts.UI
             Place(eye.rectTransform, new Vector2(0f, 1f), new Vector2(0f, -9f), new Vector2(54f, 22f));
             TextMeshProUGUI text = NewText("Title", parent, title, 30f, Title, TextAlignmentOptions.MidlineLeft, 6f);
             Place(text.rectTransform, new Vector2(0f, 1f), new Vector2(62f, 0f), new Vector2(width, 40f));
-            Image line = NewImage("Line", parent, Load("divider"), new Color(1f, 1f, 1f, 0.55f));
+            Image line = NewImage("Line", parent, Load("divider_cyan"), new Color(1f, 1f, 1f, 0.9f));
             Place(line.rectTransform, new Vector2(0f, 1f), new Vector2(0f, -30f), new Vector2(width, 14f));
         }
     }

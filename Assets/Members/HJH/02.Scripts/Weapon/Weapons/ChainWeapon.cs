@@ -15,6 +15,7 @@ namespace RobotWeapons
         private float stepTimer;
         private float comboResetTimer;
         private bool queuedNext;
+        private bool finisherNext;
 
         public override bool PrimaryIsHeld => true;
 
@@ -39,8 +40,21 @@ namespace RobotWeapons
             return default;
         }
 
+        public void ForceFinisher()
+        {
+            if (activeStep >= 0)
+            {
+                finisherNext = true;
+                return;
+            }
+
+            nextStep = data.steps.Length - 1;
+            comboResetTimer = data.comboResetDelay;
+        }
+
         public override void Unequip()
         {
+            finisherNext = false;
             EndStep(resetCombo: true);
             base.Unequip();
         }
@@ -113,14 +127,16 @@ namespace RobotWeapons
         private void FinishStep()
         {
             bool wasLast = activeStep == data.steps.Length - 1;
-            bool chain = queuedNext && !wasLast;
-            int following = activeStep + 1;
+            bool forced = finisherNext;
+            finisherNext = false;
+            bool chain = queuedNext && (!wasLast || forced);
+            int following = forced ? data.steps.Length - 1 : activeStep + 1;
 
-            EndStep(resetCombo: wasLast);
+            EndStep(resetCombo: wasLast && !forced);
 
             if (chain)
                 BeginStep(following);
-            else if (!wasLast)
+            else if (!wasLast || forced)
             {
                 nextStep = following;
                 comboResetTimer = data.comboResetDelay;

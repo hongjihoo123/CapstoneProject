@@ -1,0 +1,1741 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b3c01990db6cc9640a43404dadeab550, type: 3}
+  m_Name: EnchantTree_KnightTest
+  m_EditorClassIdentifier: Assembly-CSharp::Members.KYR._01.Scripts.Enchant.So.EnchantTree
+  character: {fileID: 11400000, guid: 0051ed31a0ddfc942b68d6e1fb8f6f2c, type: 2}
+  costCurrency: 1
+  nodes:
+  - id: kt_atk1_entry
+    displayName: "\uBB34\uAC8C \uC2E4\uC740 \uB9C8\uBB34\uB9AC"
+    kind: 0
+    maxRank: 1
+    cost: 0
+    exclusiveGroup: 
+    tab: "\uD3C9\uD0C0"
+    description: "3\uD0C0 \uD53C\uD574 +10%"
+    effects: []
+    skillEffects: []
+    position: {x: 10, y: 45}
+  - id: kt_atk1_l
+    displayName: "3\uD0C0 \uBC94\uC704"
+    kind: 1
+    maxRank: 5
+    cost: 0
+    exclusiveGroup: 
+    tab: "\uD3C9\uD0C0"
+    description: "\uB7AD\uD06C\uB2F9 3\uD0C0 \uBC94\uC704 +6%"
+    effects: []
+    skillEffects: []
+    position: {x: -112, y: 45}
+  - id: kt_atk1_r
+    displayName: "\uD53C \uBB3B\uC740 \uB9C8\uBB34\uB9AC"
+    kind: 1
+    maxRank: 5
+    cost: 0
+    exclusiveGroup: 
+    tab: "\uD3C9\uD0C0"
+    description: "\uD761\uD608 \uC2A4\uD0DD 5 \uC774\uC0C1\uC77C \uB54C \uB7AD\uD06C\uB2F9
+      3\uD0C0 \uD53C\uD574 +6%"
+    effects: []
+    skillEffects: []
+    position: {x: 132, y: 45}
+  - id: kt_atk1_s1
+    displayName: "\uB9C8\uBB34\uB9AC \uD6C4 \uCD94\uACA9"
+    kind: 1
+    maxRank: 5
+    cost: 0
+    exclusiveGroup: 
+    tab: "\uD3C9\uD0C0"
+    description: "3\uD0C0 \uD6C4 0.5\uCD08 \uB7AD\uD06C\uB2F9 \uC774\uB3D9\uC18D\uB3C4
+      +4%"
+    effects: []
+    skillEffects: []
+    position: {x: 10, y: 165}
+  - id: kt_atk1_a1
+    displayName: "\uB3C4\uB07C\uB0A0 \uD22C\uCC99"
+    kind: 2
+    maxRank: 1
+    cost: 0
+    exclusiveGroup: kt_atk1
+    tab: "\uD3C9\uD0C0"
+    description: "3\uD0C0\uAC00 \uB9DE\uC73C\uBA74 \uC8FC\uBCC0 2\uBA85\uC5D0\uAC8C
+      \uB3C4\uB07C\uB0A0 (\uAC01 40%). \uC801\uC774 \uC5C6\uC73C\uBA74 \uAC19\uC740
+      \uB300\uC0C1\uC5D0\uAC8C 1\uAC1C"
+    effects: []
+    skillEffects: []
+    position: {x: -92, y: 285}
+  - id: kt_atk1_a2
+    displayName: "\uC5F0\uC18D \uCC98\uD615"
+    kind: 2
+    maxRank: 1
+    cost: 0
+    exclusiveGroup: kt_atk1
+    tab: "\uD3C9\uD0C0"
+    description: "3\uD0C0\uAC00 \uCCB4\uB825 30% \uC774\uD558 \uC801\uC5D0\uAC8C
+      \uD53C\uD574 +60%, 3\uD0C0\uB85C \uCC98\uCE58\uD558\uBA74 \uB2E4\uC74C \uACF5\uACA9\uC774
+      \uBC14\uB85C 3\uD0C0"
+    effects: []
+    skillEffects: []
+    position: {x: 112, y: 285}
+  - id: kt_atk1_s2
+    displayName: "3\uD0C0 \uD53C\uD574"
+    kind: 1
+    maxRank: 5
+    cost: 0
+    exclusiveGroup: 
+    tab: "\uD3C9\uD0C0"
+    description: "\uB7AD\uD06C\uB2F9 3\uD0C0 \uD53C\uD574 +8%"
+    effects: []
+    skillEffects: []
+    position: {x: 10, y: 405}
+  - id: kt_atk1_s3
+    displayName: "\uAD11\uB780 \uB9C8\uBB34\uB9AC"
+    kind: 1
+    maxRank: 5
+    cost: 0
+    exclusiveGroup: 
+    tab: "\uD3C9\uD0C0"
+    description: "\uAD11\uB780 \uC2A4\uD0DD\uB2F9 \uB7AD\uD06C\uB2F9 3\uD0C0 \uD53C\uD574
+      +0.6%"
+    effects: []
+    skillEffects: []
+    position: {x: 10, y: 525}
+  - id: kt_atk2_entry
+    displayName: "\uC30D\uB3C4\uB07C \uB9AC\uB4EC"
+    kind: 0
+    maxRank: 1
+    cost: 0
+    exclusiveGroup: 
+    tab: "\uD3C9\uD0C0"
+    description: "1\xB72\uD0C0 \uACF5\uC18D +4%"
+    effects: []
+    skillEffects: []
+    position: {x: 400, y: 45}
+  - id: kt_atk2_l
+    displayName: "\uAD11\uB780 \uC190\uB180\uB9BC"
+    kind: 1
+    maxRank: 5
+    cost: 0
+    exclusiveGroup: 
+    tab: "\uD3C9\uD0C0"
+    description: "\uAD11\uB780 \uC2A4\uD0DD\uB2F9 \uB7AD\uD06C\uB2F9 \uACF5\uC18D
+      +0.4%"
+    effects: []
+    skillEffects: []
+    position: {x: 288, y: 140}
+  - id: kt_atk2_r
+    displayName: "\uC644\uC8FC\uC758 \uC228"
+    kind: 1
+    maxRank: 5
+    cost: 0
+    exclusiveGroup: 
+    tab: "\uD3C9\uD0C0"
+    description: "3\uC5F0\uD0C0 \uC644\uC8FC \uC2DC \uB7AD\uD06C\uB2F9 \uB300\uC2DC
+      \uCFE8 -0.2\uCD08"
+    effects: []
+    skillEffects: []
+    position: {x: 512, y: 140}
+  - id: kt_atk2_s1
+    displayName: "1\xB72\uD0C0 \uD53C\uD574"
+    kind: 1
+    maxRank: 5
+    cost: 0
+    exclusiveGroup: 
+    tab: "\uD3C9\uD0C0"
+    description: "\uB7AD\uD06C\uB2F9 +3%"
+    effects: []
+    skillEffects: []
+    position: {x: 400, y: 220}
+  - id: kt_atk2_a1
+    displayName: "\uC30D\uB3C4\uB07C \uD68C\uC624\uB9AC"
+    kind: 2
+    maxRank: 1
+    cost: 0
+    exclusiveGroup: kt_atk2
+    tab: "\uD3C9\uD0C0"
+    description: "2\uD0C0\uAC00 360\uB3C4 \uBCA0\uAE30\uB85C \uBC14\uB01C, \uC8FC\uBCC0
+      \uBAA8\uB4E0 \uC801 70%"
+    effects: []
+    skillEffects: []
+    position: {x: 295, y: 315}
+  - id: kt_atk2_a2
+    displayName: "\uD750\uB984"
+    kind: 2
+    maxRank: 1
+    cost: 0
+    exclusiveGroup: kt_atk2
+    tab: "\uD3C9\uD0C0"
+    description: "3\uC5F0\uD0C0 \uC644\uC8FC \uC2DC 3\uCD08\uAC04 \uACF5\uC18D +25%"
+    effects: []
+    skillEffects: []
+    position: {x: 475, y: 385}
+  - id: kt_atk2_s2
+    displayName: "\uD53C\uC758 \uBC15\uC790"
+    kind: 1
+    maxRank: 5
+    cost: 0
+    exclusiveGroup: 
+    tab: "\uD3C9\uD0C0"
+    description: "\uD761\uD608 \uC2A4\uD0DD \uCD5C\uB300\uC77C \uB54C \uB7AD\uD06C\uB2F9
+      \uACF5\uC18D +2%"
+    effects: []
+    skillEffects: []
+    position: {x: 400, y: 482}
+  - id: kt_atk2_s3
+    displayName: "\uC644\uC8FC\uC758 \uCE7C\uB0A0"
+    kind: 1
+    maxRank: 5
+    cost: 0
+    exclusiveGroup: 
+    tab: "\uD3C9\uD0C0"
+    description: "3\uC5F0\uD0C0 \uC644\uC8FC \uC2DC \uB7AD\uD06C\uB2F9 \uD68C\uC804
+      \uB3CC\uC9C4 \uCFE8 -0.15\uCD08"
+    effects: []
+    skillEffects: []
+    position: {x: 400, y: 578}
+  - id: kt_atk3_entry
+    displayName: "\uC0C1\uD0DC \uC0C8\uAE30\uAE30"
+    kind: 0
+    maxRank: 1
+    cost: 0
+    exclusiveGroup: 
+    tab: "\uD3C9\uD0C0"
+    description: "3\uD0C0\uAC00 \uC801\uC758 \uC6D0\uC18C \uC0C1\uD0DC\uB97C \uD55C
+      \uBC88 \uB354 \uC313\uC74C (\uD654\uC0C1\xB7\uADE0\uC5F4\xB7\uAC10\uC804\xB7\uC816\uC74C\xB7\uD48D\uC555
+      \uC804\uBD80)"
+    effects: []
+    skillEffects: []
+    position: {x: 755, y: 45}
+  - id: kt_atk3_l
+    displayName: "\uC0C1\uD0DC \uAC78\uB9B0 \uC801 \uBCA0\uAE30"
+    kind: 1
+    maxRank: 5
+    cost: 0
+    exclusiveGroup: 
+    tab: "\uD3C9\uD0C0"
+    description: "\uC6D0\uC18C \uC0C1\uD0DC \uAC78\uB9B0 \uC801\uC5D0\uAC8C \uB7AD\uD06C\uB2F9
+      3\uD0C0 \uD53C\uD574 +6%"
+    effects: []
+    skillEffects: []
+    position: {x: 648, y: 45}
+  - id: kt_atk3_r
+    displayName: "\uBC18\uC751 \uC704\uB825"
+    kind: 1
+    maxRank: 5
+    cost: 0
+    exclusiveGroup: 
+    tab: "\uD3C9\uD0C0"
+    description: "\uB7AD\uD06C\uB2F9 \uC6D0\uC18C \uBC18\uC751(\uD3ED\uBC1C\xB7\uAC08\uB798\xB7\uD30C\uD3B8\xB7\uCE7C\uBC14\uB78C)
+      \uD53C\uD574 +8%"
+    effects: []
+    skillEffects: []
+    position: {x: 648, y: 155}
+  - id: kt_atk3_s1
+    displayName: "\uC0C1\uD0DC \uC0AC\uB0E5"
+    kind: 1
+    maxRank: 5
+    cost: 0
+    exclusiveGroup: 
+    tab: "\uD3C9\uD0C0"
+    description: "\uC0C1\uD0DC \uAC78\uB9B0 \uC801 1\uBA85\uB2F9 \uB7AD\uD06C\uB2F9
+      \uACF5\uC18D +0.4% (\uCD5C\uB300 5\uBA85)"
+    effects: []
+    skillEffects: []
+    position: {x: 825, y: 170}
+  - id: kt_atk3_a1
+    displayName: "\uC6D0\uC18C \uCC98\uD615"
+    kind: 2
+    maxRank: 1
+    cost: 0
+    exclusiveGroup: kt_atk3
+    tab: "\uD3C9\uD0C0"
+    description: "\uC0C1\uD0DC \uAC78\uB9B0 \uC801\uC774 \uCCB4\uB825 30% \uC774\uD558\uBA74
+      3\uD0C0\uAC00 \uADF8 \uC0C1\uD0DC\uB97C \uC989\uC2DC \uD130\uB728\uB9BC"
+    effects: []
+    skillEffects: []
+    position: {x: 725, y: 295}
+  - id: kt_atk3_a2
+    displayName: "\uB0A0\uC5D0 \uBB3B\uC740 \uC6D0\uC18C"
+    kind: 2
+    maxRank: 1
+    cost: 0
+    exclusiveGroup: kt_atk3
+    tab: "\uD3C9\uD0C0"
+    description: "\uB3C4\uB07C\uB0A0\xB7\uCDA9\uACA9\uD30C\xB7\uD53C\uC758 \uCE7C\uB0A0
+      \uAC19\uC740 \uAE30\uC0AC \uCD94\uAC00 \uD0C0\uACA9\uB3C4 \uC6D0\uC18C \uC0C1\uD0DC\uB97C
+      \uC313\uC74C"
+    effects: []
+    skillEffects: []
+    position: {x: 918, y: 295}
+  - id: kt_atk3_s2
+    displayName: "\uBC18\uC751 \uC704\uB825"
+    kind: 1
+    maxRank: 5
+    cost: 0
+    exclusiveGroup: 
+    tab: "\uD3C9\uD0C0"
+    description: "\uB7AD\uD06C\uB2F9 \uC6D0\uC18C \uBC18\uC751 \uD53C\uD574 +8%"
+    effects: []
+    skillEffects: []
+    position: {x: 825, y: 420}
+  - id: kt_atk3_s3
+    displayName: "\uC0C1\uD0DC \uAC78\uB9B0 \uC801 \uBCA0\uAE30"
+    kind: 1
+    maxRank: 5
+    cost: 0
+    exclusiveGroup: 
+    tab: "\uD3C9\uD0C0"
+    description: "\uB7AD\uD06C\uB2F9 3\uD0C0 \uD53C\uD574 +6% (\uC0C1\uD0DC \uAC78\uB9B0
+      \uC801)"
+    effects: []
+    skillEffects: []
+    position: {x: 825, y: 545}
+  - id: kt_atk_key
+    displayName: "\uAD11\uC804\uC0AC\uC758 \uB3C4\uB07C"
+    kind: 3
+    maxRank: 1
+    cost: 0
+    exclusiveGroup: 
+    tab: "\uD3C9\uD0C0"
+    description: "\uD761\uD608 \uC2A4\uD0DD\uC774 \uCD5C\uB300\uC77C \uB54C 3\uD0C0\uC758
+      \uCD94\uAC00 \uD0C0\uACA9 +1\uAC1C, \uBC1B\uB294 \uD53C\uD574 -10%"
+    effects: []
+    skillEffects: []
+    position: {x: 400, y: 696}
+  - id: kt_pas1_entry
+    displayName: "\uD53C \uB9DB"
+    kind: 0
+    maxRank: 1
+    cost: 0
+    exclusiveGroup: 
+    tab: "\uD328\uC2DC\uBE0C"
+    description: "\uCD94\uAC00 \uD0C0\uACA9\uB3C4 \uD761\uD608 \uC2A4\uD0DD\uC744
+      \uC313\uC74C, \uC2A4\uD0DD\uB2F9 \uD761\uD608 +0.1%"
+    effects: []
+    skillEffects: []
+    position: {x: -25, y: 45}
+  - id: kt_pas1_l
+    displayName: "\uD761\uD608"
+    kind: 1
+    maxRank: 5
+    cost: 0
+    exclusiveGroup: 
+    tab: "\uD328\uC2DC\uBE0C"
+    description: "\uB7AD\uD06C\uB2F9 \uC2A4\uD0DD\uB2F9 \uD761\uD608 +0.2%"
+    effects: []
+    skillEffects: []
+    position: {x: -132, y: 45}
+  - id: kt_pas1_r
+    displayName: "\uCD5C\uB300 \uD0C0\uACA9 \uC2A4\uD0DD"
+    kind: 1
+    maxRank: 5
+    cost: 0
+    exclusiveGroup: 
+    tab: "\uD328\uC2DC\uBE0C"
+    description: "\uB7AD\uD06C\uB2F9 \uCD5C\uB300 \uC2A4\uD0DD +1"
+    effects: []
+    skillEffects: []
+    position: {x: -132, y: 155}
+  - id: kt_pas1_s1
+    displayName: "\uD53C\uD574 \uBD84\uD560"
+    kind: 1
+    maxRank: 5
+    cost: 0
+    exclusiveGroup: 
+    tab: "\uD328\uC2DC\uBE0C"
+    description: "\uB7AD\uD06C\uB2F9 \uD53C\uD574 \uBD84\uD560 +0.4\uCD08"
+    effects: []
+    skillEffects: []
+    position: {x: 45, y: 170}
+  - id: kt_pas1_a1
+    displayName: "\uD53C \uAD6C\uCCB4"
+    kind: 2
+    maxRank: 1
+    cost: 0
+    exclusiveGroup: kt_pas1
+    tab: "\uD328\uC2DC\uBE0C"
+    description: "\uD761\uD608 \uC2A4\uD0DD \uCD5C\uB300\uC77C \uB54C \uD0C0\uACA9\uC758
+      20%\uB85C \uD53C \uAD6C\uCCB4 (\uC8FC\uBCC0 2\uBA85, \uAC01 50%, \uB9DE\uC73C\uBA74
+      \uD68C\uBCF5)"
+    effects: []
+    skillEffects: []
+    position: {x: -55, y: 295}
+  - id: kt_pas1_a2
+    displayName: "\uD53C\uC758 \uBC29\uD328"
+    kind: 2
+    maxRank: 1
+    cost: 0
+    exclusiveGroup: kt_pas1
+    tab: "\uD328\uC2DC\uBE0C"
+    description: "\uB118\uCE5C \uD68C\uBCF5\uC744 \uBCF4\uD638\uB9C9\uC73C\uB85C
+      (\uCD5C\uB300 \uCCB4\uB825 20%). \uBCF4\uD638\uB9C9\uC774 \uC788\uC73C\uBA74
+      3\uD0C0 \uD53C\uD574 +15%"
+    effects: []
+    skillEffects: []
+    position: {x: 138, y: 295}
+  - id: kt_pas1_s2
+    displayName: "\uCD5C\uB300 \uCCB4\uB825"
+    kind: 1
+    maxRank: 5
+    cost: 0
+    exclusiveGroup: 
+    tab: "\uD328\uC2DC\uBE0C"
+    description: "\uB7AD\uD06C\uB2F9 +3%"
+    effects: []
+    skillEffects: []
+    position: {x: 45, y: 420}
+  - id: kt_pas1_s3
+    displayName: "\uD761\uD608"
+    kind: 1
+    maxRank: 5
+    cost: 0
+    exclusiveGroup: 
+    tab: "\uD328\uC2DC\uBE0C"
+    description: "\uB7AD\uD06C\uB2F9 \uC2A4\uD0DD\uB2F9 \uD761\uD608 +0.2%"
+    effects: []
+    skillEffects: []
+    position: {x: 45, y: 545}
+  - id: kt_pas2_entry
+    displayName: "\uD53C\uC758 \uB0C4\uC0C8"
+    kind: 0
+    maxRank: 1
+    cost: 0
+    exclusiveGroup: 
+    tab: "\uD328\uC2DC\uBE0C"
+    description: "\uCC98\uCE58 \uC2A4\uD0DD\uB2F9 \uACF5\uC18D +0.5%"
+    effects: []
+    skillEffects: []
+    position: {x: 400, y: 45}
+  - id: kt_pas2_l
+    displayName: "\uAD11\uB780 \uACF5\uC18D"
+    kind: 1
+    maxRank: 5
+    cost: 0
+    exclusiveGroup: 
+    tab: "\uD328\uC2DC\uBE0C"
+    description: "\uB7AD\uD06C\uB2F9 \uC2A4\uD0DD\uB2F9 \uACF5\uC18D +0.5%"
+    effects: []
+    skillEffects: []
+    position: {x: 278, y: 45}
+  - id: kt_pas2_r
+    displayName: "\uAD11\uB780 \uC9C0\uC18D"
+    kind: 1
+    maxRank: 5
+    cost: 0
+    exclusiveGroup: 
+    tab: "\uD328\uC2DC\uBE0C"
+    description: "\uB7AD\uD06C\uB2F9 \uCC98\uCE58 \uC2A4\uD0DD \uC720\uC9C0 +0.4\uCD08"
+    effects: []
+    skillEffects: []
+    position: {x: 522, y: 45}
+  - id: kt_pas2_s1
+    displayName: "\uCD5C\uB300 \uAD11\uB780"
+    kind: 1
+    maxRank: 5
+    cost: 0
+    exclusiveGroup: 
+    tab: "\uD328\uC2DC\uBE0C"
+    description: "\uB7AD\uD06C\uB2F9 \uCD5C\uB300 \uCC98\uCE58 \uC2A4\uD0DD +1"
+    effects: []
+    skillEffects: []
+    position: {x: 400, y: 165}
+  - id: kt_pas2_a1
+    displayName: "\uAD11\uB780\uC758 \uC9C8\uC8FC"
+    kind: 2
+    maxRank: 1
+    cost: 0
+    exclusiveGroup: kt_pas2
+    tab: "\uD328\uC2DC\uBE0C"
+    description: "\uCC98\uCE58 \uC2A4\uD0DD\uB2F9 \uC774\uB3D9\uC18D\uB3C4 +2%, \uCD5C\uB300\uBA74
+      \uB300\uC2DC \uCDA9\uC804 +1"
+    effects: []
+    skillEffects: []
+    position: {x: 298, y: 285}
+  - id: kt_pas2_a2
+    displayName: "\uD53C \uD3ED\uBC1C"
+    kind: 2
+    maxRank: 1
+    cost: 0
+    exclusiveGroup: kt_pas2
+    tab: "\uD328\uC2DC\uBE0C"
+    description: "\uCC98\uCE58\uD558\uBA74 \uC2DC\uCCB4\uAC00 \uD130\uC838 \uC8FC\uBCC0
+      2\uBA85\uC5D0\uAC8C 60 \uD53C\uD574 (\uC774 \uD3ED\uBC1C\uB85C \uCC98\uCE58\uD574\uB3C4
+      \uB610 \uD130\uC9D0, \uCD5C\uB300 3\uD68C)"
+    effects: []
+    skillEffects: []
+    position: {x: 502, y: 285}
+  - id: kt_pas2_s2
+    displayName: "\uAD11\uB780 \uC9C0\uC18D"
+    kind: 1
+    maxRank: 5
+    cost: 0
+    exclusiveGroup: 
+    tab: "\uD328\uC2DC\uBE0C"
+    description: "\uB7AD\uD06C\uB2F9 \uCC98\uCE58 \uC2A4\uD0DD \uC720\uC9C0 +0.4\uCD08"
+    effects: []
+    skillEffects: []
+    position: {x: 400, y: 405}
+  - id: kt_pas2_s3
+    displayName: "\uAD11\uB780\uC758 \uD53C"
+    kind: 1
+    maxRank: 5
+    cost: 0
+    exclusiveGroup: 
+    tab: "\uD328\uC2DC\uBE0C"
+    description: "\uAD11\uB780 \uC2A4\uD0DD 5 \uC774\uC0C1\uC77C \uB54C \uB7AD\uD06C\uB2F9
+      \uD761\uD608 +1%"
+    effects: []
+    skillEffects: []
+    position: {x: 400, y: 525}
+  - id: kt_pas3_entry
+    displayName: "\uD53C\uC758 \uD45C\uC801"
+    kind: 0
+    maxRank: 1
+    cost: 0
+    exclusiveGroup: 
+    tab: "\uD328\uC2DC\uBE0C"
+    description: "\uC6D0\uC18C \uC0C1\uD0DC\uAC00 \uAC78\uB9B0 \uC801\uC744 \uB54C\uB9AC\uBA74
+      \uD761\uD608 \uC2A4\uD0DD +1 \uB354"
+    effects: []
+    skillEffects: []
+    position: {x: 825, y: 45}
+  - id: kt_pas3_l
+    displayName: "\uBC18\uC751 \uD68C\uBCF5"
+    kind: 1
+    maxRank: 5
+    cost: 0
+    exclusiveGroup: 
+    tab: "\uD328\uC2DC\uBE0C"
+    description: "\uC6D0\uC18C \uBC18\uC751\uC774 \uD130\uC9C8 \uB54C\uB9C8\uB2E4
+      \uB7AD\uD06C\uB2F9 \uCD5C\uB300 \uCCB4\uB825 0.3% \uD68C\uBCF5"
+    effects: []
+    skillEffects: []
+    position: {x: 932, y: 45}
+  - id: kt_pas3_r
+    displayName: "\uC0C1\uD0DC \uC801 \uBC29\uC5B4"
+    kind: 1
+    maxRank: 5
+    cost: 0
+    exclusiveGroup: 
+    tab: "\uD328\uC2DC\uBE0C"
+    description: "\uC6D0\uC18C \uC0C1\uD0DC \uAC78\uB9B0 \uC801\uC5D0\uAC8C \uBC1B\uB294
+      \uD53C\uD574 \uB7AD\uD06C\uB2F9 -2%"
+    effects: []
+    skillEffects: []
+    position: {x: 932, y: 155}
+  - id: kt_pas3_s1
+    displayName: "\uBC18\uC751 \uD68C\uBCF5"
+    kind: 1
+    maxRank: 5
+    cost: 0
+    exclusiveGroup: 
+    tab: "\uD328\uC2DC\uBE0C"
+    description: "\uB7AD\uD06C\uB2F9 +0.3%"
+    effects: []
+    skillEffects: []
+    position: {x: 755, y: 170}
+  - id: kt_pas3_a1
+    displayName: "\uD53C\uC758 \uCD09\uB9E4"
+    kind: 2
+    maxRank: 1
+    cost: 0
+    exclusiveGroup: kt_pas3
+    tab: "\uD328\uC2DC\uBE0C"
+    description: "\uD761\uD608 \uC2A4\uD0DD \uCD5C\uB300\uBA74 3\uD0C0\uB9C8\uB2E4
+      \uC8FC\uBCC0 3\uBA85\uC5D0\uAC8C \uC7A5\uCC29\uD55C \uC6D0\uC18C \uC0C1\uD0DC
+      +1"
+    effects: []
+    skillEffects: []
+    position: {x: 855, y: 295}
+  - id: kt_pas3_a2
+    displayName: "\uC6D0\uC18C \uAC08\uC99D"
+    kind: 2
+    maxRank: 1
+    cost: 0
+    exclusiveGroup: kt_pas3
+    tab: "\uD328\uC2DC\uBE0C"
+    description: "\uC6D0\uC18C \uBC18\uC751\uC774 \uD130\uC9C8 \uB54C\uB9C8\uB2E4
+      \uAD11\uB780 \uC2A4\uD0DD +1"
+    effects: []
+    skillEffects: []
+    position: {x: 662, y: 295}
+  - id: kt_pas3_s2
+    displayName: "\uC0C1\uD0DC \uC801 \uBC29\uC5B4"
+    kind: 1
+    maxRank: 5
+    cost: 0
+    exclusiveGroup: 
+    tab: "\uD328\uC2DC\uBE0C"
+    description: "\uB7AD\uD06C\uB2F9 -2%"
+    effects: []
+    skillEffects: []
+    position: {x: 755, y: 420}
+  - id: kt_pas3_s3
+    displayName: "\uD53C\uC758 \uD45C\uC801"
+    kind: 1
+    maxRank: 5
+    cost: 0
+    exclusiveGroup: 
+    tab: "\uD328\uC2DC\uBE0C"
+    description: "\uB7AD\uD06C\uB2F9 \uC0C1\uD0DC \uAC78\uB9B0 \uC801 \uD761\uD608
+      +1%"
+    effects: []
+    skillEffects: []
+    position: {x: 755, y: 545}
+  - id: kt_pas_key
+    displayName: "\uD53C\uC758 \uAC08\uC99D"
+    kind: 3
+    maxRank: 1
+    cost: 0
+    exclusiveGroup: 
+    tab: "\uD328\uC2DC\uBE0C"
+    description: "\uD761\uD608 \uC2A4\uD0DD\uC774 \uCD5C\uB300\uBA74 \uD68C\uBCF5\uB7C9\uC758
+      \uC808\uBC18\uC774 \uC8FC\uBCC0 \uC801\uC5D0\uAC8C \uD280\uACE0, \uD284 \uD53C\uB3C4
+      \uC6D0\uC18C \uC0C1\uD0DC\uB97C \uC313\uC74C"
+    effects: []
+    skillEffects: []
+    position: {x: 400, y: 696}
+  - id: kt_dash1_entry
+    displayName: "\uC5B4\uAE68 \uB3CC\uC9C4"
+    kind: 0
+    maxRank: 1
+    cost: 0
+    exclusiveGroup: 
+    tab: "\uB300\uC2DC"
+    description: "\uB4E4\uC774\uBC1B\uAE30 \uD53C\uD574 +20%"
+    effects: []
+    skillEffects: []
+    position: {x: 10, y: 45}
+  - id: kt_dash1_l
+    displayName: "\uB4E4\uC774\uBC1B\uAE30 \uD53C\uD574"
+    kind: 1
+    maxRank: 5
+    cost: 0
+    exclusiveGroup: 
+    tab: "\uB300\uC2DC"
+    description: "\uB7AD\uD06C\uB2F9 +15%"
+    effects: []
+    skillEffects: []
+    position: {x: -102, y: 140}
+  - id: kt_dash1_r
+    displayName: "\uB4E4\uC774\uBC1B\uAE30 \uBC94\uC704"
+    kind: 1
+    maxRank: 5
+    cost: 0
+    exclusiveGroup: 
+    tab: "\uB300\uC2DC"
+    description: "\uB7AD\uD06C\uB2F9 +8%"
+    effects: []
+    skillEffects: []
+    position: {x: 122, y: 140}
+  - id: kt_dash1_s1
+    displayName: "\uD53C\uC758 \uCDA9\uB3CC"
+    kind: 1
+    maxRank: 5
+    cost: 0
+    exclusiveGroup: 
+    tab: "\uB300\uC2DC"
+    description: "\uB7AD\uD06C\uB2F9 \uB4E4\uC774\uBC1B\uAE30\uAC00 \uD761\uD608
+      \uC2A4\uD0DD +1"
+    effects: []
+    skillEffects: []
+    position: {x: 10, y: 220}
+  - id: kt_dash1_a1
+    displayName: "\uCDA9\uACA9\uD30C"
+    kind: 2
+    maxRank: 1
+    cost: 0
+    exclusiveGroup: kt_dash1
+    tab: "\uB300\uC2DC"
+    description: "\uB4E4\uC774\uBC1B\uC73C\uBA74 \uC55E\uCABD \uBD80\uCC44\uAF34
+      \uCDA9\uACA9\uD30C (3\uBA85, \uAC01 50%)"
+    effects: []
+    skillEffects: []
+    position: {x: -95, y: 315}
+  - id: kt_dash1_a2
+    displayName: "\uB3CC\uD30C"
+    kind: 2
+    maxRank: 1
+    cost: 0
+    exclusiveGroup: kt_dash1
+    tab: "\uB300\uC2DC"
+    description: "\uB4E4\uC774\uBC1B\uC740 \uC801 0.6\uCD08 \uAE30\uC808"
+    effects: []
+    skillEffects: []
+    position: {x: 85, y: 385}
+  - id: kt_dash1_s2
+    displayName: "\uBC00\uCE58\uAE30"
+    kind: 1
+    maxRank: 5
+    cost: 0
+    exclusiveGroup: 
+    tab: "\uB300\uC2DC"
+    description: "\uB7AD\uD06C\uB2F9 \uBC00\uCE58\uAE30 \uAC70\uB9AC +10%"
+    effects: []
+    skillEffects: []
+    position: {x: 10, y: 482}
+  - id: kt_dash1_s3
+    displayName: "\uB4E4\uC774\uBC1B\uAE30 \uD53C\uD574"
+    kind: 1
+    maxRank: 5
+    cost: 0
+    exclusiveGroup: 
+    tab: "\uB300\uC2DC"
+    description: "\uB7AD\uD06C\uB2F9 +15%"
+    effects: []
+    skillEffects: []
+    position: {x: 10, y: 578}
+  - id: kt_dash2_entry
+    displayName: "\uAC00\uBCBC\uC6B4 \uBC1C"
+    kind: 0
+    maxRank: 1
+    cost: 0
+    exclusiveGroup: 
+    tab: "\uB300\uC2DC"
+    description: "\uB300\uC2DC \uCFE8 -5%"
+    effects: []
+    skillEffects: []
+    position: {x: 365, y: 45}
+  - id: kt_dash2_l
+    displayName: "\uB300\uC2DC \uCFE8"
+    kind: 1
+    maxRank: 5
+    cost: 0
+    exclusiveGroup: 
+    tab: "\uB300\uC2DC"
+    description: "\uB7AD\uD06C\uB2F9 -4%"
+    effects: []
+    skillEffects: []
+    position: {x: 258, y: 45}
+  - id: kt_dash2_r
+    displayName: "\uB300\uC2DC \uAC70\uB9AC"
+    kind: 1
+    maxRank: 5
+    cost: 0
+    exclusiveGroup: 
+    tab: "\uB300\uC2DC"
+    description: "\uB7AD\uD06C\uB2F9 +5%"
+    effects: []
+    skillEffects: []
+    position: {x: 258, y: 155}
+  - id: kt_dash2_s1
+    displayName: "\uAD11\uB780 \uBC1C\uAC78\uC74C"
+    kind: 1
+    maxRank: 5
+    cost: 0
+    exclusiveGroup: 
+    tab: "\uB300\uC2DC"
+    description: "\uAD11\uB780 \uC2A4\uD0DD 3 \uC774\uC0C1\uC77C \uB54C \uB7AD\uD06C\uB2F9
+      \uB300\uC2DC \uCFE8 -3%"
+    effects: []
+    skillEffects: []
+    position: {x: 435, y: 170}
+  - id: kt_dash2_a1
+    displayName: "\uC5F0\uC1C4 \uB3CC\uACA9"
+    kind: 2
+    maxRank: 1
+    cost: 0
+    exclusiveGroup: kt_dash2
+    tab: "\uB300\uC2DC"
+    description: "\uC801 \uCC98\uCE58 \uC2DC \uB300\uC2DC \uCFE8 \uCD08\uAE30\uD654
+      (0.3\uCD08 \uB0B4\uBD80 \uCFE8)"
+    effects: []
+    skillEffects: []
+    position: {x: 335, y: 295}
+  - id: kt_dash2_a2
+    displayName: "\uC794\uD639\uD55C \uCD94\uACA9"
+    kind: 2
+    maxRank: 1
+    cost: 0
+    exclusiveGroup: kt_dash2
+    tab: "\uB300\uC2DC"
+    description: "\uB300\uC2DC \uD6C4 \uB2E4\uC74C \uD3C9\uD0C0\uAC00 \uBC14\uB85C
+      3\uD0C0\uB85C \uC2DC\uC791"
+    effects: []
+    skillEffects: []
+    position: {x: 528, y: 295}
+  - id: kt_dash2_s2
+    displayName: "\uB300\uC2DC \uCFE8"
+    kind: 1
+    maxRank: 5
+    cost: 0
+    exclusiveGroup: 
+    tab: "\uB300\uC2DC"
+    description: "\uB7AD\uD06C\uB2F9 -4%"
+    effects: []
+    skillEffects: []
+    position: {x: 435, y: 420}
+  - id: kt_dash2_s3
+    displayName: "\uB3CC\uC9C4 \uD6C4 \uCD94\uACA9"
+    kind: 1
+    maxRank: 5
+    cost: 0
+    exclusiveGroup: 
+    tab: "\uB300\uC2DC"
+    description: "\uB300\uC2DC \uD6C4 \uCCAB 3\uD0C0\uAE4C\uC9C0 \uB7AD\uD06C\uB2F9
+      \uC774\uB3D9\uC18D\uB3C4 +3%"
+    effects: []
+    skillEffects: []
+    position: {x: 435, y: 545}
+  - id: kt_dash3_entry
+    displayName: "\uBD80\uB52A\uD600 \uC0C8\uAE30\uAE30"
+    kind: 0
+    maxRank: 1
+    cost: 0
+    exclusiveGroup: 
+    tab: "\uB300\uC2DC"
+    description: "\uB4E4\uC774\uBC1B\uAE30\uAC00 \uB9DE\uC740 \uC801\uC5D0\uAC8C
+      \uC7A5\uCC29\uD55C \uC6D0\uC18C \uC0C1\uD0DC +1"
+    effects: []
+    skillEffects: []
+    position: {x: 790, y: 45}
+  - id: kt_dash3_l
+    displayName: "\uB3CC\uD30C \uBC18\uC751"
+    kind: 1
+    maxRank: 5
+    cost: 0
+    exclusiveGroup: 
+    tab: "\uB300\uC2DC"
+    description: "\uB4E4\uC774\uBC1B\uAE30\uB85C \uD130\uC9C4 \uBC18\uC751 \uB7AD\uD06C\uB2F9
+      \uD53C\uD574 +10%"
+    effects: []
+    skillEffects: []
+    position: {x: 668, y: 45}
+  - id: kt_dash3_r
+    displayName: "\uC0C1\uD0DC \uC801 \uCD94\uACA9"
+    kind: 1
+    maxRank: 5
+    cost: 0
+    exclusiveGroup: 
+    tab: "\uB300\uC2DC"
+    description: "\uC0C1\uD0DC \uAC78\uB9B0 \uC801\uC5D0\uAC8C \uB300\uC2DC\uD558\uBA74
+      \uB7AD\uD06C\uB2F9 \uB300\uC2DC \uCFE8 -4%"
+    effects: []
+    skillEffects: []
+    position: {x: 912, y: 45}
+  - id: kt_dash3_s1
+    displayName: "\uBD80\uB52A\uD600 \uC0C8\uAE30\uAE30"
+    kind: 1
+    maxRank: 5
+    cost: 0
+    exclusiveGroup: 
+    tab: "\uB300\uC2DC"
+    description: "\uB7AD\uD06C\uB2F9 \uB4E4\uC774\uBC1B\uAE30 \uC0C1\uD0DC +0.2"
+    effects: []
+    skillEffects: []
+    position: {x: 790, y: 165}
+  - id: kt_dash3_a1
+    displayName: "\uD130\uB728\uB9AC\uAE30"
+    kind: 2
+    maxRank: 1
+    cost: 0
+    exclusiveGroup: kt_dash3
+    tab: "\uB300\uC2DC"
+    description: "\uB4E4\uC774\uBC1B\uC740 \uC801\uC758 \uC6D0\uC18C \uC0C1\uD0DC\uB97C
+      \uC2A4\uD0DD\uACFC \uC0C1\uAD00\uC5C6\uC774 \uC989\uC2DC \uD130\uB728\uB9BC"
+    effects: []
+    skillEffects: []
+    position: {x: 688, y: 285}
+  - id: kt_dash3_a2
+    displayName: "\uB04C\uACE0 \uAC00\uAE30"
+    kind: 2
+    maxRank: 1
+    cost: 0
+    exclusiveGroup: kt_dash3
+    tab: "\uB300\uC2DC"
+    description: "\uB4E4\uC774\uBC1B\uC740 \uC801\uB4E4\uC774 \uC11C\uB85C \uC6D0\uC18C
+      \uC0C1\uD0DC\uB97C \uACF5\uC720 (\uAC00\uC7A5 \uB192\uC740 \uC2A4\uD0DD\uC73C\uB85C)"
+    effects: []
+    skillEffects: []
+    position: {x: 892, y: 285}
+  - id: kt_dash3_s2
+    displayName: "\uB3CC\uD30C \uBC18\uC751"
+    kind: 1
+    maxRank: 5
+    cost: 0
+    exclusiveGroup: 
+    tab: "\uB300\uC2DC"
+    description: "\uB7AD\uD06C\uB2F9 +10%"
+    effects: []
+    skillEffects: []
+    position: {x: 790, y: 405}
+  - id: kt_dash3_s3
+    displayName: "\uC0C1\uD0DC \uC801 \uCD94\uACA9"
+    kind: 1
+    maxRank: 5
+    cost: 0
+    exclusiveGroup: 
+    tab: "\uB300\uC2DC"
+    description: "\uB7AD\uD06C\uB2F9 -4%"
+    effects: []
+    skillEffects: []
+    position: {x: 790, y: 525}
+  - id: kt_dash_key
+    displayName: "\uB3CC\uC9C4 \uBCF8\uB2A5"
+    kind: 3
+    maxRank: 1
+    cost: 0
+    exclusiveGroup: 
+    tab: "\uB300\uC2DC"
+    description: "\uB300\uC2DC\uB85C \uC801\uC744 \uB9DE\uD788\uBA74 \uD68C\uC804
+      \uB3CC\uC9C4 \uCFE8 -1\uCD08"
+    effects: []
+    skillEffects: []
+    position: {x: 400, y: 696}
+  - id: kt_sk1_entry
+    displayName: "\uB0A0 \uC120 \uD68C\uC804"
+    kind: 0
+    maxRank: 1
+    cost: 0
+    exclusiveGroup: 
+    tab: "\uAE30\uBCF8 \uC2A4\uD0AC"
+    description: "\uD68C\uC804 \uB3CC\uC9C4 \uD53C\uD574 +6%"
+    effects: []
+    skillEffects: []
+    position: {x: 45, y: 45}
+  - id: kt_sk1_l
+    displayName: "\uD68C\uC804 \uBC94\uC704"
+    kind: 1
+    maxRank: 5
+    cost: 0
+    exclusiveGroup: 
+    tab: "\uAE30\uBCF8 \uC2A4\uD0AC"
+    description: "\uB7AD\uD06C\uB2F9 +6%"
+    effects: []
+    skillEffects: []
+    position: {x: 152, y: 45}
+  - id: kt_sk1_r
+    displayName: "\uD53C\uC758 \uD68C\uC804"
+    kind: 1
+    maxRank: 5
+    cost: 0
+    exclusiveGroup: 
+    tab: "\uAE30\uBCF8 \uC2A4\uD0AC"
+    description: "\uD761\uD608 \uC2A4\uD0DD \uCD5C\uB300\uC77C \uB54C \uB7AD\uD06C\uB2F9
+      \uD68C\uC804 \uD53C\uD574 +4%"
+    effects: []
+    skillEffects: []
+    position: {x: 152, y: 155}
+  - id: kt_sk1_s1
+    displayName: "\uAD11\uB780 \uD68C\uC804"
+    kind: 1
+    maxRank: 5
+    cost: 0
+    exclusiveGroup: 
+    tab: "\uAE30\uBCF8 \uC2A4\uD0AC"
+    description: "\uAD11\uB780 \uC2A4\uD0DD 5 \uC774\uC0C1\uC77C \uB54C \uB7AD\uD06C\uB2F9
+      \uD68C\uC804 \uD0C0\uACA9 +0.2"
+    effects: []
+    skillEffects: []
+    position: {x: -25, y: 170}
+  - id: kt_sk1_a1
+    displayName: "\uD53C\uC758 \uCE7C\uB0A0"
+    kind: 2
+    maxRank: 1
+    cost: 0
+    exclusiveGroup: kt_sk1
+    tab: "\uAE30\uBCF8 \uC2A4\uD0AC"
+    description: "\uD68C\uC804 \uD0C0\uACA9\uB9C8\uB2E4 \uC8FC\uBCC0 1\uBA85\uC5D0\uAC8C
+      \uD53C\uC758 \uCE7C\uB0A0 (35%)"
+    effects: []
+    skillEffects: []
+    position: {x: 75, y: 295}
+  - id: kt_sk1_a2
+    displayName: "\uD68C\uC624\uB9AC"
+    kind: 2
+    maxRank: 1
+    cost: 0
+    exclusiveGroup: kt_sk1
+    tab: "\uAE30\uBCF8 \uC2A4\uD0AC"
+    description: "\uCC29\uC9C0\uD560 \uB54C \uC8FC\uBCC0 \uC801\uC744 \uB04C\uC5B4\uB2F9\uAE40"
+    effects: []
+    skillEffects: []
+    position: {x: -118, y: 295}
+  - id: kt_sk1_s2
+    displayName: "\uC2A4\uD0AC \uD53C\uD574"
+    kind: 1
+    maxRank: 5
+    cost: 0
+    exclusiveGroup: 
+    tab: "\uAE30\uBCF8 \uC2A4\uD0AC"
+    description: "\uB7AD\uD06C\uB2F9 +5%"
+    effects: []
+    skillEffects: []
+    position: {x: -25, y: 420}
+  - id: kt_sk1_s3
+    displayName: "\uD68C\uC804 \uBC94\uC704"
+    kind: 1
+    maxRank: 5
+    cost: 0
+    exclusiveGroup: 
+    tab: "\uAE30\uBCF8 \uC2A4\uD0AC"
+    description: "\uB7AD\uD06C\uB2F9 +6%"
+    effects: []
+    skillEffects: []
+    position: {x: -25, y: 545}
+  - id: kt_sk2_entry
+    displayName: "\uC9E7\uC740 \uD638\uD761"
+    kind: 0
+    maxRank: 1
+    cost: 0
+    exclusiveGroup: 
+    tab: "\uAE30\uBCF8 \uC2A4\uD0AC"
+    description: "\uC2A4\uD0AC \uCFE8 -5%"
+    effects: []
+    skillEffects: []
+    position: {x: 400, y: 45}
+  - id: kt_sk2_l
+    displayName: "\uC2A4\uD0AC \uCFE8"
+    kind: 1
+    maxRank: 5
+    cost: 0
+    exclusiveGroup: 
+    tab: "\uAE30\uBCF8 \uC2A4\uD0AC"
+    description: "\uB7AD\uD06C\uB2F9 -4%"
+    effects: []
+    skillEffects: []
+    position: {x: 288, y: 140}
+  - id: kt_sk2_r
+    displayName: "\uB3CC\uC9C4 \uAC70\uB9AC"
+    kind: 1
+    maxRank: 5
+    cost: 0
+    exclusiveGroup: 
+    tab: "\uAE30\uBCF8 \uC2A4\uD0AC"
+    description: "\uB7AD\uD06C\uB2F9 +6%"
+    effects: []
+    skillEffects: []
+    position: {x: 512, y: 140}
+  - id: kt_sk2_s1
+    displayName: "\uD53C\uC758 \uD638\uD761"
+    kind: 1
+    maxRank: 5
+    cost: 0
+    exclusiveGroup: 
+    tab: "\uAE30\uBCF8 \uC2A4\uD0AC"
+    description: "\uD761\uD608 \uC2A4\uD0DD \uCD5C\uB300\uC77C \uB54C \uB7AD\uD06C\uB2F9
+      \uC2A4\uD0AC \uCFE8 -4%"
+    effects: []
+    skillEffects: []
+    position: {x: 400, y: 220}
+  - id: kt_sk2_a1
+    displayName: "\uB450 \uBC88 \uB3CC\uC9C4"
+    kind: 2
+    maxRank: 1
+    cost: 0
+    exclusiveGroup: kt_sk2
+    tab: "\uAE30\uBCF8 \uC2A4\uD0AC"
+    description: "\uC0AC\uC6A9 \uD6C4 4\uCD08 \uC548\uC5D0 \uD55C \uBC88 \uB354"
+    effects: []
+    skillEffects: []
+    position: {x: 295, y: 315}
+  - id: kt_sk2_a2
+    displayName: "\uB3C4\uB07C \uD718\uAC10\uAE30"
+    kind: 2
+    maxRank: 1
+    cost: 0
+    exclusiveGroup: kt_sk2
+    tab: "\uAE30\uBCF8 \uC2A4\uD0AC"
+    description: "\uB3CC\uC9C4 \uB05D\uC5D0 3\uD0C0\uAC00 \uC790\uB3D9\uC73C\uB85C
+      \uB098\uAC10 (3\uD0C0 \uB178\uB4DC \uD6A8\uACFC \uBAA8\uB450 \uBC1C\uB3D9)"
+    effects: []
+    skillEffects: []
+    position: {x: 475, y: 385}
+  - id: kt_sk2_s2
+    displayName: "\uC2A4\uD0AC \uCFE8"
+    kind: 1
+    maxRank: 5
+    cost: 0
+    exclusiveGroup: 
+    tab: "\uAE30\uBCF8 \uC2A4\uD0AC"
+    description: "\uB7AD\uD06C\uB2F9 -4%"
+    effects: []
+    skillEffects: []
+    position: {x: 400, y: 482}
+  - id: kt_sk2_s3
+    displayName: "\uCC98\uCE58 \uC2DC \uCFE8"
+    kind: 1
+    maxRank: 5
+    cost: 0
+    exclusiveGroup: 
+    tab: "\uAE30\uBCF8 \uC2A4\uD0AC"
+    description: "\uB7AD\uD06C\uB2F9 \uCC98\uCE58 \uC2DC \uC2A4\uD0AC \uCFE8 -0.2\uCD08"
+    effects: []
+    skillEffects: []
+    position: {x: 400, y: 578}
+  - id: kt_sk3_entry
+    displayName: "\uC6D0\uC18C\uB97C \uB450\uB978 \uD68C\uC804"
+    kind: 0
+    maxRank: 1
+    cost: 0
+    exclusiveGroup: 
+    tab: "\uAE30\uBCF8 \uC2A4\uD0AC"
+    description: "\uD68C\uC804 \uB3CC\uC9C4(\uAE30\uBCF8 \uBD88)\uC774 \uB9C8\uC9C0\uB9C9\uC73C\uB85C
+      \uC4F4 \uC6D0\uC18C \uC2A4\uD0AC\uC758 \uC6D0\uC18C\uB97C \uB760\uACE0, \uD68C\uC804
+      \uD0C0\uACA9\uB9C8\uB2E4 \uADF8 \uC0C1\uD0DC +1"
+    effects: []
+    skillEffects: []
+    position: {x: 790, y: 45}
+  - id: kt_sk3_l
+    displayName: "\uD68C\uC804 \uBC18\uC751"
+    kind: 1
+    maxRank: 5
+    cost: 0
+    exclusiveGroup: 
+    tab: "\uAE30\uBCF8 \uC2A4\uD0AC"
+    description: "\uD68C\uC804 \uC911 \uD130\uC9C4 \uBC18\uC751 \uB7AD\uD06C\uB2F9
+      \uD53C\uD574 +8%"
+    effects: []
+    skillEffects: []
+    position: {x: 902, y: 140}
+  - id: kt_sk3_r
+    displayName: "\uC6D0\uC18C \uC228\uACB0"
+    kind: 1
+    maxRank: 5
+    cost: 0
+    exclusiveGroup: 
+    tab: "\uAE30\uBCF8 \uC2A4\uD0AC"
+    description: "\uC6D0\uC18C \uBC18\uC751\uC774 \uD130\uC9C8 \uB54C \uB7AD\uD06C\uB2F9
+      \uD68C\uC804 \uB3CC\uC9C4 \uCFE8 -0.1\uCD08"
+    effects: []
+    skillEffects: []
+    position: {x: 678, y: 140}
+  - id: kt_sk3_s1
+    displayName: "\uD68C\uC804 \uBC18\uC751"
+    kind: 1
+    maxRank: 5
+    cost: 0
+    exclusiveGroup: 
+    tab: "\uAE30\uBCF8 \uC2A4\uD0AC"
+    description: "\uB7AD\uD06C\uB2F9 +8%"
+    effects: []
+    skillEffects: []
+    position: {x: 790, y: 220}
+  - id: kt_sk3_a1
+    displayName: "\uC0C1\uD0DC \uC18C\uC6A9\uB3CC\uC774"
+    kind: 2
+    maxRank: 1
+    cost: 0
+    exclusiveGroup: kt_sk3
+    tab: "\uAE30\uBCF8 \uC2A4\uD0AC"
+    description: "\uB3CC\uC9C4\uC774 \uB05D\uB0A0 \uB54C \uC8FC\uBCC0 \uC801\uC758
+      \uC6D0\uC18C \uC0C1\uD0DC\uB97C \uBAA8\uB450 \uD55C \uBC88\uC5D0 \uD130\uB728\uB9BC"
+    effects: []
+    skillEffects: []
+    position: {x: 895, y: 315}
+  - id: kt_sk3_a2
+    displayName: "\uBC88\uC9C0\uB294 \uD68C\uC804"
+    kind: 2
+    maxRank: 1
+    cost: 0
+    exclusiveGroup: kt_sk3
+    tab: "\uAE30\uBCF8 \uC2A4\uD0AC"
+    description: "\uD68C\uC804 \uB3CC\uC9C4\uC73C\uB85C \uCC98\uCE58\uD558\uBA74
+      \uADF8 \uC801\uC758 \uC6D0\uC18C \uC0C1\uD0DC\uAC00 \uC8FC\uBCC0 3\uBA85\uC5D0\uAC8C
+      \uC62E\uACA8 \uBD99\uC74C"
+    effects: []
+    skillEffects: []
+    position: {x: 715, y: 385}
+  - id: kt_sk3_s2
+    displayName: "\uC6D0\uC18C \uC228\uACB0"
+    kind: 1
+    maxRank: 5
+    cost: 0
+    exclusiveGroup: 
+    tab: "\uAE30\uBCF8 \uC2A4\uD0AC"
+    description: "\uB7AD\uD06C\uB2F9 -0.1\uCD08"
+    effects: []
+    skillEffects: []
+    position: {x: 790, y: 482}
+  - id: kt_sk3_s3
+    displayName: "\uC6D0\uC18C\uB97C \uB450\uB978 \uD68C\uC804"
+    kind: 1
+    maxRank: 5
+    cost: 0
+    exclusiveGroup: 
+    tab: "\uAE30\uBCF8 \uC2A4\uD0AC"
+    description: "\uB7AD\uD06C\uB2F9 \uD68C\uC804 \uC0C1\uD0DC +0.2"
+    effects: []
+    skillEffects: []
+    position: {x: 790, y: 578}
+  - id: kt_sk_key
+    displayName: "\uBA48\uCD9C \uC218 \uC5C6\uB294 \uCE7C\uB0A0"
+    kind: 3
+    maxRank: 1
+    cost: 0
+    exclusiveGroup: 
+    tab: "\uAE30\uBCF8 \uC2A4\uD0AC"
+    description: "\uD68C\uC804 \uB3CC\uC9C4 \uC911 \uAE30\uC0AC\uAC00 \uBC1B\uB294
+      \uD53C\uD574 -40%. \uB3CC\uC9C4\uD558\uB294 \uB3D9\uC548 \uAE30\uC0AC\uB294
+      \uC801\uC758 \uACF5\uACA9\uC5D0 \uBC00\uB824\uB098\uC9C0 \uC54A\uC74C"
+    effects: []
+    skillEffects: []
+    position: {x: 400, y: 696}
+  - id: kt_ult1_entry
+    displayName: "\uBB34\uAC70\uC6B4 \uCC29\uC9C0"
+    kind: 0
+    maxRank: 1
+    cost: 0
+    exclusiveGroup: 
+    tab: "\uAD81\uADF9\uAE30"
+    description: "\uCC29\uC9C0 \uBC94\uC704 +8%"
+    effects: []
+    skillEffects: []
+    position: {x: 10, y: 45}
+  - id: kt_ult1_l
+    displayName: "\uCC29\uC9C0 \uBC94\uC704"
+    kind: 1
+    maxRank: 5
+    cost: 0
+    exclusiveGroup: 
+    tab: "\uAD81\uADF9\uAE30"
+    description: "\uB7AD\uD06C\uB2F9 +6%"
+    effects: []
+    skillEffects: []
+    position: {x: -112, y: 45}
+  - id: kt_ult1_r
+    displayName: "\uCC29\uC9C0 \uAE30\uC808"
+    kind: 1
+    maxRank: 5
+    cost: 0
+    exclusiveGroup: 
+    tab: "\uAD81\uADF9\uAE30"
+    description: "\uB7AD\uD06C\uB2F9 +0.1\uCD08"
+    effects: []
+    skillEffects: []
+    position: {x: 132, y: 45}
+  - id: kt_ult1_s1
+    displayName: "\uCC29\uC9C0 \uCDA9\uACA9"
+    kind: 1
+    maxRank: 5
+    cost: 0
+    exclusiveGroup: 
+    tab: "\uAD81\uADF9\uAE30"
+    description: "\uB7AD\uD06C\uB2F9 \uCC29\uC9C0 \uD53C\uD574 +20"
+    effects: []
+    skillEffects: []
+    position: {x: 10, y: 165}
+  - id: kt_ult1_a1
+    displayName: "\uCC29\uC9C0 \uADE0\uC5F4"
+    kind: 2
+    maxRank: 1
+    cost: 0
+    exclusiveGroup: kt_ult1
+    tab: "\uAD81\uADF9\uAE30"
+    description: "\uCC29\uC9C0\uD558\uBA74 \uADE0\uC5F4 4\uAC08\uB798 (\uAC01 40)"
+    effects: []
+    skillEffects: []
+    position: {x: -92, y: 285}
+  - id: kt_ult1_a2
+    displayName: "\uACF5\uD3EC"
+    kind: 2
+    maxRank: 1
+    cost: 0
+    exclusiveGroup: kt_ult1
+    tab: "\uAD81\uADF9\uAE30"
+    description: "\uCC29\uC9C0 \uAE30\uC808 +1\uCD08"
+    effects: []
+    skillEffects: []
+    position: {x: 112, y: 285}
+  - id: kt_ult1_s2
+    displayName: "\uCC29\uC9C0\uB85C \uAD11\uB780"
+    kind: 1
+    maxRank: 5
+    cost: 0
+    exclusiveGroup: 
+    tab: "\uAD81\uADF9\uAE30"
+    description: "\uB7AD\uD06C\uB2F9 \uCC29\uC9C0\uC5D0 \uB9DE\uC740 \uC801 1\uBA85\uB9C8\uB2E4
+      \uAD11\uB780 +0.2"
+    effects: []
+    skillEffects: []
+    position: {x: 10, y: 405}
+  - id: kt_ult1_s3
+    displayName: "\uCC29\uC9C0 \uCDA9\uACA9"
+    kind: 1
+    maxRank: 5
+    cost: 0
+    exclusiveGroup: 
+    tab: "\uAD81\uADF9\uAE30"
+    description: "\uB7AD\uD06C\uB2F9 +20"
+    effects: []
+    skillEffects: []
+    position: {x: 10, y: 525}
+  - id: kt_ult2_entry
+    displayName: "\uB3C4\uB07C \uCDA4"
+    kind: 0
+    maxRank: 1
+    cost: 0
+    exclusiveGroup: 
+    tab: "\uAD81\uADF9\uAE30"
+    description: "\uD68C\uC804 \uD53C\uD574 +6%"
+    effects: []
+    skillEffects: []
+    position: {x: 435, y: 45}
+  - id: kt_ult2_l
+    displayName: "\uD68C\uC804 \uC2DC\uAC04"
+    kind: 1
+    maxRank: 5
+    cost: 0
+    exclusiveGroup: 
+    tab: "\uAD81\uADF9\uAE30"
+    description: "\uB7AD\uD06C\uB2F9 +0.2\uCD08"
+    effects: []
+    skillEffects: []
+    position: {x: 542, y: 45}
+  - id: kt_ult2_r
+    displayName: "\uD53C\uC758 \uCDA4"
+    kind: 1
+    maxRank: 5
+    cost: 0
+    exclusiveGroup: 
+    tab: "\uAD81\uADF9\uAE30"
+    description: "\uAD81 \uD68C\uC804\uC774 \uD761\uD608 \uC2A4\uD0DD\uC744 \uB7AD\uD06C\uB2F9
+      +1 \uB354"
+    effects: []
+    skillEffects: []
+    position: {x: 542, y: 155}
+  - id: kt_ult2_s1
+    displayName: "\uD68C\uC804 \uC2DC\uAC04"
+    kind: 1
+    maxRank: 5
+    cost: 0
+    exclusiveGroup: 
+    tab: "\uAD81\uADF9\uAE30"
+    description: "\uB7AD\uD06C\uB2F9 +0.2\uCD08"
+    effects: []
+    skillEffects: []
+    position: {x: 365, y: 170}
+  - id: kt_ult2_a1
+    displayName: "\uB05D\uC5C6\uB294 \uD68C\uC804"
+    kind: 2
+    maxRank: 1
+    cost: 0
+    exclusiveGroup: kt_ult2
+    tab: "\uAD81\uADF9\uAE30"
+    description: "\uD68C\uC804 \uC911 \uCC98\uCE58\uB9C8\uB2E4 \uD68C\uC804 +0.5\uCD08
+      (\uCD5C\uB300 +3\uCD08)"
+    effects: []
+    skillEffects: []
+    position: {x: 465, y: 295}
+  - id: kt_ult2_a2
+    displayName: "\uB3C4\uB07C \uD3ED\uD48D"
+    kind: 2
+    maxRank: 1
+    cost: 0
+    exclusiveGroup: kt_ult2
+    tab: "\uAD81\uADF9\uAE30"
+    description: "\uD68C\uC804 4\uD0C0\uB9C8\uB2E4 \uC0AC\uBC29\uC73C\uB85C \uB3C4\uB07C\uB0A0
+      4\uAC1C (\uAC01 40%)"
+    effects: []
+    skillEffects: []
+    position: {x: 272, y: 295}
+  - id: kt_ult2_s2
+    displayName: "\uD68C\uC804 \uBC18\uACBD"
+    kind: 1
+    maxRank: 5
+    cost: 0
+    exclusiveGroup: 
+    tab: "\uAD81\uADF9\uAE30"
+    description: "\uB7AD\uD06C\uB2F9 +5%"
+    effects: []
+    skillEffects: []
+    position: {x: 365, y: 420}
+  - id: kt_ult2_s3
+    displayName: "\uD68C\uC804 \uD53C\uD574"
+    kind: 1
+    maxRank: 5
+    cost: 0
+    exclusiveGroup: 
+    tab: "\uAD81\uADF9\uAE30"
+    description: "\uB7AD\uD06C\uB2F9 +5%"
+    effects: []
+    skillEffects: []
+    position: {x: 365, y: 545}
+  - id: kt_ult3_entry
+    displayName: "\uC6D0\uC18C \uB099\uD558"
+    kind: 0
+    maxRank: 1
+    cost: 0
+    exclusiveGroup: 
+    tab: "\uAD81\uADF9\uAE30"
+    description: "\uCC29\uC9C0\uAC00 \uBC94\uC704 \uC548 \uBAA8\uB4E0 \uC801\uC5D0\uAC8C
+      \uC7A5\uCC29\uD55C \uC6D0\uC18C \uC0C1\uD0DC +2"
+    effects: []
+    skillEffects: []
+    position: {x: 790, y: 45}
+  - id: kt_ult3_l
+    displayName: "\uD3ED\uD48D \uBC18\uC751"
+    kind: 1
+    maxRank: 5
+    cost: 0
+    exclusiveGroup: 
+    tab: "\uAD81\uADF9\uAE30"
+    description: "\uAD81\uADF9\uAE30 \uC911 \uBC18\uC751 \uB7AD\uD06C\uB2F9 \uD53C\uD574
+      +8%"
+    effects: []
+    skillEffects: []
+    position: {x: 678, y: 140}
+  - id: kt_ult3_r
+    displayName: "\uBC18\uC751 \uCDA9\uC804"
+    kind: 1
+    maxRank: 5
+    cost: 0
+    exclusiveGroup: 
+    tab: "\uAD81\uADF9\uAE30"
+    description: "\uAD81\uADF9\uAE30 \uC911 \uBC18\uC751\uB9C8\uB2E4 \uB7AD\uD06C\uB2F9
+      \uAD81 \uCFE8 -0.1\uCD08"
+    effects: []
+    skillEffects: []
+    position: {x: 902, y: 140}
+  - id: kt_ult3_s1
+    displayName: "\uAD81\uADF9\uAE30 \uCFE8"
+    kind: 1
+    maxRank: 5
+    cost: 0
+    exclusiveGroup: 
+    tab: "\uAD81\uADF9\uAE30"
+    description: "\uB7AD\uD06C\uB2F9 -4%"
+    effects: []
+    skillEffects: []
+    position: {x: 790, y: 220}
+  - id: kt_ult3_a1
+    displayName: "\uD3ED\uD48D\uC758 \uB208"
+    kind: 2
+    maxRank: 1
+    cost: 0
+    exclusiveGroup: kt_ult3
+    tab: "\uAD81\uADF9\uAE30"
+    description: "\uAD81\uADF9\uAE30 \uC911 \uC6D0\uC18C \uBC18\uC751\uC774 \uD130\uC9C8
+      \uB54C\uB9C8\uB2E4 \uD68C\uC804 +0.3\uCD08 (\uCD5C\uB300 +3\uCD08)"
+    effects: []
+    skillEffects: []
+    position: {x: 685, y: 315}
+  - id: kt_ult3_a2
+    displayName: "\uB450 \uBC88\uC9F8 \uB3C4\uC57D"
+    kind: 2
+    maxRank: 1
+    cost: 0
+    exclusiveGroup: kt_ult3
+    tab: "\uAD81\uADF9\uAE30"
+    description: "\uAD81\uADF9\uAE30 \uD68C\uC804\uC774 \uB05D\uB098\uBA74 \uC870\uC900\uD55C
+      \uACF3\uC73C\uB85C \uD55C \uBC88 \uB354 \uB6F0\uC5B4\uC62C\uB77C \uB0B4\uB824\uCC0D\uC74C:
+      \uBC94\uC704 \uC548 \uC801\uC5D0\uAC8C 80 \uD53C\uD574, \uB0A8\uC544 \uC788\uB294
+      \uC6D0\uC18C \uC0C1\uD0DC\uB97C \uBAA8\uB450 \uD3ED\uBC1C"
+    effects: []
+    skillEffects: []
+    position: {x: 865, y: 385}
+  - id: kt_ult3_s2
+    displayName: "\uBC18\uC751 \uCDA9\uC804"
+    kind: 1
+    maxRank: 5
+    cost: 0
+    exclusiveGroup: 
+    tab: "\uAD81\uADF9\uAE30"
+    description: "\uB7AD\uD06C\uB2F9 -0.1\uCD08"
+    effects: []
+    skillEffects: []
+    position: {x: 790, y: 482}
+  - id: kt_ult3_s3
+    displayName: "\uAD81\uADF9\uAE30 \uCFE8"
+    kind: 1
+    maxRank: 5
+    cost: 0
+    exclusiveGroup: 
+    tab: "\uAD81\uADF9\uAE30"
+    description: "\uB7AD\uD06C\uB2F9 -4%"
+    effects: []
+    skillEffects: []
+    position: {x: 790, y: 578}
+  - id: kt_ult_key
+    displayName: "\uD53C\uC758 \uD3ED\uD48D\uC6B0"
+    kind: 3
+    maxRank: 1
+    cost: 0
+    exclusiveGroup: 
+    tab: "\uAD81\uADF9\uAE30"
+    description: "\uAD81\uADF9\uAE30 \uD6C4 8\uCD08\uAC04 \uAD11\uB780 \uC2A4\uD0DD
+      \uCD5C\uB300, \uC6D0\uC18C \uBC18\uC751 \uD53C\uD574 +50%"
+    effects: []
+    skillEffects: []
+    position: {x: 400, y: 696}
+  links:
+  - parentId: kt_atk1_entry
+    childId: kt_atk1_l
+  - parentId: kt_atk1_entry
+    childId: kt_atk1_r
+  - parentId: kt_atk1_entry
+    childId: kt_atk1_s1
+  - parentId: kt_atk1_s1
+    childId: kt_atk1_a1
+  - parentId: kt_atk1_s1
+    childId: kt_atk1_a2
+  - parentId: kt_atk1_a1
+    childId: kt_atk1_s2
+  - parentId: kt_atk1_a2
+    childId: kt_atk1_s2
+  - parentId: kt_atk1_s2
+    childId: kt_atk1_s3
+  - parentId: kt_atk2_entry
+    childId: kt_atk2_l
+  - parentId: kt_atk2_entry
+    childId: kt_atk2_r
+  - parentId: kt_atk2_entry
+    childId: kt_atk2_s1
+  - parentId: kt_atk2_s1
+    childId: kt_atk2_a1
+  - parentId: kt_atk2_s1
+    childId: kt_atk2_a2
+  - parentId: kt_atk2_a1
+    childId: kt_atk2_s2
+  - parentId: kt_atk2_a2
+    childId: kt_atk2_s2
+  - parentId: kt_atk2_s2
+    childId: kt_atk2_s3
+  - parentId: kt_atk3_entry
+    childId: kt_atk3_l
+  - parentId: kt_atk3_entry
+    childId: kt_atk3_r
+  - parentId: kt_atk3_entry
+    childId: kt_atk3_s1
+  - parentId: kt_atk3_s1
+    childId: kt_atk3_a1
+  - parentId: kt_atk3_s1
+    childId: kt_atk3_a2
+  - parentId: kt_atk3_a1
+    childId: kt_atk3_s2
+  - parentId: kt_atk3_a2
+    childId: kt_atk3_s2
+  - parentId: kt_atk3_s2
+    childId: kt_atk3_s3
+  - parentId: kt_atk1_s3
+    childId: kt_atk_key
+  - parentId: kt_atk2_s3
+    childId: kt_atk_key
+  - parentId: kt_atk3_s3
+    childId: kt_atk_key
+  - parentId: kt_pas1_entry
+    childId: kt_pas1_l
+  - parentId: kt_pas1_entry
+    childId: kt_pas1_r
+  - parentId: kt_pas1_entry
+    childId: kt_pas1_s1
+  - parentId: kt_pas1_s1
+    childId: kt_pas1_a1
+  - parentId: kt_pas1_s1
+    childId: kt_pas1_a2
+  - parentId: kt_pas1_a1
+    childId: kt_pas1_s2
+  - parentId: kt_pas1_a2
+    childId: kt_pas1_s2
+  - parentId: kt_pas1_s2
+    childId: kt_pas1_s3
+  - parentId: kt_pas2_entry
+    childId: kt_pas2_l
+  - parentId: kt_pas2_entry
+    childId: kt_pas2_r
+  - parentId: kt_pas2_entry
+    childId: kt_pas2_s1
+  - parentId: kt_pas2_s1
+    childId: kt_pas2_a1
+  - parentId: kt_pas2_s1
+    childId: kt_pas2_a2
+  - parentId: kt_pas2_a1
+    childId: kt_pas2_s2
+  - parentId: kt_pas2_a2
+    childId: kt_pas2_s2
+  - parentId: kt_pas2_s2
+    childId: kt_pas2_s3
+  - parentId: kt_pas3_entry
+    childId: kt_pas3_l
+  - parentId: kt_pas3_entry
+    childId: kt_pas3_r
+  - parentId: kt_pas3_entry
+    childId: kt_pas3_s1
+  - parentId: kt_pas3_s1
+    childId: kt_pas3_a1
+  - parentId: kt_pas3_s1
+    childId: kt_pas3_a2
+  - parentId: kt_pas3_a1
+    childId: kt_pas3_s2
+  - parentId: kt_pas3_a2
+    childId: kt_pas3_s2
+  - parentId: kt_pas3_s2
+    childId: kt_pas3_s3
+  - parentId: kt_pas1_s3
+    childId: kt_pas_key
+  - parentId: kt_pas2_s3
+    childId: kt_pas_key
+  - parentId: kt_pas3_s3
+    childId: kt_pas_key
+  - parentId: kt_dash1_entry
+    childId: kt_dash1_l
+  - parentId: kt_dash1_entry
+    childId: kt_dash1_r
+  - parentId: kt_dash1_entry
+    childId: kt_dash1_s1
+  - parentId: kt_dash1_s1
+    childId: kt_dash1_a1
+  - parentId: kt_dash1_s1
+    childId: kt_dash1_a2
+  - parentId: kt_dash1_a1
+    childId: kt_dash1_s2
+  - parentId: kt_dash1_a2
+    childId: kt_dash1_s2
+  - parentId: kt_dash1_s2
+    childId: kt_dash1_s3
+  - parentId: kt_dash2_entry
+    childId: kt_dash2_l
+  - parentId: kt_dash2_entry
+    childId: kt_dash2_r
+  - parentId: kt_dash2_entry
+    childId: kt_dash2_s1
+  - parentId: kt_dash2_s1
+    childId: kt_dash2_a1
+  - parentId: kt_dash2_s1
+    childId: kt_dash2_a2
+  - parentId: kt_dash2_a1
+    childId: kt_dash2_s2
+  - parentId: kt_dash2_a2
+    childId: kt_dash2_s2
+  - parentId: kt_dash2_s2
+    childId: kt_dash2_s3
+  - parentId: kt_dash3_entry
+    childId: kt_dash3_l
+  - parentId: kt_dash3_entry
+    childId: kt_dash3_r
+  - parentId: kt_dash3_entry
+    childId: kt_dash3_s1
+  - parentId: kt_dash3_s1
+    childId: kt_dash3_a1
+  - parentId: kt_dash3_s1
+    childId: kt_dash3_a2
+  - parentId: kt_dash3_a1
+    childId: kt_dash3_s2
+  - parentId: kt_dash3_a2
+    childId: kt_dash3_s2
+  - parentId: kt_dash3_s2
+    childId: kt_dash3_s3
+  - parentId: kt_dash1_s3
+    childId: kt_dash_key
+  - parentId: kt_dash2_s3
+    childId: kt_dash_key
+  - parentId: kt_dash3_s3
+    childId: kt_dash_key
+  - parentId: kt_sk1_entry
+    childId: kt_sk1_l
+  - parentId: kt_sk1_entry
+    childId: kt_sk1_r
+  - parentId: kt_sk1_entry
+    childId: kt_sk1_s1
+  - parentId: kt_sk1_s1
+    childId: kt_sk1_a1
+  - parentId: kt_sk1_s1
+    childId: kt_sk1_a2
+  - parentId: kt_sk1_a1
+    childId: kt_sk1_s2
+  - parentId: kt_sk1_a2
+    childId: kt_sk1_s2
+  - parentId: kt_sk1_s2
+    childId: kt_sk1_s3
+  - parentId: kt_sk2_entry
+    childId: kt_sk2_l
+  - parentId: kt_sk2_entry
+    childId: kt_sk2_r
+  - parentId: kt_sk2_entry
+    childId: kt_sk2_s1
+  - parentId: kt_sk2_s1
+    childId: kt_sk2_a1
+  - parentId: kt_sk2_s1
+    childId: kt_sk2_a2
+  - parentId: kt_sk2_a1
+    childId: kt_sk2_s2
+  - parentId: kt_sk2_a2
+    childId: kt_sk2_s2
+  - parentId: kt_sk2_s2
+    childId: kt_sk2_s3
+  - parentId: kt_sk3_entry
+    childId: kt_sk3_l
+  - parentId: kt_sk3_entry
+    childId: kt_sk3_r
+  - parentId: kt_sk3_entry
+    childId: kt_sk3_s1
+  - parentId: kt_sk3_s1
+    childId: kt_sk3_a1
+  - parentId: kt_sk3_s1
+    childId: kt_sk3_a2
+  - parentId: kt_sk3_a1
+    childId: kt_sk3_s2
+  - parentId: kt_sk3_a2
+    childId: kt_sk3_s2
+  - parentId: kt_sk3_s2
+    childId: kt_sk3_s3
+  - parentId: kt_sk1_s3
+    childId: kt_sk_key
+  - parentId: kt_sk2_s3
+    childId: kt_sk_key
+  - parentId: kt_sk3_s3
+    childId: kt_sk_key
+  - parentId: kt_ult1_entry
+    childId: kt_ult1_l
+  - parentId: kt_ult1_entry
+    childId: kt_ult1_r
+  - parentId: kt_ult1_entry
+    childId: kt_ult1_s1
+  - parentId: kt_ult1_s1
+    childId: kt_ult1_a1
+  - parentId: kt_ult1_s1
+    childId: kt_ult1_a2
+  - parentId: kt_ult1_a1
+    childId: kt_ult1_s2
+  - parentId: kt_ult1_a2
+    childId: kt_ult1_s2
+  - parentId: kt_ult1_s2
+    childId: kt_ult1_s3
+  - parentId: kt_ult2_entry
+    childId: kt_ult2_l
+  - parentId: kt_ult2_entry
+    childId: kt_ult2_r
+  - parentId: kt_ult2_entry
+    childId: kt_ult2_s1
+  - parentId: kt_ult2_s1
+    childId: kt_ult2_a1
+  - parentId: kt_ult2_s1
+    childId: kt_ult2_a2
+  - parentId: kt_ult2_a1
+    childId: kt_ult2_s2
+  - parentId: kt_ult2_a2
+    childId: kt_ult2_s2
+  - parentId: kt_ult2_s2
+    childId: kt_ult2_s3
+  - parentId: kt_ult3_entry
+    childId: kt_ult3_l
+  - parentId: kt_ult3_entry
+    childId: kt_ult3_r
+  - parentId: kt_ult3_entry
+    childId: kt_ult3_s1
+  - parentId: kt_ult3_s1
+    childId: kt_ult3_a1
+  - parentId: kt_ult3_s1
+    childId: kt_ult3_a2
+  - parentId: kt_ult3_a1
+    childId: kt_ult3_s2
+  - parentId: kt_ult3_a2
+    childId: kt_ult3_s2
+  - parentId: kt_ult3_s2
+    childId: kt_ult3_s3
+  - parentId: kt_ult1_s3
+    childId: kt_ult_key
+  - parentId: kt_ult2_s3
+    childId: kt_ult_key
+  - parentId: kt_ult3_s3
+    childId: kt_ult_key

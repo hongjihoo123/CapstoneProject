@@ -1,0 +1,3591 @@
+{
+ "nodes": [
+  {
+   "id": "atk1_entry",
+   "name": "무게 실은 마무리",
+   "fx": "3타 피해 +10%",
+   "kind": "entry",
+   "max": 1,
+   "cost": 6,
+   "tag": "",
+   "keys": [
+    "finisher"
+   ],
+   "values": [
+    0.1
+   ],
+   "tab": "atk",
+   "tabName": "평타",
+   "branch": "atk1",
+   "branchName": "3타 도끼",
+   "slot": "entry",
+   "group": ""
+  },
+  {
+   "id": "atk1_l",
+   "name": "3타 범위",
+   "fx": "랭크당 3타 범위 +6%",
+   "kind": "small",
+   "max": 5,
+   "cost": 3,
+   "tag": "",
+   "keys": [
+    "atkR"
+   ],
+   "values": [
+    0.06
+   ],
+   "tab": "atk",
+   "tabName": "평타",
+   "branch": "atk1",
+   "branchName": "3타 도끼",
+   "slot": "l",
+   "group": ""
+  },
+  {
+   "id": "atk1_r",
+   "name": "피 묻은 마무리",
+   "fx": "흡혈 스택 5 이상일 때 랭크당 3타 피해 +6%",
+   "kind": "small",
+   "max": 5,
+   "cost": 3,
+   "tag": "",
+   "keys": [
+    "finisherBlood"
+   ],
+   "values": [
+    0.06
+   ],
+   "tab": "atk",
+   "tabName": "평타",
+   "branch": "atk1",
+   "branchName": "3타 도끼",
+   "slot": "r",
+   "group": ""
+  },
+  {
+   "id": "atk1_s1",
+   "name": "마무리 후 추격",
+   "fx": "3타 후 0.5초 랭크당 이동속도 +4%",
+   "kind": "small",
+   "max": 5,
+   "cost": 3,
+   "tag": "",
+   "keys": [
+    "ms"
+   ],
+   "values": [
+    0.01
+   ],
+   "tab": "atk",
+   "tabName": "평타",
+   "branch": "atk1",
+   "branchName": "3타 도끼",
+   "slot": "s1",
+   "group": ""
+  },
+  {
+   "id": "atk1_a1",
+   "name": "도끼날 투척",
+   "fx": "3타가 맞으면 주변 2명에게 도끼날 (각 40%). 적이 없으면 같은 대상에게 1개",
+   "kind": "choice",
+   "max": 1,
+   "cost": 20,
+   "tag": "chain",
+   "keys": [
+    "axe"
+   ],
+   "values": [
+    1
+   ],
+   "tab": "atk",
+   "tabName": "평타",
+   "branch": "atk1",
+   "branchName": "3타 도끼",
+   "slot": "a1",
+   "group": "atk1"
+  },
+  {
+   "id": "atk1_a2",
+   "name": "연속 처형",
+   "fx": "3타가 체력 30% 이하 적에게 피해 +60%, 3타로 처치하면 다음 공격이 바로 3타",
+   "kind": "choice",
+   "max": 1,
+   "cost": 20,
+   "tag": "beh",
+   "keys": [
+    "execute"
+   ],
+   "values": [
+    0.6
+   ],
+   "tab": "atk",
+   "tabName": "평타",
+   "branch": "atk1",
+   "branchName": "3타 도끼",
+   "slot": "a2",
+   "group": "atk1"
+  },
+  {
+   "id": "atk1_s2",
+   "name": "3타 피해",
+   "fx": "랭크당 3타 피해 +8%",
+   "kind": "small",
+   "max": 5,
+   "cost": 3,
+   "tag": "",
+   "keys": [
+    "finisher"
+   ],
+   "values": [
+    0.08
+   ],
+   "tab": "atk",
+   "tabName": "평타",
+   "branch": "atk1",
+   "branchName": "3타 도끼",
+   "slot": "s2",
+   "group": ""
+  },
+  {
+   "id": "atk1_s3",
+   "name": "광란 마무리",
+   "fx": "광란 스택당 랭크당 3타 피해 +0.6%",
+   "kind": "small",
+   "max": 5,
+   "cost": 3,
+   "tag": "",
+   "keys": [
+    "finisherFrenzy"
+   ],
+   "values": [
+    0.006
+   ],
+   "tab": "atk",
+   "tabName": "평타",
+   "branch": "atk1",
+   "branchName": "3타 도끼",
+   "slot": "s3",
+   "group": ""
+  },
+  {
+   "id": "atk2_entry",
+   "name": "쌍도끼 리듬",
+   "fx": "1·2타 공속 +4%",
+   "kind": "entry",
+   "max": 1,
+   "cost": 6,
+   "tag": "",
+   "keys": [
+    "as"
+   ],
+   "values": [
+    0.03
+   ],
+   "tab": "atk",
+   "tabName": "평타",
+   "branch": "atk2",
+   "branchName": "쌍도끼 연타",
+   "slot": "entry",
+   "group": ""
+  },
+  {
+   "id": "atk2_l",
+   "name": "광란 손놀림",
+   "fx": "광란 스택당 랭크당 공속 +0.4%",
+   "kind": "small",
+   "max": 5,
+   "cost": 3,
+   "tag": "",
+   "keys": [
+    "killAS"
+   ],
+   "values": [
+    0.004
+   ],
+   "tab": "atk",
+   "tabName": "평타",
+   "branch": "atk2",
+   "branchName": "쌍도끼 연타",
+   "slot": "l",
+   "group": ""
+  },
+  {
+   "id": "atk2_r",
+   "name": "완주의 숨",
+   "fx": "3연타 완주 시 랭크당 대시 쿨 -0.2초",
+   "kind": "small",
+   "max": 5,
+   "cost": 3,
+   "tag": "",
+   "keys": [
+    "comboDash"
+   ],
+   "values": [
+    0.2
+   ],
+   "tab": "atk",
+   "tabName": "평타",
+   "branch": "atk2",
+   "branchName": "쌍도끼 연타",
+   "slot": "r",
+   "group": ""
+  },
+  {
+   "id": "atk2_s1",
+   "name": "1·2타 피해",
+   "fx": "랭크당 +3%",
+   "kind": "small",
+   "max": 5,
+   "cost": 3,
+   "tag": "",
+   "keys": [
+    "basicMul"
+   ],
+   "values": [
+    0.02
+   ],
+   "tab": "atk",
+   "tabName": "평타",
+   "branch": "atk2",
+   "branchName": "쌍도끼 연타",
+   "slot": "s1",
+   "group": ""
+  },
+  {
+   "id": "atk2_a1",
+   "name": "쌍도끼 회오리",
+   "fx": "2타가 360도 베기로 바뀜, 주변 모든 적 70%",
+   "kind": "choice",
+   "max": 1,
+   "cost": 20,
+   "tag": "beh",
+   "keys": [
+    "whirl2"
+   ],
+   "values": [
+    1
+   ],
+   "tab": "atk",
+   "tabName": "평타",
+   "branch": "atk2",
+   "branchName": "쌍도끼 연타",
+   "slot": "a1",
+   "group": "atk2"
+  },
+  {
+   "id": "atk2_a2",
+   "name": "흐름",
+   "fx": "3연타 완주 시 3초간 공속 +25%",
+   "kind": "choice",
+   "max": 1,
+   "cost": 20,
+   "tag": "beh",
+   "keys": [
+    "flow"
+   ],
+   "values": [
+    0.25
+   ],
+   "tab": "atk",
+   "tabName": "평타",
+   "branch": "atk2",
+   "branchName": "쌍도끼 연타",
+   "slot": "a2",
+   "group": "atk2"
+  },
+  {
+   "id": "atk2_s2",
+   "name": "피의 박자",
+   "fx": "흡혈 스택 최대일 때 랭크당 공속 +2%",
+   "kind": "small",
+   "max": 5,
+   "cost": 3,
+   "tag": "",
+   "keys": [
+    "asBlood"
+   ],
+   "values": [
+    0.02
+   ],
+   "tab": "atk",
+   "tabName": "평타",
+   "branch": "atk2",
+   "branchName": "쌍도끼 연타",
+   "slot": "s2",
+   "group": ""
+  },
+  {
+   "id": "atk2_s3",
+   "name": "완주의 칼날",
+   "fx": "3연타 완주 시 랭크당 회전 돌진 쿨 -0.15초",
+   "kind": "small",
+   "max": 5,
+   "cost": 3,
+   "tag": "",
+   "keys": [
+    "comboSkill"
+   ],
+   "values": [
+    0.15
+   ],
+   "tab": "atk",
+   "tabName": "평타",
+   "branch": "atk2",
+   "branchName": "쌍도끼 연타",
+   "slot": "s3",
+   "group": ""
+  },
+  {
+   "id": "atk3_entry",
+   "name": "상태 새기기",
+   "fx": "3타가 적의 원소 상태를 한 번 더 쌓음 (화상·균열·감전·젖음·풍압 전부)",
+   "kind": "entry",
+   "max": 1,
+   "cost": 6,
+   "tag": "",
+   "keys": [
+    "mark3"
+   ],
+   "values": [
+    1
+   ],
+   "tab": "atk",
+   "tabName": "평타",
+   "branch": "atk3",
+   "branchName": "원소 도끼",
+   "slot": "entry",
+   "group": ""
+  },
+  {
+   "id": "atk3_l",
+   "name": "상태 걸린 적 베기",
+   "fx": "원소 상태 걸린 적에게 랭크당 3타 피해 +6%",
+   "kind": "small",
+   "max": 5,
+   "cost": 3,
+   "tag": "",
+   "keys": [
+    "finStatus"
+   ],
+   "values": [
+    0.06
+   ],
+   "tab": "atk",
+   "tabName": "평타",
+   "branch": "atk3",
+   "branchName": "원소 도끼",
+   "slot": "l",
+   "group": ""
+  },
+  {
+   "id": "atk3_r",
+   "name": "반응 위력",
+   "fx": "랭크당 원소 반응(폭발·갈래·파편·칼바람) 피해 +8%",
+   "kind": "small",
+   "max": 5,
+   "cost": 3,
+   "tag": "",
+   "keys": [
+    "reactDmg"
+   ],
+   "values": [
+    0.08
+   ],
+   "tab": "atk",
+   "tabName": "평타",
+   "branch": "atk3",
+   "branchName": "원소 도끼",
+   "slot": "r",
+   "group": ""
+  },
+  {
+   "id": "atk3_s1",
+   "name": "상태 사냥",
+   "fx": "상태 걸린 적 1명당 랭크당 공속 +0.4% (최대 5명)",
+   "kind": "small",
+   "max": 5,
+   "cost": 3,
+   "tag": "",
+   "keys": [
+    "asStatus"
+   ],
+   "values": [
+    0.004
+   ],
+   "tab": "atk",
+   "tabName": "평타",
+   "branch": "atk3",
+   "branchName": "원소 도끼",
+   "slot": "s1",
+   "group": ""
+  },
+  {
+   "id": "atk3_a1",
+   "name": "원소 처형",
+   "fx": "상태 걸린 적이 체력 30% 이하면 3타가 그 상태를 즉시 터뜨림",
+   "kind": "choice",
+   "max": 1,
+   "cost": 20,
+   "tag": "link",
+   "keys": [
+    "execReact"
+   ],
+   "values": [
+    1
+   ],
+   "tab": "atk",
+   "tabName": "평타",
+   "branch": "atk3",
+   "branchName": "원소 도끼",
+   "slot": "a1",
+   "group": "atk3"
+  },
+  {
+   "id": "atk3_a2",
+   "name": "날에 묻은 원소",
+   "fx": "도끼날·충격파·피의 칼날 같은 기사 추가 타격도 원소 상태를 쌓음",
+   "kind": "choice",
+   "max": 1,
+   "cost": 20,
+   "tag": "chain",
+   "keys": [
+    "procStatus"
+   ],
+   "values": [
+    1
+   ],
+   "tab": "atk",
+   "tabName": "평타",
+   "branch": "atk3",
+   "branchName": "원소 도끼",
+   "slot": "a2",
+   "group": "atk3"
+  },
+  {
+   "id": "atk3_s2",
+   "name": "반응 위력",
+   "fx": "랭크당 원소 반응 피해 +8%",
+   "kind": "small",
+   "max": 5,
+   "cost": 3,
+   "tag": "",
+   "keys": [
+    "reactDmg"
+   ],
+   "values": [
+    0.08
+   ],
+   "tab": "atk",
+   "tabName": "평타",
+   "branch": "atk3",
+   "branchName": "원소 도끼",
+   "slot": "s2",
+   "group": ""
+  },
+  {
+   "id": "atk3_s3",
+   "name": "상태 걸린 적 베기",
+   "fx": "랭크당 3타 피해 +6% (상태 걸린 적)",
+   "kind": "small",
+   "max": 5,
+   "cost": 3,
+   "tag": "",
+   "keys": [
+    "finStatus"
+   ],
+   "values": [
+    0.06
+   ],
+   "tab": "atk",
+   "tabName": "평타",
+   "branch": "atk3",
+   "branchName": "원소 도끼",
+   "slot": "s3",
+   "group": ""
+  },
+  {
+   "id": "atk_key",
+   "name": "광전사의 도끼",
+   "fx": "흡혈 스택이 최대일 때 3타의 추가 타격 +1개, 받는 피해 -10%",
+   "kind": "key",
+   "max": 1,
+   "cost": 50,
+   "tag": "chain",
+   "keys": [
+    "berserk"
+   ],
+   "values": [
+    1
+   ],
+   "tab": "atk",
+   "tabName": "평타",
+   "branch": "atk_key",
+   "branchName": "핵심",
+   "slot": "key",
+   "group": ""
+  },
+  {
+   "id": "pas1_entry",
+   "name": "피 맛",
+   "fx": "추가 타격도 흡혈 스택을 쌓음, 스택당 흡혈 +0.1%",
+   "kind": "entry",
+   "max": 1,
+   "cost": 6,
+   "tag": "",
+   "keys": [
+    "procStack",
+    "ls"
+   ],
+   "values": [
+    1,
+    0.001
+   ],
+   "tab": "pas",
+   "tabName": "패시브",
+   "branch": "pas1",
+   "branchName": "흡혈",
+   "slot": "entry",
+   "group": ""
+  },
+  {
+   "id": "pas1_l",
+   "name": "흡혈",
+   "fx": "랭크당 스택당 흡혈 +0.2%",
+   "kind": "small",
+   "max": 5,
+   "cost": 3,
+   "tag": "",
+   "keys": [
+    "ls"
+   ],
+   "values": [
+    0.002
+   ],
+   "tab": "pas",
+   "tabName": "패시브",
+   "branch": "pas1",
+   "branchName": "흡혈",
+   "slot": "l",
+   "group": ""
+  },
+  {
+   "id": "pas1_r",
+   "name": "최대 타격 스택",
+   "fx": "랭크당 최대 스택 +1",
+   "kind": "small",
+   "max": 5,
+   "cost": 3,
+   "tag": "",
+   "keys": [
+    "maxHit"
+   ],
+   "values": [
+    1
+   ],
+   "tab": "pas",
+   "tabName": "패시브",
+   "branch": "pas1",
+   "branchName": "흡혈",
+   "slot": "r",
+   "group": ""
+  },
+  {
+   "id": "pas1_s1",
+   "name": "피해 분할",
+   "fx": "랭크당 피해 분할 +0.4초",
+   "kind": "small",
+   "max": 5,
+   "cost": 3,
+   "tag": "",
+   "keys": [
+    "delay"
+   ],
+   "values": [
+    0.4
+   ],
+   "tab": "pas",
+   "tabName": "패시브",
+   "branch": "pas1",
+   "branchName": "흡혈",
+   "slot": "s1",
+   "group": ""
+  },
+  {
+   "id": "pas1_a1",
+   "name": "피 구체",
+   "fx": "흡혈 스택 최대일 때 타격의 20%로 피 구체 (주변 2명, 각 50%, 맞으면 회복)",
+   "kind": "choice",
+   "max": 1,
+   "cost": 20,
+   "tag": "chain",
+   "keys": [
+    "orb"
+   ],
+   "values": [
+    1
+   ],
+   "tab": "pas",
+   "tabName": "패시브",
+   "branch": "pas1",
+   "branchName": "흡혈",
+   "slot": "a1",
+   "group": "pas1"
+  },
+  {
+   "id": "pas1_a2",
+   "name": "피의 방패",
+   "fx": "넘친 회복을 보호막으로 (최대 체력 20%). 보호막이 있으면 3타 피해 +15%",
+   "kind": "choice",
+   "max": 1,
+   "cost": 20,
+   "tag": "beh",
+   "keys": [
+    "overShield"
+   ],
+   "values": [
+    1
+   ],
+   "tab": "pas",
+   "tabName": "패시브",
+   "branch": "pas1",
+   "branchName": "흡혈",
+   "slot": "a2",
+   "group": "pas1"
+  },
+  {
+   "id": "pas1_s2",
+   "name": "최대 체력",
+   "fx": "랭크당 +3%",
+   "kind": "small",
+   "max": 5,
+   "cost": 3,
+   "tag": "",
+   "keys": [
+    "hp"
+   ],
+   "values": [
+    0.03
+   ],
+   "tab": "pas",
+   "tabName": "패시브",
+   "branch": "pas1",
+   "branchName": "흡혈",
+   "slot": "s2",
+   "group": ""
+  },
+  {
+   "id": "pas1_s3",
+   "name": "흡혈",
+   "fx": "랭크당 스택당 흡혈 +0.2%",
+   "kind": "small",
+   "max": 5,
+   "cost": 3,
+   "tag": "",
+   "keys": [
+    "ls"
+   ],
+   "values": [
+    0.002
+   ],
+   "tab": "pas",
+   "tabName": "패시브",
+   "branch": "pas1",
+   "branchName": "흡혈",
+   "slot": "s3",
+   "group": ""
+  },
+  {
+   "id": "pas2_entry",
+   "name": "피의 냄새",
+   "fx": "처치 스택당 공속 +0.5%",
+   "kind": "entry",
+   "max": 1,
+   "cost": 6,
+   "tag": "",
+   "keys": [
+    "killAS"
+   ],
+   "values": [
+    0.005
+   ],
+   "tab": "pas",
+   "tabName": "패시브",
+   "branch": "pas2",
+   "branchName": "광란",
+   "slot": "entry",
+   "group": ""
+  },
+  {
+   "id": "pas2_l",
+   "name": "광란 공속",
+   "fx": "랭크당 스택당 공속 +0.5%",
+   "kind": "small",
+   "max": 5,
+   "cost": 3,
+   "tag": "",
+   "keys": [
+    "killAS"
+   ],
+   "values": [
+    0.005
+   ],
+   "tab": "pas",
+   "tabName": "패시브",
+   "branch": "pas2",
+   "branchName": "광란",
+   "slot": "l",
+   "group": ""
+  },
+  {
+   "id": "pas2_r",
+   "name": "광란 지속",
+   "fx": "랭크당 처치 스택 유지 +0.4초",
+   "kind": "small",
+   "max": 5,
+   "cost": 3,
+   "tag": "",
+   "keys": [
+    "killDur"
+   ],
+   "values": [
+    0.4
+   ],
+   "tab": "pas",
+   "tabName": "패시브",
+   "branch": "pas2",
+   "branchName": "광란",
+   "slot": "r",
+   "group": ""
+  },
+  {
+   "id": "pas2_s1",
+   "name": "최대 광란",
+   "fx": "랭크당 최대 처치 스택 +1",
+   "kind": "small",
+   "max": 5,
+   "cost": 3,
+   "tag": "",
+   "keys": [
+    "killMax"
+   ],
+   "values": [
+    1
+   ],
+   "tab": "pas",
+   "tabName": "패시브",
+   "branch": "pas2",
+   "branchName": "광란",
+   "slot": "s1",
+   "group": ""
+  },
+  {
+   "id": "pas2_a1",
+   "name": "광란의 질주",
+   "fx": "처치 스택당 이동속도 +2%, 최대면 대시 충전 +1",
+   "kind": "choice",
+   "max": 1,
+   "cost": 20,
+   "tag": "beh",
+   "keys": [
+    "killMS"
+   ],
+   "values": [
+    0.02
+   ],
+   "tab": "pas",
+   "tabName": "패시브",
+   "branch": "pas2",
+   "branchName": "광란",
+   "slot": "a1",
+   "group": "pas2"
+  },
+  {
+   "id": "pas2_a2",
+   "name": "피 폭발",
+   "fx": "처치하면 시체가 터져 주변 2명에게 60 피해 (이 폭발로 처치해도 또 터짐, 최대 3회)",
+   "kind": "choice",
+   "max": 1,
+   "cost": 20,
+   "tag": "chain",
+   "keys": [
+    "burst"
+   ],
+   "values": [
+    1
+   ],
+   "tab": "pas",
+   "tabName": "패시브",
+   "branch": "pas2",
+   "branchName": "광란",
+   "slot": "a2",
+   "group": "pas2"
+  },
+  {
+   "id": "pas2_s2",
+   "name": "광란 지속",
+   "fx": "랭크당 처치 스택 유지 +0.4초",
+   "kind": "small",
+   "max": 5,
+   "cost": 3,
+   "tag": "",
+   "keys": [
+    "killDur"
+   ],
+   "values": [
+    0.4
+   ],
+   "tab": "pas",
+   "tabName": "패시브",
+   "branch": "pas2",
+   "branchName": "광란",
+   "slot": "s2",
+   "group": ""
+  },
+  {
+   "id": "pas2_s3",
+   "name": "광란의 피",
+   "fx": "광란 스택 5 이상일 때 랭크당 흡혈 +1%",
+   "kind": "small",
+   "max": 5,
+   "cost": 3,
+   "tag": "",
+   "keys": [
+    "lsFrenzy"
+   ],
+   "values": [
+    0.01
+   ],
+   "tab": "pas",
+   "tabName": "패시브",
+   "branch": "pas2",
+   "branchName": "광란",
+   "slot": "s3",
+   "group": ""
+  },
+  {
+   "id": "pas3_entry",
+   "name": "피의 표적",
+   "fx": "원소 상태가 걸린 적을 때리면 흡혈 스택 +1 더",
+   "kind": "entry",
+   "max": 1,
+   "cost": 6,
+   "tag": "",
+   "keys": [
+    "stackStatus"
+   ],
+   "values": [
+    1
+   ],
+   "tab": "pas",
+   "tabName": "패시브",
+   "branch": "pas3",
+   "branchName": "피와 원소",
+   "slot": "entry",
+   "group": ""
+  },
+  {
+   "id": "pas3_l",
+   "name": "반응 회복",
+   "fx": "원소 반응이 터질 때마다 랭크당 최대 체력 0.3% 회복",
+   "kind": "small",
+   "max": 5,
+   "cost": 3,
+   "tag": "",
+   "keys": [
+    "healReact"
+   ],
+   "values": [
+    0.003
+   ],
+   "tab": "pas",
+   "tabName": "패시브",
+   "branch": "pas3",
+   "branchName": "피와 원소",
+   "slot": "l",
+   "group": ""
+  },
+  {
+   "id": "pas3_r",
+   "name": "상태 적 방어",
+   "fx": "원소 상태 걸린 적에게 받는 피해 랭크당 -2%",
+   "kind": "small",
+   "max": 5,
+   "cost": 3,
+   "tag": "",
+   "keys": [
+    "drStatus"
+   ],
+   "values": [
+    0.02
+   ],
+   "tab": "pas",
+   "tabName": "패시브",
+   "branch": "pas3",
+   "branchName": "피와 원소",
+   "slot": "r",
+   "group": ""
+  },
+  {
+   "id": "pas3_s1",
+   "name": "반응 회복",
+   "fx": "랭크당 +0.3%",
+   "kind": "small",
+   "max": 5,
+   "cost": 3,
+   "tag": "",
+   "keys": [
+    "healReact"
+   ],
+   "values": [
+    0.003
+   ],
+   "tab": "pas",
+   "tabName": "패시브",
+   "branch": "pas3",
+   "branchName": "피와 원소",
+   "slot": "s1",
+   "group": ""
+  },
+  {
+   "id": "pas3_a1",
+   "name": "피의 촉매",
+   "fx": "흡혈 스택 최대면 3타마다 주변 3명에게 장착한 원소 상태 +1",
+   "kind": "choice",
+   "max": 1,
+   "cost": 20,
+   "tag": "link",
+   "keys": [
+    "catalyst"
+   ],
+   "values": [
+    1
+   ],
+   "tab": "pas",
+   "tabName": "패시브",
+   "branch": "pas3",
+   "branchName": "피와 원소",
+   "slot": "a1",
+   "group": "pas3"
+  },
+  {
+   "id": "pas3_a2",
+   "name": "원소 갈증",
+   "fx": "원소 반응이 터질 때마다 광란 스택 +1",
+   "kind": "choice",
+   "max": 1,
+   "cost": 20,
+   "tag": "link",
+   "keys": [
+    "reactFrenzy"
+   ],
+   "values": [
+    1
+   ],
+   "tab": "pas",
+   "tabName": "패시브",
+   "branch": "pas3",
+   "branchName": "피와 원소",
+   "slot": "a2",
+   "group": "pas3"
+  },
+  {
+   "id": "pas3_s2",
+   "name": "상태 적 방어",
+   "fx": "랭크당 -2%",
+   "kind": "small",
+   "max": 5,
+   "cost": 3,
+   "tag": "",
+   "keys": [
+    "drStatus"
+   ],
+   "values": [
+    0.02
+   ],
+   "tab": "pas",
+   "tabName": "패시브",
+   "branch": "pas3",
+   "branchName": "피와 원소",
+   "slot": "s2",
+   "group": ""
+  },
+  {
+   "id": "pas3_s3",
+   "name": "피의 표적",
+   "fx": "랭크당 상태 걸린 적 흡혈 +1%",
+   "kind": "small",
+   "max": 5,
+   "cost": 3,
+   "tag": "",
+   "keys": [
+    "lsStatus"
+   ],
+   "values": [
+    0.01
+   ],
+   "tab": "pas",
+   "tabName": "패시브",
+   "branch": "pas3",
+   "branchName": "피와 원소",
+   "slot": "s3",
+   "group": ""
+  },
+  {
+   "id": "pas_key",
+   "name": "피의 갈증",
+   "fx": "흡혈 스택이 최대면 회복량의 절반이 주변 적에게 튀고, 튄 피도 원소 상태를 쌓음",
+   "kind": "key",
+   "max": 1,
+   "cost": 50,
+   "tag": "chain",
+   "keys": [
+    "thirst"
+   ],
+   "values": [
+    1
+   ],
+   "tab": "pas",
+   "tabName": "패시브",
+   "branch": "pas_key",
+   "branchName": "핵심",
+   "slot": "key",
+   "group": ""
+  },
+  {
+   "id": "dash1_entry",
+   "name": "어깨 돌진",
+   "fx": "들이받기 피해 +20%",
+   "kind": "entry",
+   "max": 1,
+   "cost": 6,
+   "tag": "",
+   "keys": [
+    "ram"
+   ],
+   "values": [
+    0.2
+   ],
+   "tab": "dash",
+   "tabName": "대시",
+   "branch": "dash1",
+   "branchName": "들이받기",
+   "slot": "entry",
+   "group": ""
+  },
+  {
+   "id": "dash1_l",
+   "name": "들이받기 피해",
+   "fx": "랭크당 +15%",
+   "kind": "small",
+   "max": 5,
+   "cost": 3,
+   "tag": "",
+   "keys": [
+    "ram"
+   ],
+   "values": [
+    0.15
+   ],
+   "tab": "dash",
+   "tabName": "대시",
+   "branch": "dash1",
+   "branchName": "들이받기",
+   "slot": "l",
+   "group": ""
+  },
+  {
+   "id": "dash1_r",
+   "name": "들이받기 범위",
+   "fx": "랭크당 +8%",
+   "kind": "small",
+   "max": 5,
+   "cost": 3,
+   "tag": "",
+   "keys": [
+    "ramR"
+   ],
+   "values": [
+    0.08
+   ],
+   "tab": "dash",
+   "tabName": "대시",
+   "branch": "dash1",
+   "branchName": "들이받기",
+   "slot": "r",
+   "group": ""
+  },
+  {
+   "id": "dash1_s1",
+   "name": "피의 충돌",
+   "fx": "랭크당 들이받기가 흡혈 스택 +1",
+   "kind": "small",
+   "max": 5,
+   "cost": 3,
+   "tag": "",
+   "keys": [
+    "ramStack"
+   ],
+   "values": [
+    1
+   ],
+   "tab": "dash",
+   "tabName": "대시",
+   "branch": "dash1",
+   "branchName": "들이받기",
+   "slot": "s1",
+   "group": ""
+  },
+  {
+   "id": "dash1_a1",
+   "name": "충격파",
+   "fx": "들이받으면 앞쪽 부채꼴 충격파 (3명, 각 50%)",
+   "kind": "choice",
+   "max": 1,
+   "cost": 20,
+   "tag": "chain",
+   "keys": [
+    "shock"
+   ],
+   "values": [
+    1
+   ],
+   "tab": "dash",
+   "tabName": "대시",
+   "branch": "dash1",
+   "branchName": "들이받기",
+   "slot": "a1",
+   "group": "dash1"
+  },
+  {
+   "id": "dash1_a2",
+   "name": "돌파",
+   "fx": "들이받은 적 0.6초 기절",
+   "kind": "choice",
+   "max": 1,
+   "cost": 20,
+   "tag": "beh",
+   "keys": [
+    "ramStun"
+   ],
+   "values": [
+    0.6
+   ],
+   "tab": "dash",
+   "tabName": "대시",
+   "branch": "dash1",
+   "branchName": "들이받기",
+   "slot": "a2",
+   "group": "dash1"
+  },
+  {
+   "id": "dash1_s2",
+   "name": "밀치기",
+   "fx": "랭크당 밀치기 거리 +10%",
+   "kind": "small",
+   "max": 5,
+   "cost": 3,
+   "tag": "",
+   "keys": [
+    "knock"
+   ],
+   "values": [
+    0.1
+   ],
+   "tab": "dash",
+   "tabName": "대시",
+   "branch": "dash1",
+   "branchName": "들이받기",
+   "slot": "s2",
+   "group": ""
+  },
+  {
+   "id": "dash1_s3",
+   "name": "들이받기 피해",
+   "fx": "랭크당 +15%",
+   "kind": "small",
+   "max": 5,
+   "cost": 3,
+   "tag": "",
+   "keys": [
+    "ram"
+   ],
+   "values": [
+    0.15
+   ],
+   "tab": "dash",
+   "tabName": "대시",
+   "branch": "dash1",
+   "branchName": "들이받기",
+   "slot": "s3",
+   "group": ""
+  },
+  {
+   "id": "dash2_entry",
+   "name": "가벼운 발",
+   "fx": "대시 쿨 -5%",
+   "kind": "entry",
+   "max": 1,
+   "cost": 6,
+   "tag": "",
+   "keys": [
+    "dashCD"
+   ],
+   "values": [
+    0.05
+   ],
+   "tab": "dash",
+   "tabName": "대시",
+   "branch": "dash2",
+   "branchName": "기동",
+   "slot": "entry",
+   "group": ""
+  },
+  {
+   "id": "dash2_l",
+   "name": "대시 쿨",
+   "fx": "랭크당 -4%",
+   "kind": "small",
+   "max": 5,
+   "cost": 3,
+   "tag": "",
+   "keys": [
+    "dashCD"
+   ],
+   "values": [
+    0.04
+   ],
+   "tab": "dash",
+   "tabName": "대시",
+   "branch": "dash2",
+   "branchName": "기동",
+   "slot": "l",
+   "group": ""
+  },
+  {
+   "id": "dash2_r",
+   "name": "대시 거리",
+   "fx": "랭크당 +5%",
+   "kind": "small",
+   "max": 5,
+   "cost": 3,
+   "tag": "",
+   "keys": [
+    "dashDist"
+   ],
+   "values": [
+    0.05
+   ],
+   "tab": "dash",
+   "tabName": "대시",
+   "branch": "dash2",
+   "branchName": "기동",
+   "slot": "r",
+   "group": ""
+  },
+  {
+   "id": "dash2_s1",
+   "name": "광란 발걸음",
+   "fx": "광란 스택 3 이상일 때 랭크당 대시 쿨 -3%",
+   "kind": "small",
+   "max": 5,
+   "cost": 3,
+   "tag": "",
+   "keys": [
+    "dashCDFrenzy"
+   ],
+   "values": [
+    0.03
+   ],
+   "tab": "dash",
+   "tabName": "대시",
+   "branch": "dash2",
+   "branchName": "기동",
+   "slot": "s1",
+   "group": ""
+  },
+  {
+   "id": "dash2_a1",
+   "name": "연쇄 돌격",
+   "fx": "적 처치 시 대시 쿨 초기화 (0.3초 내부 쿨)",
+   "kind": "choice",
+   "max": 1,
+   "cost": 20,
+   "tag": "beh",
+   "keys": [
+    "dashReset"
+   ],
+   "values": [
+    1
+   ],
+   "tab": "dash",
+   "tabName": "대시",
+   "branch": "dash2",
+   "branchName": "기동",
+   "slot": "a1",
+   "group": "dash2"
+  },
+  {
+   "id": "dash2_a2",
+   "name": "잔혹한 추격",
+   "fx": "대시 후 다음 평타가 바로 3타로 시작",
+   "kind": "choice",
+   "max": 1,
+   "cost": 20,
+   "tag": "beh",
+   "keys": [
+    "afterDash"
+   ],
+   "values": [
+    1
+   ],
+   "tab": "dash",
+   "tabName": "대시",
+   "branch": "dash2",
+   "branchName": "기동",
+   "slot": "a2",
+   "group": "dash2"
+  },
+  {
+   "id": "dash2_s2",
+   "name": "대시 쿨",
+   "fx": "랭크당 -4%",
+   "kind": "small",
+   "max": 5,
+   "cost": 3,
+   "tag": "",
+   "keys": [
+    "dashCD"
+   ],
+   "values": [
+    0.04
+   ],
+   "tab": "dash",
+   "tabName": "대시",
+   "branch": "dash2",
+   "branchName": "기동",
+   "slot": "s2",
+   "group": ""
+  },
+  {
+   "id": "dash2_s3",
+   "name": "돌진 후 추격",
+   "fx": "대시 후 첫 3타까지 랭크당 이동속도 +3%",
+   "kind": "small",
+   "max": 5,
+   "cost": 3,
+   "tag": "",
+   "keys": [
+    "ms"
+   ],
+   "values": [
+    0.01
+   ],
+   "tab": "dash",
+   "tabName": "대시",
+   "branch": "dash2",
+   "branchName": "기동",
+   "slot": "s3",
+   "group": ""
+  },
+  {
+   "id": "dash3_entry",
+   "name": "부딪혀 새기기",
+   "fx": "들이받기가 맞은 적에게 장착한 원소 상태 +1",
+   "kind": "entry",
+   "max": 1,
+   "cost": 6,
+   "tag": "",
+   "keys": [
+    "ramStatus"
+   ],
+   "values": [
+    1
+   ],
+   "tab": "dash",
+   "tabName": "대시",
+   "branch": "dash3",
+   "branchName": "원소 돌파",
+   "slot": "entry",
+   "group": ""
+  },
+  {
+   "id": "dash3_l",
+   "name": "돌파 반응",
+   "fx": "들이받기로 터진 반응 랭크당 피해 +10%",
+   "kind": "small",
+   "max": 5,
+   "cost": 3,
+   "tag": "",
+   "keys": [
+    "ramReact"
+   ],
+   "values": [
+    0.1
+   ],
+   "tab": "dash",
+   "tabName": "대시",
+   "branch": "dash3",
+   "branchName": "원소 돌파",
+   "slot": "l",
+   "group": ""
+  },
+  {
+   "id": "dash3_r",
+   "name": "상태 적 추격",
+   "fx": "상태 걸린 적에게 대시하면 랭크당 대시 쿨 -4%",
+   "kind": "small",
+   "max": 5,
+   "cost": 3,
+   "tag": "",
+   "keys": [
+    "dashCDStatus"
+   ],
+   "values": [
+    0.04
+   ],
+   "tab": "dash",
+   "tabName": "대시",
+   "branch": "dash3",
+   "branchName": "원소 돌파",
+   "slot": "r",
+   "group": ""
+  },
+  {
+   "id": "dash3_s1",
+   "name": "부딪혀 새기기",
+   "fx": "랭크당 들이받기 상태 +0.2",
+   "kind": "small",
+   "max": 5,
+   "cost": 3,
+   "tag": "",
+   "keys": [
+    "ramStatus"
+   ],
+   "values": [
+    0.2
+   ],
+   "tab": "dash",
+   "tabName": "대시",
+   "branch": "dash3",
+   "branchName": "원소 돌파",
+   "slot": "s1",
+   "group": ""
+  },
+  {
+   "id": "dash3_a1",
+   "name": "터뜨리기",
+   "fx": "들이받은 적의 원소 상태를 스택과 상관없이 즉시 터뜨림",
+   "kind": "choice",
+   "max": 1,
+   "cost": 20,
+   "tag": "link",
+   "keys": [
+    "ramPop"
+   ],
+   "values": [
+    1
+   ],
+   "tab": "dash",
+   "tabName": "대시",
+   "branch": "dash3",
+   "branchName": "원소 돌파",
+   "slot": "a1",
+   "group": "dash3"
+  },
+  {
+   "id": "dash3_a2",
+   "name": "끌고 가기",
+   "fx": "들이받은 적들이 서로 원소 상태를 공유 (가장 높은 스택으로)",
+   "kind": "choice",
+   "max": 1,
+   "cost": 20,
+   "tag": "link",
+   "keys": [
+    "ramShare"
+   ],
+   "values": [
+    1
+   ],
+   "tab": "dash",
+   "tabName": "대시",
+   "branch": "dash3",
+   "branchName": "원소 돌파",
+   "slot": "a2",
+   "group": "dash3"
+  },
+  {
+   "id": "dash3_s2",
+   "name": "돌파 반응",
+   "fx": "랭크당 +10%",
+   "kind": "small",
+   "max": 5,
+   "cost": 3,
+   "tag": "",
+   "keys": [
+    "ramReact"
+   ],
+   "values": [
+    0.1
+   ],
+   "tab": "dash",
+   "tabName": "대시",
+   "branch": "dash3",
+   "branchName": "원소 돌파",
+   "slot": "s2",
+   "group": ""
+  },
+  {
+   "id": "dash3_s3",
+   "name": "상태 적 추격",
+   "fx": "랭크당 -4%",
+   "kind": "small",
+   "max": 5,
+   "cost": 3,
+   "tag": "",
+   "keys": [
+    "dashCDStatus"
+   ],
+   "values": [
+    0.04
+   ],
+   "tab": "dash",
+   "tabName": "대시",
+   "branch": "dash3",
+   "branchName": "원소 돌파",
+   "slot": "s3",
+   "group": ""
+  },
+  {
+   "id": "dash_key",
+   "name": "돌진 본능",
+   "fx": "대시로 적을 맞히면 회전 돌진 쿨 -1초",
+   "kind": "key",
+   "max": 1,
+   "cost": 50,
+   "tag": "beh",
+   "keys": [
+    "dashToSkill"
+   ],
+   "values": [
+    1
+   ],
+   "tab": "dash",
+   "tabName": "대시",
+   "branch": "dash_key",
+   "branchName": "핵심",
+   "slot": "key",
+   "group": ""
+  },
+  {
+   "id": "sk1_entry",
+   "name": "날 선 회전",
+   "fx": "회전 돌진 피해 +6%",
+   "kind": "entry",
+   "max": 1,
+   "cost": 6,
+   "tag": "",
+   "keys": [
+    "skMul"
+   ],
+   "values": [
+    0.06
+   ],
+   "tab": "sk",
+   "tabName": "기본 스킬",
+   "branch": "sk1",
+   "branchName": "회전",
+   "slot": "entry",
+   "group": ""
+  },
+  {
+   "id": "sk1_l",
+   "name": "회전 범위",
+   "fx": "랭크당 +6%",
+   "kind": "small",
+   "max": 5,
+   "cost": 3,
+   "tag": "",
+   "keys": [
+    "skR"
+   ],
+   "values": [
+    0.06
+   ],
+   "tab": "sk",
+   "tabName": "기본 스킬",
+   "branch": "sk1",
+   "branchName": "회전",
+   "slot": "l",
+   "group": ""
+  },
+  {
+   "id": "sk1_r",
+   "name": "피의 회전",
+   "fx": "흡혈 스택 최대일 때 랭크당 회전 피해 +4%",
+   "kind": "small",
+   "max": 5,
+   "cost": 3,
+   "tag": "",
+   "keys": [
+    "skBlood"
+   ],
+   "values": [
+    0.04
+   ],
+   "tab": "sk",
+   "tabName": "기본 스킬",
+   "branch": "sk1",
+   "branchName": "회전",
+   "slot": "r",
+   "group": ""
+  },
+  {
+   "id": "sk1_s1",
+   "name": "광란 회전",
+   "fx": "광란 스택 5 이상일 때 랭크당 회전 타격 +0.2",
+   "kind": "small",
+   "max": 5,
+   "cost": 3,
+   "tag": "",
+   "keys": [
+    "skTickFrenzy"
+   ],
+   "values": [
+    0.2
+   ],
+   "tab": "sk",
+   "tabName": "기본 스킬",
+   "branch": "sk1",
+   "branchName": "회전",
+   "slot": "s1",
+   "group": ""
+  },
+  {
+   "id": "sk1_a1",
+   "name": "피의 칼날",
+   "fx": "회전 타격마다 주변 1명에게 피의 칼날 (35%)",
+   "kind": "choice",
+   "max": 1,
+   "cost": 20,
+   "tag": "chain",
+   "keys": [
+    "blade"
+   ],
+   "values": [
+    1
+   ],
+   "tab": "sk",
+   "tabName": "기본 스킬",
+   "branch": "sk1",
+   "branchName": "회전",
+   "slot": "a1",
+   "group": "sk1"
+  },
+  {
+   "id": "sk1_a2",
+   "name": "회오리",
+   "fx": "착지할 때 주변 적을 끌어당김",
+   "kind": "choice",
+   "max": 1,
+   "cost": 20,
+   "tag": "beh",
+   "keys": [
+    "pull"
+   ],
+   "values": [
+    1
+   ],
+   "tab": "sk",
+   "tabName": "기본 스킬",
+   "branch": "sk1",
+   "branchName": "회전",
+   "slot": "a2",
+   "group": "sk1"
+  },
+  {
+   "id": "sk1_s2",
+   "name": "스킬 피해",
+   "fx": "랭크당 +5%",
+   "kind": "small",
+   "max": 5,
+   "cost": 3,
+   "tag": "",
+   "keys": [
+    "skMul"
+   ],
+   "values": [
+    0.05
+   ],
+   "tab": "sk",
+   "tabName": "기본 스킬",
+   "branch": "sk1",
+   "branchName": "회전",
+   "slot": "s2",
+   "group": ""
+  },
+  {
+   "id": "sk1_s3",
+   "name": "회전 범위",
+   "fx": "랭크당 +6%",
+   "kind": "small",
+   "max": 5,
+   "cost": 3,
+   "tag": "",
+   "keys": [
+    "skR"
+   ],
+   "values": [
+    0.06
+   ],
+   "tab": "sk",
+   "tabName": "기본 스킬",
+   "branch": "sk1",
+   "branchName": "회전",
+   "slot": "s3",
+   "group": ""
+  },
+  {
+   "id": "sk2_entry",
+   "name": "짧은 호흡",
+   "fx": "스킬 쿨 -5%",
+   "kind": "entry",
+   "max": 1,
+   "cost": 6,
+   "tag": "",
+   "keys": [
+    "skCD"
+   ],
+   "values": [
+    0.05
+   ],
+   "tab": "sk",
+   "tabName": "기본 스킬",
+   "branch": "sk2",
+   "branchName": "돌진",
+   "slot": "entry",
+   "group": ""
+  },
+  {
+   "id": "sk2_l",
+   "name": "스킬 쿨",
+   "fx": "랭크당 -4%",
+   "kind": "small",
+   "max": 5,
+   "cost": 3,
+   "tag": "",
+   "keys": [
+    "skCD"
+   ],
+   "values": [
+    0.04
+   ],
+   "tab": "sk",
+   "tabName": "기본 스킬",
+   "branch": "sk2",
+   "branchName": "돌진",
+   "slot": "l",
+   "group": ""
+  },
+  {
+   "id": "sk2_r",
+   "name": "돌진 거리",
+   "fx": "랭크당 +6%",
+   "kind": "small",
+   "max": 5,
+   "cost": 3,
+   "tag": "",
+   "keys": [
+    "skDist"
+   ],
+   "values": [
+    0.06
+   ],
+   "tab": "sk",
+   "tabName": "기본 스킬",
+   "branch": "sk2",
+   "branchName": "돌진",
+   "slot": "r",
+   "group": ""
+  },
+  {
+   "id": "sk2_s1",
+   "name": "피의 호흡",
+   "fx": "흡혈 스택 최대일 때 랭크당 스킬 쿨 -4%",
+   "kind": "small",
+   "max": 5,
+   "cost": 3,
+   "tag": "",
+   "keys": [
+    "skCDBlood"
+   ],
+   "values": [
+    0.04
+   ],
+   "tab": "sk",
+   "tabName": "기본 스킬",
+   "branch": "sk2",
+   "branchName": "돌진",
+   "slot": "s1",
+   "group": ""
+  },
+  {
+   "id": "sk2_a1",
+   "name": "두 번 돌진",
+   "fx": "사용 후 4초 안에 한 번 더",
+   "kind": "choice",
+   "max": 1,
+   "cost": 20,
+   "tag": "beh",
+   "keys": [
+    "recast"
+   ],
+   "values": [
+    1
+   ],
+   "tab": "sk",
+   "tabName": "기본 스킬",
+   "branch": "sk2",
+   "branchName": "돌진",
+   "slot": "a1",
+   "group": "sk2"
+  },
+  {
+   "id": "sk2_a2",
+   "name": "도끼 휘감기",
+   "fx": "돌진 끝에 3타가 자동으로 나감 (3타 노드 효과 모두 발동)",
+   "kind": "choice",
+   "max": 1,
+   "cost": 20,
+   "tag": "chain",
+   "keys": [
+    "skFinisher"
+   ],
+   "values": [
+    1
+   ],
+   "tab": "sk",
+   "tabName": "기본 스킬",
+   "branch": "sk2",
+   "branchName": "돌진",
+   "slot": "a2",
+   "group": "sk2"
+  },
+  {
+   "id": "sk2_s2",
+   "name": "스킬 쿨",
+   "fx": "랭크당 -4%",
+   "kind": "small",
+   "max": 5,
+   "cost": 3,
+   "tag": "",
+   "keys": [
+    "skCD"
+   ],
+   "values": [
+    0.04
+   ],
+   "tab": "sk",
+   "tabName": "기본 스킬",
+   "branch": "sk2",
+   "branchName": "돌진",
+   "slot": "s2",
+   "group": ""
+  },
+  {
+   "id": "sk2_s3",
+   "name": "처치 시 쿨",
+   "fx": "랭크당 처치 시 스킬 쿨 -0.2초",
+   "kind": "small",
+   "max": 5,
+   "cost": 3,
+   "tag": "",
+   "keys": [
+    "skKill"
+   ],
+   "values": [
+    0.2
+   ],
+   "tab": "sk",
+   "tabName": "기본 스킬",
+   "branch": "sk2",
+   "branchName": "돌진",
+   "slot": "s3",
+   "group": ""
+  },
+  {
+   "id": "sk3_entry",
+   "name": "원소를 두른 회전",
+   "fx": "회전 돌진(기본 불)이 마지막으로 쓴 원소 스킬의 원소를 띠고, 회전 타격마다 그 상태 +1",
+   "kind": "entry",
+   "max": 1,
+   "cost": 6,
+   "tag": "",
+   "keys": [
+    "skStatus"
+   ],
+   "values": [
+    1
+   ],
+   "tab": "sk",
+   "tabName": "기본 스킬",
+   "branch": "sk3",
+   "branchName": "원소 회전",
+   "slot": "entry",
+   "group": ""
+  },
+  {
+   "id": "sk3_l",
+   "name": "회전 반응",
+   "fx": "회전 중 터진 반응 랭크당 피해 +8%",
+   "kind": "small",
+   "max": 5,
+   "cost": 3,
+   "tag": "",
+   "keys": [
+    "skReact"
+   ],
+   "values": [
+    0.08
+   ],
+   "tab": "sk",
+   "tabName": "기본 스킬",
+   "branch": "sk3",
+   "branchName": "원소 회전",
+   "slot": "l",
+   "group": ""
+  },
+  {
+   "id": "sk3_r",
+   "name": "원소 숨결",
+   "fx": "원소 반응이 터질 때 랭크당 회전 돌진 쿨 -0.1초",
+   "kind": "small",
+   "max": 5,
+   "cost": 3,
+   "tag": "",
+   "keys": [
+    "skCDReact"
+   ],
+   "values": [
+    0.1
+   ],
+   "tab": "sk",
+   "tabName": "기본 스킬",
+   "branch": "sk3",
+   "branchName": "원소 회전",
+   "slot": "r",
+   "group": ""
+  },
+  {
+   "id": "sk3_s1",
+   "name": "회전 반응",
+   "fx": "랭크당 +8%",
+   "kind": "small",
+   "max": 5,
+   "cost": 3,
+   "tag": "",
+   "keys": [
+    "skReact"
+   ],
+   "values": [
+    0.08
+   ],
+   "tab": "sk",
+   "tabName": "기본 스킬",
+   "branch": "sk3",
+   "branchName": "원소 회전",
+   "slot": "s1",
+   "group": ""
+  },
+  {
+   "id": "sk3_a1",
+   "name": "상태 소용돌이",
+   "fx": "돌진이 끝날 때 주변 적의 원소 상태를 모두 한 번에 터뜨림",
+   "kind": "choice",
+   "max": 1,
+   "cost": 20,
+   "tag": "link",
+   "keys": [
+    "skPop"
+   ],
+   "values": [
+    1
+   ],
+   "tab": "sk",
+   "tabName": "기본 스킬",
+   "branch": "sk3",
+   "branchName": "원소 회전",
+   "slot": "a1",
+   "group": "sk3"
+  },
+  {
+   "id": "sk3_a2",
+   "name": "번지는 회전",
+   "fx": "회전 돌진으로 처치하면 그 적의 원소 상태가 주변 3명에게 옮겨 붙음",
+   "kind": "choice",
+   "max": 1,
+   "cost": 20,
+   "tag": "link",
+   "keys": [
+    "skSpread"
+   ],
+   "values": [
+    1
+   ],
+   "tab": "sk",
+   "tabName": "기본 스킬",
+   "branch": "sk3",
+   "branchName": "원소 회전",
+   "slot": "a2",
+   "group": "sk3"
+  },
+  {
+   "id": "sk3_s2",
+   "name": "원소 숨결",
+   "fx": "랭크당 -0.1초",
+   "kind": "small",
+   "max": 5,
+   "cost": 3,
+   "tag": "",
+   "keys": [
+    "skCDReact"
+   ],
+   "values": [
+    0.1
+   ],
+   "tab": "sk",
+   "tabName": "기본 스킬",
+   "branch": "sk3",
+   "branchName": "원소 회전",
+   "slot": "s2",
+   "group": ""
+  },
+  {
+   "id": "sk3_s3",
+   "name": "원소를 두른 회전",
+   "fx": "랭크당 회전 상태 +0.2",
+   "kind": "small",
+   "max": 5,
+   "cost": 3,
+   "tag": "",
+   "keys": [
+    "skStatus"
+   ],
+   "values": [
+    0.2
+   ],
+   "tab": "sk",
+   "tabName": "기본 스킬",
+   "branch": "sk3",
+   "branchName": "원소 회전",
+   "slot": "s3",
+   "group": ""
+  },
+  {
+   "id": "sk_key",
+   "name": "멈출 수 없는 칼날",
+   "fx": "회전 돌진 중 기사가 받는 피해 -40%. 돌진하는 동안 기사는 적의 공격에 밀려나지 않음",
+   "kind": "key",
+   "max": 1,
+   "cost": 50,
+   "tag": "beh",
+   "keys": [
+    "skDR"
+   ],
+   "values": [
+    0.4
+   ],
+   "tab": "sk",
+   "tabName": "기본 스킬",
+   "branch": "sk_key",
+   "branchName": "핵심",
+   "slot": "key",
+   "group": ""
+  },
+  {
+   "id": "ult1_entry",
+   "name": "무거운 착지",
+   "fx": "착지 범위 +8%",
+   "kind": "entry",
+   "max": 1,
+   "cost": 6,
+   "tag": "",
+   "keys": [
+    "uR"
+   ],
+   "values": [
+    0.08
+   ],
+   "tab": "ult",
+   "tabName": "궁극기",
+   "branch": "ult1",
+   "branchName": "착지",
+   "slot": "entry",
+   "group": ""
+  },
+  {
+   "id": "ult1_l",
+   "name": "착지 범위",
+   "fx": "랭크당 +6%",
+   "kind": "small",
+   "max": 5,
+   "cost": 3,
+   "tag": "",
+   "keys": [
+    "uR"
+   ],
+   "values": [
+    0.06
+   ],
+   "tab": "ult",
+   "tabName": "궁극기",
+   "branch": "ult1",
+   "branchName": "착지",
+   "slot": "l",
+   "group": ""
+  },
+  {
+   "id": "ult1_r",
+   "name": "착지 기절",
+   "fx": "랭크당 +0.1초",
+   "kind": "small",
+   "max": 5,
+   "cost": 3,
+   "tag": "",
+   "keys": [
+    "stun"
+   ],
+   "values": [
+    0.1
+   ],
+   "tab": "ult",
+   "tabName": "궁극기",
+   "branch": "ult1",
+   "branchName": "착지",
+   "slot": "r",
+   "group": ""
+  },
+  {
+   "id": "ult1_s1",
+   "name": "착지 충격",
+   "fx": "랭크당 착지 피해 +20",
+   "kind": "small",
+   "max": 5,
+   "cost": 3,
+   "tag": "",
+   "keys": [
+    "landDmg"
+   ],
+   "values": [
+    20
+   ],
+   "tab": "ult",
+   "tabName": "궁극기",
+   "branch": "ult1",
+   "branchName": "착지",
+   "slot": "s1",
+   "group": ""
+  },
+  {
+   "id": "ult1_a1",
+   "name": "착지 균열",
+   "fx": "착지하면 균열 4갈래 (각 40)",
+   "kind": "choice",
+   "max": 1,
+   "cost": 20,
+   "tag": "chain",
+   "keys": [
+    "crack"
+   ],
+   "values": [
+    1
+   ],
+   "tab": "ult",
+   "tabName": "궁극기",
+   "branch": "ult1",
+   "branchName": "착지",
+   "slot": "a1",
+   "group": "ult1"
+  },
+  {
+   "id": "ult1_a2",
+   "name": "공포",
+   "fx": "착지 기절 +1초",
+   "kind": "choice",
+   "max": 1,
+   "cost": 20,
+   "tag": "beh",
+   "keys": [
+    "stun"
+   ],
+   "values": [
+    1
+   ],
+   "tab": "ult",
+   "tabName": "궁극기",
+   "branch": "ult1",
+   "branchName": "착지",
+   "slot": "a2",
+   "group": "ult1"
+  },
+  {
+   "id": "ult1_s2",
+   "name": "착지로 광란",
+   "fx": "랭크당 착지에 맞은 적 1명마다 광란 +0.2",
+   "kind": "small",
+   "max": 5,
+   "cost": 3,
+   "tag": "",
+   "keys": [
+    "landFrenzy"
+   ],
+   "values": [
+    0.2
+   ],
+   "tab": "ult",
+   "tabName": "궁극기",
+   "branch": "ult1",
+   "branchName": "착지",
+   "slot": "s2",
+   "group": ""
+  },
+  {
+   "id": "ult1_s3",
+   "name": "착지 충격",
+   "fx": "랭크당 +20",
+   "kind": "small",
+   "max": 5,
+   "cost": 3,
+   "tag": "",
+   "keys": [
+    "landDmg"
+   ],
+   "values": [
+    20
+   ],
+   "tab": "ult",
+   "tabName": "궁극기",
+   "branch": "ult1",
+   "branchName": "착지",
+   "slot": "s3",
+   "group": ""
+  },
+  {
+   "id": "ult2_entry",
+   "name": "도끼 춤",
+   "fx": "회전 피해 +6%",
+   "kind": "entry",
+   "max": 1,
+   "cost": 6,
+   "tag": "",
+   "keys": [
+    "uMul"
+   ],
+   "values": [
+    0.06
+   ],
+   "tab": "ult",
+   "tabName": "궁극기",
+   "branch": "ult2",
+   "branchName": "회전",
+   "slot": "entry",
+   "group": ""
+  },
+  {
+   "id": "ult2_l",
+   "name": "회전 시간",
+   "fx": "랭크당 +0.2초",
+   "kind": "small",
+   "max": 5,
+   "cost": 3,
+   "tag": "",
+   "keys": [
+    "spin"
+   ],
+   "values": [
+    0.2
+   ],
+   "tab": "ult",
+   "tabName": "궁극기",
+   "branch": "ult2",
+   "branchName": "회전",
+   "slot": "l",
+   "group": ""
+  },
+  {
+   "id": "ult2_r",
+   "name": "피의 춤",
+   "fx": "궁 회전이 흡혈 스택을 랭크당 +1 더",
+   "kind": "small",
+   "max": 5,
+   "cost": 3,
+   "tag": "",
+   "keys": [
+    "uStack"
+   ],
+   "values": [
+    1
+   ],
+   "tab": "ult",
+   "tabName": "궁극기",
+   "branch": "ult2",
+   "branchName": "회전",
+   "slot": "r",
+   "group": ""
+  },
+  {
+   "id": "ult2_s1",
+   "name": "회전 시간",
+   "fx": "랭크당 +0.2초",
+   "kind": "small",
+   "max": 5,
+   "cost": 3,
+   "tag": "",
+   "keys": [
+    "spin"
+   ],
+   "values": [
+    0.2
+   ],
+   "tab": "ult",
+   "tabName": "궁극기",
+   "branch": "ult2",
+   "branchName": "회전",
+   "slot": "s1",
+   "group": ""
+  },
+  {
+   "id": "ult2_a1",
+   "name": "끝없는 회전",
+   "fx": "회전 중 처치마다 회전 +0.5초 (최대 +3초)",
+   "kind": "choice",
+   "max": 1,
+   "cost": 20,
+   "tag": "beh",
+   "keys": [
+    "extend"
+   ],
+   "values": [
+    0.5
+   ],
+   "tab": "ult",
+   "tabName": "궁극기",
+   "branch": "ult2",
+   "branchName": "회전",
+   "slot": "a1",
+   "group": "ult2"
+  },
+  {
+   "id": "ult2_a2",
+   "name": "도끼 폭풍",
+   "fx": "회전 4타마다 사방으로 도끼날 4개 (각 40%)",
+   "kind": "choice",
+   "max": 1,
+   "cost": 20,
+   "tag": "chain",
+   "keys": [
+    "axeStorm"
+   ],
+   "values": [
+    1
+   ],
+   "tab": "ult",
+   "tabName": "궁극기",
+   "branch": "ult2",
+   "branchName": "회전",
+   "slot": "a2",
+   "group": "ult2"
+  },
+  {
+   "id": "ult2_s2",
+   "name": "회전 반경",
+   "fx": "랭크당 +5%",
+   "kind": "small",
+   "max": 5,
+   "cost": 3,
+   "tag": "",
+   "keys": [
+    "uR"
+   ],
+   "values": [
+    0.05
+   ],
+   "tab": "ult",
+   "tabName": "궁극기",
+   "branch": "ult2",
+   "branchName": "회전",
+   "slot": "s2",
+   "group": ""
+  },
+  {
+   "id": "ult2_s3",
+   "name": "회전 피해",
+   "fx": "랭크당 +5%",
+   "kind": "small",
+   "max": 5,
+   "cost": 3,
+   "tag": "",
+   "keys": [
+    "uMul"
+   ],
+   "values": [
+    0.05
+   ],
+   "tab": "ult",
+   "tabName": "궁극기",
+   "branch": "ult2",
+   "branchName": "회전",
+   "slot": "s3",
+   "group": ""
+  },
+  {
+   "id": "ult3_entry",
+   "name": "원소 낙하",
+   "fx": "착지가 범위 안 모든 적에게 장착한 원소 상태 +2",
+   "kind": "entry",
+   "max": 1,
+   "cost": 6,
+   "tag": "",
+   "keys": [
+    "landStatus"
+   ],
+   "values": [
+    2
+   ],
+   "tab": "ult",
+   "tabName": "궁극기",
+   "branch": "ult3",
+   "branchName": "원소 폭풍",
+   "slot": "entry",
+   "group": ""
+  },
+  {
+   "id": "ult3_l",
+   "name": "폭풍 반응",
+   "fx": "궁극기 중 반응 랭크당 피해 +8%",
+   "kind": "small",
+   "max": 5,
+   "cost": 3,
+   "tag": "",
+   "keys": [
+    "uReact"
+   ],
+   "values": [
+    0.08
+   ],
+   "tab": "ult",
+   "tabName": "궁극기",
+   "branch": "ult3",
+   "branchName": "원소 폭풍",
+   "slot": "l",
+   "group": ""
+  },
+  {
+   "id": "ult3_r",
+   "name": "반응 충전",
+   "fx": "궁극기 중 반응마다 랭크당 궁 쿨 -0.1초",
+   "kind": "small",
+   "max": 5,
+   "cost": 3,
+   "tag": "",
+   "keys": [
+    "uCDReact"
+   ],
+   "values": [
+    0.1
+   ],
+   "tab": "ult",
+   "tabName": "궁극기",
+   "branch": "ult3",
+   "branchName": "원소 폭풍",
+   "slot": "r",
+   "group": ""
+  },
+  {
+   "id": "ult3_s1",
+   "name": "궁극기 쿨",
+   "fx": "랭크당 -4%",
+   "kind": "small",
+   "max": 5,
+   "cost": 3,
+   "tag": "",
+   "keys": [
+    "uCD"
+   ],
+   "values": [
+    0.04
+   ],
+   "tab": "ult",
+   "tabName": "궁극기",
+   "branch": "ult3",
+   "branchName": "원소 폭풍",
+   "slot": "s1",
+   "group": ""
+  },
+  {
+   "id": "ult3_a1",
+   "name": "폭풍의 눈",
+   "fx": "궁극기 중 원소 반응이 터질 때마다 회전 +0.3초 (최대 +3초)",
+   "kind": "choice",
+   "max": 1,
+   "cost": 20,
+   "tag": "link",
+   "keys": [
+    "eyeStorm"
+   ],
+   "values": [
+    1
+   ],
+   "tab": "ult",
+   "tabName": "궁극기",
+   "branch": "ult3",
+   "branchName": "원소 폭풍",
+   "slot": "a1",
+   "group": "ult3"
+  },
+  {
+   "id": "ult3_a2",
+   "name": "두 번째 도약",
+   "fx": "궁극기 회전이 끝나면 조준한 곳으로 한 번 더 뛰어올라 내려찍음: 범위 안 적에게 80 피해, 남아 있는 원소 상태를 모두 폭발",
+   "kind": "choice",
+   "max": 1,
+   "cost": 20,
+   "tag": "link",
+   "keys": [
+    "secondLeap"
+   ],
+   "values": [
+    1
+   ],
+   "tab": "ult",
+   "tabName": "궁극기",
+   "branch": "ult3",
+   "branchName": "원소 폭풍",
+   "slot": "a2",
+   "group": "ult3"
+  },
+  {
+   "id": "ult3_s2",
+   "name": "반응 충전",
+   "fx": "랭크당 -0.1초",
+   "kind": "small",
+   "max": 5,
+   "cost": 3,
+   "tag": "",
+   "keys": [
+    "uCDReact"
+   ],
+   "values": [
+    0.1
+   ],
+   "tab": "ult",
+   "tabName": "궁극기",
+   "branch": "ult3",
+   "branchName": "원소 폭풍",
+   "slot": "s2",
+   "group": ""
+  },
+  {
+   "id": "ult3_s3",
+   "name": "궁극기 쿨",
+   "fx": "랭크당 -4%",
+   "kind": "small",
+   "max": 5,
+   "cost": 3,
+   "tag": "",
+   "keys": [
+    "uCD"
+   ],
+   "values": [
+    0.04
+   ],
+   "tab": "ult",
+   "tabName": "궁극기",
+   "branch": "ult3",
+   "branchName": "원소 폭풍",
+   "slot": "s3",
+   "group": ""
+  },
+  {
+   "id": "ult_key",
+   "name": "피의 폭풍우",
+   "fx": "궁극기 후 8초간 광란 스택 최대, 원소 반응 피해 +50%",
+   "kind": "key",
+   "max": 1,
+   "cost": 50,
+   "tag": "beh",
+   "keys": [
+    "ultStorm"
+   ],
+   "values": [
+    1
+   ],
+   "tab": "ult",
+   "tabName": "궁극기",
+   "branch": "ult_key",
+   "branchName": "핵심",
+   "slot": "key",
+   "group": ""
+  },
+  {
+   "id": "fire_1a",
+   "name": "깊은 화상",
+   "fx": "스택당 받는 피해 +3%",
+   "kind": "echoice",
+   "max": 1,
+   "cost": 4,
+   "tag": "",
+   "keys": [
+    "fDeep"
+   ],
+   "values": [
+    1
+   ],
+   "tab": "fire",
+   "tabName": "불",
+   "branch": "fire1",
+   "branchName": "1단",
+   "slot": "e",
+   "group": "fire1"
+  },
+  {
+   "id": "fire_1b",
+   "name": "불꽃 환류",
+   "fx": "화상 적 처치 시 불 스킬 쿨 -0.5초",
+   "kind": "echoice",
+   "max": 1,
+   "cost": 4,
+   "tag": "",
+   "keys": [
+    "fCdr"
+   ],
+   "values": [
+    1
+   ],
+   "tab": "fire",
+   "tabName": "불",
+   "branch": "fire1",
+   "branchName": "1단",
+   "slot": "e",
+   "group": "fire1"
+  },
+  {
+   "id": "fire_2a",
+   "name": "번지는 불",
+   "fx": "화상 적 처치 시 주변 적에게 스택 전부 이전",
+   "kind": "echoice",
+   "max": 1,
+   "cost": 6,
+   "tag": "",
+   "keys": [
+    "fSpread"
+   ],
+   "values": [
+    1
+   ],
+   "tab": "fire",
+   "tabName": "불",
+   "branch": "fire2",
+   "branchName": "2단",
+   "slot": "e",
+   "group": "fire2"
+  },
+  {
+   "id": "fire_2b",
+   "name": "불티",
+   "fx": "폭발·처치 시 불티가 흩어져 3개 맞을 때마다 스택 +1",
+   "kind": "echoice",
+   "max": 1,
+   "cost": 6,
+   "tag": "",
+   "keys": [
+    "fSpark"
+   ],
+   "values": [
+    1
+   ],
+   "tab": "fire",
+   "tabName": "불",
+   "branch": "fire2",
+   "branchName": "2단",
+   "slot": "e",
+   "group": "fire2"
+  },
+  {
+   "id": "fire_3a",
+   "name": "불바다",
+   "fx": "폭발 지점에 3초 장판, 안의 적 매 초 스택 +1",
+   "kind": "echoice",
+   "max": 1,
+   "cost": 9,
+   "tag": "",
+   "keys": [
+    "fSea"
+   ],
+   "values": [
+    1
+   ],
+   "tab": "fire",
+   "tabName": "불",
+   "branch": "fire3",
+   "branchName": "3단",
+   "slot": "e",
+   "group": "fire3"
+  },
+  {
+   "id": "fire_3b",
+   "name": "연쇄 폭발",
+   "fx": "폭발에 맞은 화상 적이 50%로 추가 폭발",
+   "kind": "echoice",
+   "max": 1,
+   "cost": 9,
+   "tag": "",
+   "keys": [
+    "fChain"
+   ],
+   "values": [
+    1
+   ],
+   "tab": "fire",
+   "tabName": "불",
+   "branch": "fire3",
+   "branchName": "3단",
+   "slot": "e",
+   "group": "fire3"
+  },
+  {
+   "id": "fire_res",
+   "name": "불의 공명",
+   "fx": "평타가 화상 4스택 이상인 적을 맞히면 바로 폭발. 화상 적을 처치하면 2초간 공격속도 +10%",
+   "kind": "res",
+   "max": 1,
+   "cost": 12,
+   "tag": "",
+   "keys": [
+    "fireRes"
+   ],
+   "values": [
+    1
+   ],
+   "tab": "fire",
+   "tabName": "불",
+   "branch": "fire_res",
+   "branchName": "공명",
+   "slot": "res",
+   "group": ""
+  },
+  {
+   "id": "water_1a",
+   "name": "흠뻑",
+   "fx": "물기둥에 맞은 적 둔화 35%",
+   "kind": "echoice",
+   "max": 1,
+   "cost": 4,
+   "tag": "",
+   "keys": [
+    "wSlow"
+   ],
+   "values": [
+    1
+   ],
+   "tab": "water",
+   "tabName": "물",
+   "branch": "water1",
+   "branchName": "1단",
+   "slot": "e",
+   "group": "water1"
+  },
+  {
+   "id": "water_1b",
+   "name": "물의 축복",
+   "fx": "물기둥이 솟을 때마다 물방울이 날아와 체력 2% 회복",
+   "kind": "echoice",
+   "max": 1,
+   "cost": 4,
+   "tag": "",
+   "keys": [
+    "wBless"
+   ],
+   "values": [
+    1
+   ],
+   "tab": "water",
+   "tabName": "물",
+   "branch": "water1",
+   "branchName": "1단",
+   "slot": "e",
+   "group": "water1"
+  },
+  {
+   "id": "water_2a",
+   "name": "물결",
+   "fx": "물기둥이 솟으면 뒤로 파도가 밀려감: 지나간 적에게 50 피해 + 물방울 1개",
+   "kind": "echoice",
+   "max": 1,
+   "cost": 6,
+   "tag": "",
+   "keys": [
+    "wSpread"
+   ],
+   "values": [
+    1
+   ],
+   "tab": "water",
+   "tabName": "물",
+   "branch": "water2",
+   "branchName": "2단",
+   "slot": "e",
+   "group": "water2"
+  },
+  {
+   "id": "water_2b",
+   "name": "응결",
+   "fx": "같은 적에게 물기둥이 두 번 솟으면 1.2초 거품 감옥",
+   "kind": "echoice",
+   "max": 1,
+   "cost": 6,
+   "tag": "",
+   "keys": [
+    "wPrison"
+   ],
+   "values": [
+    1
+   ],
+   "tab": "water",
+   "tabName": "물",
+   "branch": "water2",
+   "branchName": "2단",
+   "slot": "e",
+   "group": "water2"
+  },
+  {
+   "id": "water_3a",
+   "name": "해일",
+   "fx": "물기둥 5번마다 내 주위로 해일: 반경 6m에 80 피해 + 젖음",
+   "kind": "echoice",
+   "max": 1,
+   "cost": 9,
+   "tag": "",
+   "keys": [
+    "wWave"
+   ],
+   "values": [
+    1
+   ],
+   "tab": "water",
+   "tabName": "물",
+   "branch": "water3",
+   "branchName": "3단",
+   "slot": "e",
+   "group": "water3"
+  },
+  {
+   "id": "water_3b",
+   "name": "증기",
+   "fx": "젖은 적이 불 폭발·번개에 맞으면 증기 폭발 (반응 ×1.5)",
+   "kind": "echoice",
+   "max": 1,
+   "cost": 9,
+   "tag": "",
+   "keys": [
+    "wSteam"
+   ],
+   "values": [
+    1
+   ],
+   "tab": "water",
+   "tabName": "물",
+   "branch": "water3",
+   "branchName": "3단",
+   "slot": "e",
+   "group": "water3"
+  },
+  {
+   "id": "water_res",
+   "name": "물의 공명",
+   "fx": "젖은 적을 처치하면 물방울이 돌아와 최대 체력 4% 보호막",
+   "kind": "res",
+   "max": 1,
+   "cost": 12,
+   "tag": "",
+   "keys": [
+    "waterRes"
+   ],
+   "values": [
+    1
+   ],
+   "tab": "water",
+   "tabName": "물",
+   "branch": "water_res",
+   "branchName": "공명",
+   "slot": "res",
+   "group": ""
+  },
+  {
+   "id": "wind_1a",
+   "name": "순풍",
+   "fx": "대시하면 바람 칼날이 바로 5개까지 참",
+   "kind": "echoice",
+   "max": 1,
+   "cost": 4,
+   "tag": "",
+   "keys": [
+    "aLong"
+   ],
+   "values": [
+    1
+   ],
+   "tab": "wind",
+   "tabName": "바람",
+   "branch": "wind1",
+   "branchName": "1단",
+   "slot": "e",
+   "group": "wind1"
+  },
+  {
+   "id": "wind_1b",
+   "name": "날카로운 바람",
+   "fx": "바람 칼날이 커지고 피해 +40%",
+   "kind": "echoice",
+   "max": 1,
+   "cost": 4,
+   "tag": "",
+   "keys": [
+    "aSharp"
+   ],
+   "values": [
+    1
+   ],
+   "tab": "wind",
+   "tabName": "바람",
+   "branch": "wind1",
+   "branchName": "1단",
+   "slot": "e",
+   "group": "wind1"
+  },
+  {
+   "id": "wind_2a",
+   "name": "소용돌이",
+   "fx": "칼날 3개 이상을 한 번에 날리면 맞은 자리에 2초 회오리 (끌어당기며 계속 벰)",
+   "kind": "echoice",
+   "max": 1,
+   "cost": 6,
+   "tag": "",
+   "keys": [
+    "aPull"
+   ],
+   "values": [
+    1
+   ],
+   "tab": "wind",
+   "tabName": "바람",
+   "branch": "wind2",
+   "branchName": "2단",
+   "slot": "e",
+   "group": "wind2"
+  },
+  {
+   "id": "wind_2b",
+   "name": "뒷바람",
+   "fx": "칼날을 날리면 2초간 이동속도 +10%",
+   "kind": "echoice",
+   "max": 1,
+   "cost": 6,
+   "tag": "",
+   "keys": [
+    "aTail"
+   ],
+   "values": [
+    1
+   ],
+   "tab": "wind",
+   "tabName": "바람",
+   "branch": "wind2",
+   "branchName": "2단",
+   "slot": "e",
+   "group": "wind2"
+  },
+  {
+   "id": "wind_3a",
+   "name": "폭풍의 눈",
+   "fx": "칼날을 10개 날릴 때마다 거대 토네이도가 앞으로 휩쓸고 지나감",
+   "kind": "echoice",
+   "max": 1,
+   "cost": 9,
+   "tag": "",
+   "keys": [
+    "aTornado"
+   ],
+   "values": [
+    1
+   ],
+   "tab": "wind",
+   "tabName": "바람",
+   "branch": "wind3",
+   "branchName": "3단",
+   "slot": "e",
+   "group": "wind3"
+  },
+  {
+   "id": "wind_3b",
+   "name": "부메랑 칼날",
+   "fx": "날아간 칼날이 돌아오며 한 번 더 벰",
+   "kind": "echoice",
+   "max": 1,
+   "cost": 9,
+   "tag": "",
+   "keys": [
+    "aPierce"
+   ],
+   "values": [
+    1
+   ],
+   "tab": "wind",
+   "tabName": "바람",
+   "branch": "wind3",
+   "branchName": "3단",
+   "slot": "e",
+   "group": "wind3"
+  },
+  {
+   "id": "wind_res",
+   "name": "바람의 공명",
+   "fx": "스킬·궁극기를 쓰면 바람 칼날 5개가 사방으로 날아감",
+   "kind": "res",
+   "max": 1,
+   "cost": 12,
+   "tag": "",
+   "keys": [
+    "windRes"
+   ],
+   "values": [
+    1
+   ],
+   "tab": "wind",
+   "tabName": "바람",
+   "branch": "wind_res",
+   "branchName": "공명",
+   "slot": "res",
+   "group": ""
+  },
+  {
+   "id": "earth_1a",
+   "name": "가시 행렬",
+   "fx": "균열이 터지면 뒤쪽으로 바위 가시 5줄기가 이어 솟음 (각 40)",
+   "kind": "echoice",
+   "max": 1,
+   "cost": 4,
+   "tag": "",
+   "keys": [
+    "eVuln"
+   ],
+   "values": [
+    1
+   ],
+   "tab": "earth",
+   "tabName": "바위",
+   "branch": "earth1",
+   "branchName": "1단",
+   "slot": "e",
+   "group": "earth1"
+  },
+  {
+   "id": "earth_1b",
+   "name": "지진 지대",
+   "fx": "균열이 터진 자리에 3초간 땅이 흔들림: 1초마다 25 피해 + 균열 1",
+   "kind": "echoice",
+   "max": 1,
+   "cost": 4,
+   "tag": "",
+   "keys": [
+    "eLight"
+   ],
+   "values": [
+    1
+   ],
+   "tab": "earth",
+   "tabName": "바위",
+   "branch": "earth1",
+   "branchName": "1단",
+   "slot": "e",
+   "group": "earth1"
+  },
+  {
+   "id": "earth_2a",
+   "name": "파편 폭풍",
+   "fx": "균열이 터지면 바위 파편 6개가 다른 적에게 날아감 (각 30)",
+   "kind": "echoice",
+   "max": 1,
+   "cost": 6,
+   "tag": "",
+   "keys": [
+    "eShard"
+   ],
+   "values": [
+    1
+   ],
+   "tab": "earth",
+   "tabName": "바위",
+   "branch": "earth2",
+   "branchName": "2단",
+   "slot": "e",
+   "group": "earth2"
+  },
+  {
+   "id": "earth_2b",
+   "name": "바위 위성",
+   "fx": "균열이 터질 때마다 바위가 내 주위를 돎. 3개가 모이면 한꺼번에 발사 (각 70)",
+   "kind": "echoice",
+   "max": 1,
+   "cost": 6,
+   "tag": "",
+   "keys": [
+    "eAfter"
+   ],
+   "values": [
+    1
+   ],
+   "tab": "earth",
+   "tabName": "바위",
+   "branch": "earth2",
+   "branchName": "2단",
+   "slot": "e",
+   "group": "earth2"
+  },
+  {
+   "id": "earth_3a",
+   "name": "암석 갑옷",
+   "fx": "균열이 터지면 바위 조각이 날아와 최대 체력 5% 보호막",
+   "kind": "echoice",
+   "max": 1,
+   "cost": 9,
+   "tag": "",
+   "keys": [
+    "eArmor"
+   ],
+   "values": [
+    1
+   ],
+   "tab": "earth",
+   "tabName": "바위",
+   "branch": "earth3",
+   "branchName": "3단",
+   "slot": "e",
+   "group": "earth3"
+  },
+  {
+   "id": "earth_3b",
+   "name": "낙석",
+   "fx": "기절한 적을 처치하면 하늘에서 거대한 바위가 떨어짐: 반경 3m에 120 피해 + 1초 기절",
+   "kind": "echoice",
+   "max": 1,
+   "cost": 9,
+   "tag": "",
+   "keys": [
+    "eCollapse"
+   ],
+   "values": [
+    1
+   ],
+   "tab": "earth",
+   "tabName": "바위",
+   "branch": "earth3",
+   "branchName": "3단",
+   "slot": "e",
+   "group": "earth3"
+  },
+  {
+   "id": "earth_res",
+   "name": "대지의 공명",
+   "fx": "궁극기 착지에 바위 고리가 솟고 맞은 적의 균열이 즉시 터짐. 기절한 적이 받는 피해 +20%",
+   "kind": "res",
+   "max": 1,
+   "cost": 12,
+   "tag": "",
+   "keys": [
+    "earthRes"
+   ],
+   "values": [
+    1
+   ],
+   "tab": "earth",
+   "tabName": "바위",
+   "branch": "earth_res",
+   "branchName": "공명",
+   "slot": "res",
+   "group": ""
+  },
+  {
+   "id": "bolt_1a",
+   "name": "고전압",
+   "fx": "갈래 피해 +40%",
+   "kind": "echoice",
+   "max": 1,
+   "cost": 4,
+   "tag": "",
+   "keys": [
+    "bHigh"
+   ],
+   "values": [
+    1
+   ],
+   "tab": "bolt",
+   "tabName": "번개",
+   "branch": "bolt1",
+   "branchName": "1단",
+   "slot": "e",
+   "group": "bolt1"
+  },
+  {
+   "id": "bolt_1b",
+   "name": "짧은 회로",
+   "fx": "3번 → 2번이면 감전",
+   "kind": "echoice",
+   "max": 1,
+   "cost": 4,
+   "tag": "",
+   "keys": [
+    "bShort"
+   ],
+   "values": [
+    1
+   ],
+   "tab": "bolt",
+   "tabName": "번개",
+   "branch": "bolt1",
+   "branchName": "1단",
+   "slot": "e",
+   "group": "bolt1"
+  },
+  {
+   "id": "bolt_2a",
+   "name": "과충전",
+   "fx": "갈래가 맞힌 적에게서 1번 더 튐 (50%)",
+   "kind": "echoice",
+   "max": 1,
+   "cost": 6,
+   "tag": "",
+   "keys": [
+    "bOver"
+   ],
+   "values": [
+    1
+   ],
+   "tab": "bolt",
+   "tabName": "번개",
+   "branch": "bolt2",
+   "branchName": "2단",
+   "slot": "e",
+   "group": "bolt2"
+  },
+  {
+   "id": "bolt_2b",
+   "name": "정전기",
+   "fx": "감전시킨 적 1명당 내 공속 +3% (4초, 최대 5)",
+   "kind": "echoice",
+   "max": 1,
+   "cost": 6,
+   "tag": "",
+   "keys": [
+    "bStatic"
+   ],
+   "values": [
+    1
+   ],
+   "tab": "bolt",
+   "tabName": "번개",
+   "branch": "bolt2",
+   "branchName": "2단",
+   "slot": "e",
+   "group": "bolt2"
+  },
+  {
+   "id": "bolt_3a",
+   "name": "낙뢰",
+   "fx": "감전 5번마다 낙뢰 (주변 120)",
+   "kind": "echoice",
+   "max": 1,
+   "cost": 9,
+   "tag": "",
+   "keys": [
+    "bStrike"
+   ],
+   "values": [
+    1
+   ],
+   "tab": "bolt",
+   "tabName": "번개",
+   "branch": "bolt3",
+   "branchName": "3단",
+   "slot": "e",
+   "group": "bolt3"
+  },
+  {
+   "id": "bolt_3b",
+   "name": "방전",
+   "fx": "감전된 적 처치 시 갈래 5개",
+   "kind": "echoice",
+   "max": 1,
+   "cost": 9,
+   "tag": "",
+   "keys": [
+    "bDischarge"
+   ],
+   "values": [
+    1
+   ],
+   "tab": "bolt",
+   "tabName": "번개",
+   "branch": "bolt3",
+   "branchName": "3단",
+   "slot": "e",
+   "group": "bolt3"
+  },
+  {
+   "id": "bolt_res",
+   "name": "번개의 공명",
+   "fx": "스킬·궁극기 적중은 감전 판정이 2번 쌓임",
+   "kind": "res",
+   "max": 1,
+   "cost": 12,
+   "tag": "",
+   "keys": [
+    "boltRes"
+   ],
+   "values": [
+    1
+   ],
+   "tab": "bolt",
+   "tabName": "번개",
+   "branch": "bolt_res",
+   "branchName": "공명",
+   "slot": "res",
+   "group": ""
+  }
+ ],
+ "routes": [
+  {
+   "id": "pure",
+   "name": "순수 기사",
+   "fun": "3타 → 도끼날 → 처치 → 피 폭발 → 광란 공속 → 더 빠른 3타. 원소 없이 기사 기술만으로 도는 고리.",
+   "check": "원소 빌드 대비 무리 처리가 너무 느리지 않은지 (원소 없이도 할 만해야 함).",
+   "els": [],
+   "ids": [
+    "atk1_entry",
+    "atk1_a1",
+    "atk1_s2",
+    "atk2_entry",
+    "atk2_a2",
+    "pas2_entry",
+    "pas2_l",
+    "pas2_a2",
+    "atk_key",
+    "pas1_entry",
+    "pas1_r"
+   ],
+   "ranks": [
+    1,
+    1,
+    3,
+    1,
+    1,
+    1,
+    5,
+    1,
+    1,
+    1,
+    3
+   ]
+  },
+  {
+   "id": "firek",
+   "name": "불꽃 광전사",
+   "fun": "도끼날마다 화상 → 5스택 폭발 → 연쇄 폭발 → 처치 → 번지는 불 + 피 폭발 → 원소 갈증으로 광란. 기사와 불이 같은 '처치 연쇄'를 공유합니다.",
+   "check": "화상 폭발과 피 폭발 이펙트가 구분되는지, 방 전체가 한 번에 터지는 순간이 너무 잦지 않은지.",
+   "els": [
+    "fire"
+   ],
+   "ids": [
+    "atk1_entry",
+    "atk1_a1",
+    "atk3_entry",
+    "atk3_a2",
+    "atk3_r",
+    "pas2_entry",
+    "pas2_a2",
+    "pas3_entry",
+    "pas3_a2",
+    "fire_1a",
+    "fire_2a",
+    "fire_3b",
+    "fire_res"
+   ],
+   "ranks": [
+    1,
+    1,
+    1,
+    1,
+    3,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "id": "earthk",
+   "name": "바위 파쇄자",
+   "fun": "3타 두 번으로 균열 쌓고 → 들이받기로 터뜨려 기절·파편 → 암석 갑옷 보호막. 무겁게 치고 단단하게 버티는 기사.",
+   "check": "기절이 너무 잦아 적이 아무것도 못 하는지, 터뜨리기 타이밍 판단이 재밌는지.",
+   "els": [
+    "earth"
+   ],
+   "ids": [
+    "atk1_entry",
+    "atk1_s2",
+    "atk3_entry",
+    "atk3_a1",
+    "dash1_entry",
+    "dash1_l",
+    "dash3_entry",
+    "dash3_a1",
+    "ult3_entry",
+    "earth_1b",
+    "earth_2a",
+    "earth_3a",
+    "earth_res"
+   ],
+   "ranks": [
+    1,
+    5,
+    1,
+    1,
+    1,
+    3,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "id": "boltk",
+   "name": "번개 회전",
+   "fun": "회전 틱 감전 → 과충전 갈래 → 폭풍의 눈으로 궁 연장. 스킬과 궁 중심의 번개 기사.",
+   "check": "평타 구간에서는 감전이 드문지 (거너와 차이가 느껴지는지).",
+   "els": [
+    "bolt"
+   ],
+   "ids": [
+    "sk1_entry",
+    "sk1_a1",
+    "sk3_entry",
+    "sk3_a1",
+    "ult2_entry",
+    "ult2_a2",
+    "ult3_entry",
+    "ult3_a1",
+    "bolt_1b",
+    "bolt_2a",
+    "bolt_3a",
+    "bolt_res"
+   ],
+   "ranks": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "id": "waterk",
+   "name": "피와 물",
+   "fun": "물방울 3개 → 물기둥 → 물의 축복으로 회복, 물의 공명으로 보호막 → 피의 방패.",
+   "check": "딜보다 생존만 오르는 빌드가 지루하지 않은지.",
+   "els": [
+    "water"
+   ],
+   "ids": [
+    "pas1_entry",
+    "pas1_l",
+    "pas1_a2",
+    "pas3_entry",
+    "pas3_a1",
+    "sk3_entry",
+    "sk1_entry",
+    "water_1b",
+    "water_2a",
+    "water_3a",
+    "water_res"
+   ],
+   "ranks": [
+    1,
+    5,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "id": "windk",
+   "name": "바람 돌격 (어울림 약함)",
+   "fun": "움직이며 칼날을 모으고 → 들이받아 일제 발사 → 회오리.",
+   "check": "약한 조합도 '못 쓸 정도'는 아닌지 (공명으로 바닥은 받쳐야 함).",
+   "els": [
+    "wind"
+   ],
+   "ids": [
+    "dash1_entry",
+    "dash1_a1",
+    "dash2_entry",
+    "dash2_l",
+    "dash2_a1",
+    "dash3_entry",
+    "wind_1a",
+    "wind_2b",
+    "wind_3b",
+    "wind_res"
+   ],
+   "ranks": [
+    1,
+    1,
+    1,
+    5,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ]
+  }
+ ],
+ "cores": [
+  "화상: 적중마다 스택 (대상별 0.3초에 1). 5스택이면 폭발해 주변 3m에 60 피해.",
+  "젖음: 적중마다 물방울 1개(대상별 0.3초에 1). 3개가 차면 물기둥이 솟아 주변 2.5m에 60 피해 + 4초 젖음. 젖은 적에게 다른 원소 상태가 +1 더 쌓임.",
+  "풍압: 움직이면 바람 칼날이 몸 주위에 쌓임(0.7초마다 1, 대시 +2, 최대 5). 다음 적중 때 모두 날아가 벰(각 15).",
+  "균열: 스킬·궁극기·큰 타격(60 이상) 적중 또는 평타 3번이 균열 1. 3균열이면 바위 가시가 솟아 1초 기절 + 주변 40.",
+  "감전: 치명타 또는 같은 적을 1초 안에 3번 맞히면 근처 3명에게 갈래 (30%)."
+ ]
+}

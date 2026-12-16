@@ -92,7 +92,7 @@ namespace Assets.Members.HJH._02.Scripts.UI
         private void ShowQuestion()
         {
             string tutorialAnswer = yesStartsTutorial ? "예" : "아니요";
-            questionSub.text = $"<color=#D6B878>{tutorialAnswer}</color>를 누르면 튜토리얼을 진행합니다.";
+            questionSub.text = $"<color=#9FE0FF>{tutorialAnswer}</color>를 누르면 튜토리얼을 진행합니다.";
             ShowPage(questionPage, questionButtons, true);
         }
 
@@ -260,7 +260,7 @@ namespace Assets.Members.HJH._02.Scripts.UI
             HudUiKit.Place(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -190f), new Vector2(1000f, 80f));
             Image line = HudUiKit.NewImage("Line", questionPage.transform, HudUiKit.Load("divider"), new Color(1f, 1f, 1f, 0.5f));
             HudUiKit.Place(line.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -278f), new Vector2(560f, 14f));
-            questionSub = HudUiKit.NewText("Sub", questionPage.transform, "<color=#D6B878>예</color>를 누르면 튜토리얼을 진행합니다.", 22f,
+            questionSub = HudUiKit.NewText("Sub", questionPage.transform, "<color=#9FE0FF>예</color>를 누르면 튜토리얼을 진행합니다.", 22f,
                 HudUiKit.Label, TextAlignmentOptions.Center, 2f);
             questionSub.richText = true;
             HudUiKit.Place(questionSub.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -304f), new Vector2(1000f, 34f));

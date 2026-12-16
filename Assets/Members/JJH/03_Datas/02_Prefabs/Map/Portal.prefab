@@ -48,6 +48,7 @@ MonoBehaviour:
   icon: {fileID: 7988372363293711487}
   rotateWithTarget: 0
   height: 3
+  angleOffset: 0
 --- !u!212 &7988372363293711487
 SpriteRenderer:
   serializedVersion: 2
@@ -252,20 +253,6 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 256
   keyImage: {fileID: 8529561381979689623}
---- !u!114 &4417305926118843211
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7727376672937462991}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fddf54dc3153435bacbce11cee045a9c, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::Members.JJH._02_Scripts.Map.MapSystemBootstrap
-  mapCanvasPrefab: {fileID: 2999062416701415453, guid: 58616e60ffd6c87439e27c9f2a82c1ef, type: 3}
-  sceneTransitionCanvasPrefab: {fileID: 5668180291161233794, guid: 27f9d8101939d654198b97a04d3683e8, type: 3}
 --- !u!65 &1048969182348884622
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -287,6 +274,22 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 2.6528711, y: 1, z: 2.7180457}
   m_Center: {x: 0.01367712, y: 0, z: 0.040694952}
+--- !u!114 &4417305926118843211
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7727376672937462991}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fddf54dc3153435bacbce11cee045a9c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Members.JJH._02_Scripts.Map.MapSystemBootstrap
+  mapCanvasPrefab: {fileID: 2999062416701415453, guid: 58616e60ffd6c87439e27c9f2a82c1ef, type: 3}
+  sceneTransitionCanvasPrefab: {fileID: 7017989813388965766, guid: 532ca09479fd5e34dbe86741e62877d0, type: 3}
+  elementsStackManagerPrefab: {fileID: 3772845346760196326, guid: 4522c82e3fbda8c4aa9b108ba2041805, type: 3}
+  corruptionManagerPrefab: {fileID: 7799963525892466546, guid: 21cafb521ec8b6d45a1ee689ef59ecd7, type: 3}
 --- !u!1001 &2935593963290027243
 PrefabInstance:
   m_ObjectHideFlags: 0

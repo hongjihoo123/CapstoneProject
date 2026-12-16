@@ -63,7 +63,6 @@ namespace Assets.Members.HJH.TEST.FireElement
             EnsureVisuals();
             HitFlash.Flash(this, FireFx.Orange, 0.1f);
             FireFx.StackPop(Center);
-            Fx.PopText(Center + Vector3.up * 1.1f, Stacks + " / " + FireElementRig.Cap, FireFx.Orange, 0.75f);
 
             if (Stacks >= FireElementRig.Cap && !_pending)
                 StartCoroutine(Detonate());

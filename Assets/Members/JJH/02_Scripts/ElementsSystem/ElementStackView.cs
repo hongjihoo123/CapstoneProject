@@ -68,6 +68,7 @@ namespace Members.JJH._02_Scripts.ElementsSystem
         [SerializeField] private float clearDelay = 0.35f;
         [SerializeField] private float bounceScale = 0.25f;
         [SerializeField, Min(0.05f)] private float bounceDuration = 0.3f;
+        [SerializeField] private CanvasGroup _hudGroup;
 
         private class ListRow
         {
@@ -95,6 +96,7 @@ namespace Members.JJH._02_Scripts.ElementsSystem
         private Vector2 _bannerHome;
         private const string ListHeader = "<color=#FFD54A>[Tab]</color> <color=#FFFFFF>콤보 리스트</color>";
         private static bool _listOpen = true;
+        private bool _hudVisible = true;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetListOpen() => _listOpen = true;
@@ -203,6 +205,9 @@ namespace Members.JJH._02_Scripts.ElementsSystem
                     readyLabel.alpha = 0.45f + 0.55f * Pulse(full ? 10f : 4f);
                 }
             }
+
+            if (!_hudVisible)
+                return;
 
             Keyboard keyboard = Keyboard.current;
             if (keyboard == null)
@@ -882,6 +887,15 @@ namespace Members.JJH._02_Scripts.ElementsSystem
         private static float Pulse(float speed)
         {
             return 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * speed);
+        }
+
+        public void SetHudVisible(bool visible)
+        {
+            _hudVisible = visible;
+
+            _hudGroup.alpha = visible ? 1f : 0f;
+            _hudGroup.interactable = visible;
+            _hudGroup.blocksRaycasts = visible;
         }
     }
 }

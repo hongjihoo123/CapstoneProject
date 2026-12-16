@@ -34,6 +34,7 @@ namespace Assets.Members.HJH._02.Scripts.UI
         [SerializeField] private VolumeRow effects;
         [SerializeField] private VolumeRow ambience;
         [SerializeField] private VolumeRow music;
+        [SerializeField] private VolumeRow shake;
 
         [Header("메인 화면으로 (메인 화면 씬에서는 숨김)")]
         [SerializeField] private string menuScene = "MainMenu";
@@ -111,6 +112,7 @@ namespace Assets.Members.HJH._02.Scripts.UI
             Load(effects, SoundManager.GetBusVolume(SoundBus.Sfx));
             Load(ambience, SoundManager.GetBusVolume(SoundBus.Ambience));
             Load(music, SoundManager.GetBusVolume(SoundBus.Music));
+            Load(shake, GameSettings.ShakeStrength);
             Refresh(Application.isEditor ? "에디터에서는 화면 모드·해상도가 안 바뀝니다 (빌드에서 확인)" : string.Empty);
         }
 
@@ -196,6 +198,7 @@ namespace Assets.Members.HJH._02.Scripts.UI
             effects.slider.value = 1f;
             ambience.slider.value = 1f;
             music.slider.value = 1f;
+            shake.slider.value = 1f;
             GameSettings.SaveAndApply(_pending);
             Refresh("기본값으로 되돌렸습니다");
         }
@@ -295,6 +298,12 @@ namespace Assets.Members.HJH._02.Scripts.UI
             Show(music, value);
         }
 
+        public void SetShake(float value)
+        {
+            GameSettings.ShakeStrength = value;
+            Show(shake, value);
+        }
+
         private static void Load(VolumeRow row, float value)
         {
             row.slider.SetValueWithoutNotify(value);
@@ -336,29 +345,40 @@ namespace Assets.Members.HJH._02.Scripts.UI
             scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
             window = canvasGo;
 
-            Image dim = HudUiKit.NewImage("Dim", canvasGo.transform, null, new Color(0f, 0.01f, 0.03f, 0.75f));
+            Image dim = HudUiKit.NewImage("Dim", canvasGo.transform, null, new Color(0f, 0.01f, 0.03f, 0.82f));
             HudUiKit.Stretch(dim.rectTransform);
             dim.raycastTarget = true;
 
             var middle = new Vector2(0.5f, 0.5f);
-            Image panel = HudUiKit.NewImage("Panel", canvasGo.transform, null, new Color(0.035f, 0.055f, 0.1f, 0.97f));
-            HudUiKit.Place(panel.rectTransform, middle, Vector2.zero, new Vector2(920f, 880f));
+            Image panel = HudUiKit.NewImage("Panel", canvasGo.transform, HudUiKit.Load("Sod/plate"), Color.white, Image.Type.Sliced);
+            HudUiKit.Place(panel.rectTransform, middle, Vector2.zero, new Vector2(920f, 938f));
             Transform root = panel.transform;
+            var solid = new Color(0.04f, 0.07f, 0.13f, 1f);
+            Image upper = HudUiKit.NewImage("Fill_Upper", root, null, solid);
+            HudUiKit.Stretch(upper.rectTransform, 5f);
+            upper.rectTransform.offsetMin = new Vector2(5f, 42f);
+            Image lower = HudUiKit.NewImage("Fill_Lower", root, null, solid);
+            lower.rectTransform.anchorMin = Vector2.zero;
+            lower.rectTransform.anchorMax = new Vector2(1f, 0f);
+            lower.rectTransform.pivot = new Vector2(0.5f, 0f);
+            lower.rectTransform.offsetMin = new Vector2(5f, 5f);
+            lower.rectTransform.offsetMax = new Vector2(-42f, 45f);
 
-            Text(root, "Title", "설정", 48f, HudUiKit.Title, TextAlignmentOptions.Center, 0f, -26f, 920f, 64f);
+            Text(root, "Title", "설정", 44f, HudUiKit.Title, TextAlignmentOptions.MidlineLeft, 60f, -34f, 500f, 60f);
 
             Section(root, "화면", -108f);
             modeText = Stepper(root, "Mode", "화면 모드", -170f, StepMode);
             sizeText = Stepper(root, "Size", "해상도", -228f, StepSize);
             vsyncText = Stepper(root, "VSync", "수직동기화", -286f, StepVSync);
             fpsText = Stepper(root, "Fps", "프레임 제한", -344f, StepFps);
-            noticeText = Text(root, "Notice", string.Empty, 18f, HudUiKit.Label, TextAlignmentOptions.Center, 0f, -408f, 920f, 28f);
+            shake = Volume(root, "Shake", "화면 흔들림", -402f, SetShake);
+            noticeText = Text(root, "Notice", string.Empty, 18f, HudUiKit.Label, TextAlignmentOptions.Center, 0f, -466f, 920f, 28f);
 
-            Section(root, "소리", -456f);
-            master = Volume(root, "Master", "전체", -518f, SetMaster);
-            effects = Volume(root, "Effects", "효과음", -576f, SetEffects);
-            ambience = Volume(root, "Ambience", "환경음", -634f, SetAmbience);
-            music = Volume(root, "Music", "배경음악", -692f, SetMusic);
+            Section(root, "소리", -514f);
+            master = Volume(root, "Master", "전체", -576f, SetMaster);
+            effects = Volume(root, "Effects", "효과음", -634f, SetEffects);
+            ambience = Volume(root, "Ambience", "환경음", -692f, SetAmbience);
+            music = Volume(root, "Music", "배경음악", -750f, SetMusic);
 
             var bottom = new Vector2(0.5f, 0f);
             Button reset = Button(root, "Reset", "기본값", bottom, new Vector2(-260f, 40f), new Vector2(220f, 64f), 26f, ResetToDefaults);
@@ -420,6 +440,41 @@ namespace Assets.Members.HJH._02.Scripts.UI
 #endif
         }
 
+#if UNITY_EDITOR
+        public bool AddShakeRow()
+        {
+            const float Row = 58f;
+            var panel = (RectTransform)window.transform.Find("Panel");
+            if (panel.Find("ShakeSlider") != null)
+                return false;
+
+            float top = ((RectTransform)panel.Find("FpsLabel")).anchoredPosition.y;
+            foreach (RectTransform child in panel)
+                if (child.anchorMin == new Vector2(0f, 1f) && child.anchorMax == child.anchorMin && child.anchoredPosition.y < top)
+                    child.anchoredPosition += Vector2.down * Row;
+            panel.sizeDelta += Vector2.up * Row;
+
+            RectTransform Copy(string part)
+            {
+                var source = (RectTransform)panel.Find("Music" + part);
+                RectTransform copy = Instantiate(source, panel);
+                copy.name = "Shake" + part;
+                copy.anchoredPosition = new Vector2(source.anchoredPosition.x, top - Row);
+                return copy;
+            }
+
+            Copy("Label").GetComponent<TMP_Text>().text = "화면 흔들림";
+            var slider = Copy("Slider").GetComponent<Slider>();
+            for (int i = slider.onValueChanged.GetPersistentEventCount() - 1; i >= 0; i--)
+                UnityEditor.Events.UnityEventTools.RemovePersistentListener(slider.onValueChanged, i);
+            UnityEditor.Events.UnityEventTools.AddPersistentListener(slider.onValueChanged, SetShake);
+            var value = Copy("Value").GetComponent<TMP_Text>();
+            value.text = "100%";
+            shake = new VolumeRow { slider = slider, value = value };
+            return true;
+        }
+#endif
+
         private static Transform FindChild(Transform root, string childName)
         {
             foreach (Transform child in root.GetComponentsInChildren<Transform>(true))
@@ -449,11 +504,11 @@ namespace Assets.Members.HJH._02.Scripts.UI
             exitConfirm = dim.gameObject;
 
             var middle = new Vector2(0.5f, 0.5f);
-            Image box = HudUiKit.NewImage("Box", dim.transform, null, new Color(0.035f, 0.055f, 0.1f, 1f));
+            Image box = HudUiKit.NewImage("Box", dim.transform, HudUiKit.Load("Sod/plate"), Color.white, Image.Type.Sliced);
             HudUiKit.Place(box.rectTransform, middle, Vector2.zero, new Vector2(680f, 320f));
 
             Text(box.transform, "Question", "메인 화면으로 나갈까요?", 36f, HudUiKit.Title, TextAlignmentOptions.Center, 0f, -48f, 680f, 52f);
-            Text(box.transform, "Warning", "지금까지의 진행 상황은 저장되지 않습니다.", 24f, HudUiKit.Gold, TextAlignmentOptions.Center, 0f, -124f, 680f, 36f);
+            Text(box.transform, "Warning", "지금까지의 진행 상황은 저장되지 않습니다.", 24f, new Color(0.93f, 0.5f, 0.42f, 1f), TextAlignmentOptions.Center, 0f, -124f, 680f, 36f);
 
             var bottom = new Vector2(0.5f, 0f);
             Button(box.transform, "Leave", "나가기", bottom, new Vector2(-130f, 40f), new Vector2(220f, 64f), 28f, ConfirmExit);
@@ -478,9 +533,10 @@ namespace Assets.Members.HJH._02.Scripts.UI
 
         private static void Section(Transform root, string title, float y)
         {
-            Text(root, title, title, 30f, HudUiKit.Gold, TextAlignmentOptions.MidlineLeft, 60f, y, 300f, 40f);
-            Image line = HudUiKit.NewImage(title + "Line", root, null, new Color(0.84f, 0.72f, 0.47f, 0.35f));
-            HudUiKit.Place(line.rectTransform, new Vector2(0f, 1f), new Vector2(60f, y - 44f), new Vector2(800f, 2f));
+            TMP_Text head = Text(root, title, title, 24f, new Color(0.62f, 0.88f, 1f, 1f), TextAlignmentOptions.MidlineLeft, 60f, y, 300f, 40f);
+            head.characterSpacing = 8f;
+            Image line = HudUiKit.NewImage(title + "Line", root, null, new Color(0.37f, 0.72f, 1f, 0.4f));
+            HudUiKit.Place(line.rectTransform, new Vector2(0f, 1f), new Vector2(60f, y - 42f), new Vector2(800f, 1f));
         }
 
         private static Button Button(Transform parent, string name, string label, Vector2 anchor, Vector2 pos, Vector2 size,
@@ -494,18 +550,21 @@ namespace Assets.Members.HJH._02.Scripts.UI
         private static Button NewButton(Transform parent, string name, string label, Vector2 anchor, Vector2 pos, Vector2 size,
             Vector2 pivot, float fontSize)
         {
-            Image back = HudUiKit.NewImage(name, parent, null, new Color(0.13f, 0.2f, 0.32f, 1f));
+            Image back = HudUiKit.NewImage(name, parent, null, new Color(0.07f, 0.13f, 0.23f, 1f));
             HudUiKit.Place(back.rectTransform, anchor, pos, size, pivot);
             back.raycastTarget = true;
+            var edge = back.gameObject.AddComponent<Outline>();
+            edge.effectColor = new Color(0.37f, 0.72f, 1f, 0.55f);
+            edge.effectDistance = new Vector2(1f, -1f);
             TMP_Text text = HudUiKit.NewText("Label", back.transform, label, fontSize, HudUiKit.Title, TextAlignmentOptions.Center);
             HudUiKit.Stretch(text.rectTransform);
 
             var button = back.gameObject.AddComponent<Button>();
             button.targetGraphic = back;
             var colors = button.colors;
-            colors.highlightedColor = new Color(1.5f, 1.5f, 1.5f, 1f);
+            colors.highlightedColor = new Color(0.8f, 1.15f, 1.3f, 1f);
             colors.selectedColor = Color.white;
-            colors.pressedColor = new Color(0.75f, 0.75f, 0.75f, 1f);
+            colors.pressedColor = new Color(0.6f, 0.75f, 0.9f, 1f);
             button.colors = colors;
             var navigation = button.navigation;
             navigation.mode = Navigation.Mode.None;
@@ -534,19 +593,19 @@ namespace Assets.Members.HJH._02.Scripts.UI
             var hit = area.gameObject.AddComponent<Image>();
             hit.color = Color.clear;
 
-            Image back = HudUiKit.NewImage("Background", area, null, new Color(0.13f, 0.2f, 0.32f, 1f));
-            Band(back.rectTransform, 10f);
+            Image back = HudUiKit.NewImage("Background", area, null, new Color(0.37f, 0.72f, 1f, 0.25f));
+            Band(back.rectTransform, 4f);
 
             RectTransform fillArea = HudUiKit.NewRect("FillArea", area);
-            Band(fillArea, 10f);
-            Image fill = HudUiKit.NewImage("Fill", fillArea, null, HudUiKit.Cyan);
+            Band(fillArea, 4f);
+            Image fill = HudUiKit.NewImage("Fill", fillArea, null, new Color(0.62f, 0.88f, 1f, 1f));
             HudUiKit.Stretch(fill.rectTransform);
 
             RectTransform handleArea = HudUiKit.NewRect("HandleArea", area);
             Band(handleArea, 32f);
-            Image handle = HudUiKit.NewImage("Handle", handleArea, null, HudUiKit.Title);
+            Image handle = HudUiKit.NewImage("Handle", handleArea, null, new Color(0.88f, 0.96f, 1f, 1f));
             handle.raycastTarget = true;
-            handle.rectTransform.sizeDelta = new Vector2(16f, 0f);
+            handle.rectTransform.sizeDelta = new Vector2(8f, -8f);
 
             var slider = area.gameObject.AddComponent<Slider>();
             slider.fillRect = fill.rectTransform;

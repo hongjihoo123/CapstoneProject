@@ -15,42 +15,17 @@ namespace Members.JJH._02_Scripts.Map
         [SerializeField] private CanvasGroup fadeCanvasGroup;
         [SerializeField] private float fadeDuration = 0.5f;
 
+        public EventChannelSO MapChannel => eventChannel;
+
         private bool isTransitioning;
-
-        // 런 동안 하나만 존재 (Start 씬에서 넘어온 것 / 맵 씬을 바로 Play 해서 MapSystemBootstrap 이 만든 것)
-        public static SceneTransitionManager Instance { get; private set; }
-
-        private void OnDestroy()
-        {
-            if (Instance == this)
-                Instance = null;
-        }
 
         private void Awake()
         {
             GameObject root = transform.parent != null ? transform.parent.gameObject : gameObject;
-            if (Instance != null && Instance != this)
-            {
-                root.SetActive(false);   // OnEnable(리스너 등록) 전에 끈다
-                Destroy(root);
-                return;
-            }
-
-            Instance = this;
             DontDestroyOnLoad(root);
 
             fadeCanvasGroup.alpha = 1f;
             fadeCanvasGroup.blocksRaycasts = true;
-        }
-
-        private void OnEnable()
-        {
-            eventChannel.AddListener<ChangeSceneEvent>(OnChangeScene);
-        }
-
-        private void OnDisable()
-        {
-            eventChannel.RemoveListener<ChangeSceneEvent>(OnChangeScene);
         }
 
         private void Start()
@@ -60,12 +35,30 @@ namespace Members.JJH._02_Scripts.Map
             fadeCanvasGroup.DOFade(0f, fadeDuration).OnComplete(() => fadeCanvasGroup.blocksRaycasts = false);
         }
 
+
+        private void OnEnable()
+        {
+            eventChannel.AddListener<ChangeSceneEvent>(OnChangeScene);
+            SceneManager.sceneLoaded += HandleSceneLoaded;
+        }
+
+        private void OnDisable()
+        {
+            eventChannel.RemoveListener<ChangeSceneEvent>(OnChangeScene);
+            SceneManager.sceneLoaded -= HandleSceneLoaded;
+        }
+
         private void OnChangeScene(ChangeSceneEvent evt)
         {
             if (isTransitioning || string.IsNullOrWhiteSpace(evt.SceneName))
                 return;
 
             StartCoroutine(TransitionScene(evt.SceneName));
+        }
+
+        private void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
+        {
+            eventChannel.RaiseEvent(MapEvents.SceneLoadedEvent.Init(scene.name));
         }
 
         private IEnumerator TransitionScene(string sceneName)
