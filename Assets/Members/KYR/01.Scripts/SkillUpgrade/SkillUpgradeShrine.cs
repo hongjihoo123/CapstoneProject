@@ -21,27 +21,27 @@ namespace Members.KYR._01.Scripts.SkillUpgrade
         };
 
         [SerializeField] private SkillUpgradeTableSO table;
-        [SerializeField, Min(0), Tooltip("이 이벤트에서 강화할 수 있는 횟수. 0 = 제한 없음")]
+        [SerializeField, Min(0), Tooltip("이 이벤트에서 강화할 수 있는 횟수 0 = 제한 없음")]
         private int maxPurchases = 1;
         [SerializeField, Min(0.1f), Tooltip("트리거(SphereCollider) 반경")] private float detectRadius = 2.2f;
-        [SerializeField, Tooltip("None이면 입력 설정의 Interact(길게 누르기)를 쓰고, 키를 고르면 그 키를 한 번 누르면 열린다")]
+        [SerializeField, Tooltip("None이면 입력 설정의 Interact 사용")]
         private Key interactKey = Key.None;
 
         [Header("UI")]
-        [SerializeField, Tooltip("SkillUpgradePanel 프리팹. 처음 열 때 한 번 생성한다")]
+        [SerializeField, Tooltip("SkillUpgradePanel")]
         private SkillUpgradePanel panelPrefab;
 
         [Header("상호작용 안내")]
-        [SerializeField, Tooltip("범위 안에 있을 때 켜지는 안내 루트 (카메라를 바라본다)")]
+        [SerializeField, Tooltip("범위 안에 있을 때 켜지는 안내 루트")]
         private GameObject prompt;
-        [SerializeField, Tooltip("안내 이미지. Sprite를 넣으면 이미지가 보이고 글자는 숨긴다")]
+        [SerializeField, Tooltip("안내 이미지. Sprite를 ")]
         private SpriteRenderer promptIcon;
         [SerializeField, Tooltip("이미지가 없을 때 보이는 글자")]
         private TMP_Text promptLabel;
-        [SerializeField, Tooltip("켜면 글자를 입력 설정의 키 이름으로 바꾼다 (예: Hold E | Hold Y)")]
+        [SerializeField, Tooltip("켜면 글자를 입력 설정의 키 이름으로 바꾼다")]
         private bool useBindingLabel;
 
-        [Header("사운드 (비워 두면 소리 없음)")]
+        [Header("사운드")]
         [field: SerializeField] public SoundCue OpenSound { get; private set; } = new() { bus = SoundBus.Ui, space = SoundSpace.Flat2D };
         [field: SerializeField] public SoundCue CloseSound { get; private set; } = new() { bus = SoundBus.Ui, space = SoundSpace.Flat2D };
         [field: SerializeField] public SoundCue UpgradeSound { get; private set; } = new() { bus = SoundBus.Ui, space = SoundSpace.Flat2D };

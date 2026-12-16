@@ -15,10 +15,10 @@ namespace Members.KYR._01.Scripts.SkillUpgrade
             [Min(0), Tooltip("이 레벨로 올리는 데 드는 런 골드")]
             public int cost = 50;
 
-            [Tooltip("이 레벨에서 추가로 붙는 고정 데미지. 타격 1회(틱 1회)마다 더해진다")]
+            [Tooltip("이 레벨에서 추가로 붙는 고정 데미지. 타격 1회")]
             public float flatDamage;
 
-            [Tooltip("이 레벨에서 추가로 붙는 배율. 0.1 = +10%. 고정 데미지를 더한 뒤 곱한다")]
+            [Tooltip("이 레벨에서 추가로 붙는 배율. 0.1 = +10%")]
             public float percentDamage;
         }
 

@@ -6,8 +6,6 @@ using UnityEngine.UI;
 
 namespace Members.KYR._01.Scripts.SkillUpgrade.UI
 {
-    // 스킬 강화 화면. 프리팹(SkillUpgradePanel)의 루트 Canvas에 붙는다.
-    // 무엇을 보여 줄지는 SkillUpgradeShrine이 정하고, 이 컴포넌트는 그리기만 한다.
     public class SkillUpgradePanel : MonoBehaviour
     {
         [SerializeField] private GameObject root;
@@ -57,7 +55,6 @@ namespace Members.KYR._01.Scripts.SkillUpgrade.UI
             }
         }
 
-        // 줄은 재사용한다: 모자라면 만들고, 남으면 숨긴다.
         public void SetRows(IReadOnlyList<SkillUpgradeRowData> rows, Action<int> onClick)
         {
             int count = rows != null ? rows.Count : 0;
