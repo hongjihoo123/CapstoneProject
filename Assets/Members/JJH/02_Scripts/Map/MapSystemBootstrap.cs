@@ -1,3 +1,6 @@
+using Members.JJH._02_Scripts.ElementsSystem;
+using Members.JJH._02_Scripts.ElementsSystem.CorruptionSystem;
+using Members.JJH._02_Scripts.Systems.EventChannelSystem.Events;
 using UnityEngine;
 
 namespace Members.JJH._02_Scripts.Map
@@ -9,14 +12,34 @@ namespace Members.JJH._02_Scripts.Map
     {
         [SerializeField] private GameObject mapCanvasPrefab;
         [SerializeField] private GameObject sceneTransitionCanvasPrefab;
+        [SerializeField] private GameObject elementsStackManagerPrefab;
+        [SerializeField] private GameObject corruptionManagerPrefab;
 
         private void Start()
         {
-            if (MapUI.Instance == null && mapCanvasPrefab != null)
-                Instantiate(mapCanvasPrefab).name = mapCanvasPrefab.name;
+            MapUI mapPrefabUI =
+                mapCanvasPrefab.GetComponentInChildren<MapUI>(true);
 
-            if (SceneTransitionManager.Instance == null && sceneTransitionCanvasPrefab != null)
-                Instantiate(sceneTransitionCanvasPrefab).name = sceneTransitionCanvasPrefab.name;
+            if (!mapPrefabUI.MapChannel.HasListener<ToggleMapEvent>())
+                Instantiate(mapCanvasPrefab);
+
+            SceneTransitionManager transitionPrefabManager =
+                sceneTransitionCanvasPrefab.GetComponentInChildren<SceneTransitionManager>(true);
+
+            if (!transitionPrefabManager.MapChannel.HasListener<ChangeSceneEvent>())
+                Instantiate(sceneTransitionCanvasPrefab);
+
+            ElementStackManager elementsPrefabManager =
+                elementsStackManagerPrefab.GetComponentInChildren<ElementStackManager>(true);
+
+            if (!elementsPrefabManager.ElementsChannel.HasListener<UseSkillEvent>())
+                Instantiate(elementsStackManagerPrefab);
+
+            CorruptionGaugeManager corruptionPrefabManager =
+                corruptionManagerPrefab.GetComponentInChildren<CorruptionGaugeManager>(true);
+
+            if (!corruptionPrefabManager.ElementsChannel.HasListener<CorruptionManagerPresenceEvent>())
+                Instantiate(corruptionManagerPrefab);
         }
     }
 }

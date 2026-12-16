@@ -12,6 +12,7 @@ using Members.KYR._01_Scripts.FSM.Weapon;
 using Members.KYR._01.Scripts.Combat;
 using Members.KYR._01.Scripts.FSM.Control;
 using Members.KYR._01.Scripts.Modules;
+using Members.KYR._01.Scripts.Relic;
 using Members.KYR._01.Scripts.Stats;
 using RobotWeapons;
 using Unity.Cinemachine;
@@ -73,6 +74,7 @@ namespace Members.KYR._01.Scripts.Player
         public WeaponStateModule WeaponFsm { get; private set; }
         public SkillStateModule SkillFsm { get; private set; }
         public StatusEffectModule StatusEffects { get; private set; }
+        public RelicInventory Relics { get; private set; }
         public EffectBuffRunner EffectBuffs { get; private set; }
 
         public Transform AimOrigin => aimOrigin != null ? aimOrigin : transform;
@@ -94,6 +96,7 @@ namespace Members.KYR._01.Scripts.Player
             WeaponFsm = GetModule<WeaponStateModule>();
             SkillFsm = GetModule<SkillStateModule>();
             StatusEffects = GetModule<StatusEffectModule>();
+            Relics = GetModule<RelicInventory>();
 
             Debug.Assert(playerInput != null, $"{name}에는 PlayerInputSO가 필요합니다.");
             Debug.Assert(Mover != null, $"{name}에는 PlayerMover 모듈이 필요합니다.");
@@ -167,6 +170,7 @@ namespace Members.KYR._01.Scripts.Player
             else
                 Input.Clear();
             Stats.Tick(dt);
+            Relics?.Tick(dt);
             Health.Tick(dt);
             ControlFsm.Tick(dt);
 

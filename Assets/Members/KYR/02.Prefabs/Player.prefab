@@ -29,6 +29,8 @@ GameObject:
   - component: {fileID: 2989703843617556138}
   - component: {fileID: 8732621403878909024}
   - component: {fileID: 390142273731347141}
+  - component: {fileID: 8547665364343492993}
+  - component: {fileID: 4183920571837465201}
   m_Layer: 8
   m_Name: Player
   m_TagString: Untagged
@@ -513,6 +515,35 @@ MonoBehaviour:
   stepStrength: 0.12
   stepSpacing: 0.7
   submergeTolerance: 0.05
+--- !u!114 &8547665364343492993
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 371332166745463317}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6945fa7c390bafa4382e4b8c983cb3a5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Members.KYR._01.Scripts.Relic.RelicInventory
+  debugRelics: []
+  dropPrefab: {fileID: 4324092736380641915, guid: e214f02b0b35485f8a28aa1734256564, type: 3}
+  dropDistance: 1.5
+--- !u!114 &4183920571837465201
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 371332166745463317}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 552eb7ecccb44cd5a40e868f1250746a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Members.KYR._01.Scripts.Interaction.PlayerInteractor
+  interactKey: 20
+  skillRadius: 2
 --- !u!1 &1381778803039548042
 GameObject:
   m_ObjectHideFlags: 0

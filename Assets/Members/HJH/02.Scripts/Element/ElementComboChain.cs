@@ -35,10 +35,7 @@ namespace Assets.Members.HJH._02.Scripts.Element
             }
         }
 
-        [SerializeField] private SkillStateModule skills;
         [SerializeField] private EventChannelSO elementsChannel;
-        [SerializeField, Tooltip("Combo table source (its combos list).")]
-        private ElementBuffController buffController;
         [SerializeField, Min(1), Tooltip("Inputs kept for matching and display. At least the longest combo.")]
         private int maxInputs = 4;
         [SerializeField, Min(0.1f), Tooltip("Seconds allowed between casts before the chain breaks.")]
@@ -65,7 +62,6 @@ namespace Assets.Members.HJH._02.Scripts.Element
         public int ChainCount { get; private set; }
         public float ChainWindow => chainWindow;
         public float Remaining => _remaining;
-        public SkillStateModule Skills => skills;
 
         public bool IsNextElement(ElementType element)
         {
@@ -81,10 +77,15 @@ namespace Assets.Members.HJH._02.Scripts.Element
             return false;
         }
 
+
         public bool TryGetEffectRemaining(string comboName, out float seconds)
         {
-            seconds = 0f;
-            return buffController != null && buffController.TryGetRemaining(comboName, out seconds);
+            var request =
+                ElementEvents.ElementBuffRemainingRequestedEvent.Init(comboName);
+
+            elementsChannel.RaiseEvent(request);
+            seconds = request.Seconds;
+            return request.Found;
         }
 
         public bool TryGetNext(out ElementType next, out ElementComboBook.Recipe route, out int progress)
@@ -106,39 +107,42 @@ namespace Assets.Members.HJH._02.Scripts.Element
                 chainWindow = stackManager.TriggerDelay;
 
             _baseInputs = maxInputs;
-            RebuildBook();
-            Debug.Assert(skills != null, $"{name}: ElementComboChain needs the player's SkillStateModule.");
-            Debug.Assert(elementsChannel != null, $"{name}: ElementComboChain needs the System event channel.");
+
+            Debug.Assert(elementsChannel != null,
+                $"{name}: ElementComboChain needs the System event channel.");
+
+            if (elementsChannel != null)
+                RebuildBook();
         }
 
         private void Start()
         {
-            EnsureStarter();
+            RebuildBook();
             RefreshStackViews();
         }
 
         private void OnEnable()
         {
             ComboLoadout.Changed += HandleLoadoutChanged;
-            if (skills == null)
-                return;
-            skills.SkillUsed += HandleSkillUsed;
-            skills.LoadoutChanged += EnsureStarter;
+            elementsChannel.AddListener<UseSkillEvent>(HandleUseSkill);
+            elementsChannel.AddListener<SkillLoadoutChangedEvent>(HandleSkillLoadoutChanged);
         }
 
         private void OnDisable()
         {
             ComboLoadout.Changed -= HandleLoadoutChanged;
-            if (skills == null)
-                return;
-            skills.SkillUsed -= HandleSkillUsed;
-            skills.LoadoutChanged -= EnsureStarter;
+            elementsChannel.RemoveListener<UseSkillEvent>(HandleUseSkill);
+            elementsChannel.RemoveListener<SkillLoadoutChangedEvent>(HandleSkillLoadoutChanged);
         }
 
-        private void EnsureStarter()
+        private void HandleUseSkill(UseSkillEvent evt)
         {
-            if (skills != null)
-                ComboLoadout.EnsureStarterFor(skills.GetSkill(SkillSlotId.Weapon), skills.GetSkill(SkillSlotId.Ultimate));
+            AddInput(new ComboInput(evt.Type, evt.Slot));
+        }
+
+        private void HandleSkillLoadoutChanged(SkillLoadoutChangedEvent evt)
+        {
+            ComboLoadout.EnsureStarterFor(evt.Weapon, evt.Ultimate);
         }
 
         private void HandleLoadoutChanged()
@@ -152,8 +156,10 @@ namespace Assets.Members.HJH._02.Scripts.Element
 
         private void RebuildBook()
         {
-            ComboLoadout.ApplyTo(buffController);
-            Book = ElementComboBook.From(buffController);
+            List<ElementBuffController.ElementCombo> combos = ComboLoadout.BuildCombos();
+            elementsChannel.RaiseEvent(ElementEvents.ElementCombosChangedEvent.Init(combos));
+
+            Book = ElementComboBook.From(combos);
             maxInputs = Mathf.Max(_baseInputs, Book.LongestLength);
         }
 
@@ -171,12 +177,6 @@ namespace Assets.Members.HJH._02.Scripts.Element
             _remaining -= Time.deltaTime;
             if (_remaining <= 0f)
                 Break();
-        }
-
-        private void HandleSkillUsed(SkillUsedInfo info)
-        {
-            if (info.Data != null && info.Data.TryGetElement(out ElementType element))
-                AddInput(new ComboInput(element, info.Slot));
         }
 
         private void AddInput(ComboInput input)

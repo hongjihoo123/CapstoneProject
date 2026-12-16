@@ -1,4 +1,5 @@
-﻿using Members.JJH._02_Scripts.ElementsSystem;
+﻿using Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module;
+using Members.JJH._02_Scripts.ElementsSystem;
 using System.Collections.Generic;
 
 namespace Members.JJH._02_Scripts.Systems.EventChannelSystem.Events
@@ -6,10 +7,17 @@ namespace Members.JJH._02_Scripts.Systems.EventChannelSystem.Events
     public static class ElementEvents
     {
         public static readonly UseSkillEvent UseSkillEvent = new();
+
         public static readonly ElementStackChangedEvent ElementStackChangedEvent = new();
         public static readonly ElementBuffTriggeredEvent ElementBuffTriggeredEvent = new();
         public static readonly ElementComboNextEvent ElementComboNextEvent = new();
         public static readonly ElementComboCompleteEvent ElementComboCompleteEvent = new();
+        public static readonly CorruptionManagerPresenceEvent CorruptionManagerPresenceEvent = new();
+
+        public static readonly ElementCombosChangedEvent ElementCombosChangedEvent = new();
+        public static readonly ElementBuffRemainingRequestedEvent ElementBuffRemainingRequestedEvent = new();
+
+        public static readonly SkillLoadoutChangedEvent SkillLoadoutChangedEvent = new();
     }
 
     /// <summary>
@@ -17,10 +25,12 @@ namespace Members.JJH._02_Scripts.Systems.EventChannelSystem.Events
     /// </summary>
     public class UseSkillEvent : GameEvent
     {
-        public ElementType Type;
+        public ElementType Type { get; private set; }
+        public SkillSlotId Slot { get; private set; }
 
-        public UseSkillEvent Init(ElementType type)
+        public UseSkillEvent Init(SkillSlotId slot, ElementType type)
         {
+            Slot = slot;
             Type = type;
             return this;
         }
@@ -78,7 +88,6 @@ namespace Members.JJH._02_Scripts.Systems.EventChannelSystem.Events
         }
     }
 
-
     public class ElementComboCompleteEvent : GameEvent
     {
         public string ComboName { get; private set; }
@@ -91,4 +100,48 @@ namespace Members.JJH._02_Scripts.Systems.EventChannelSystem.Events
             return this;
         }
     }
+
+    public class ElementCombosChangedEvent : GameEvent
+    {
+        public List<ElementBuffController.ElementCombo> Combos { get; private set; }
+
+        public ElementCombosChangedEvent Init(List<ElementBuffController.ElementCombo> combos)
+        {
+            Combos = combos;
+            return this;
+        }
+    }
+
+    public class ElementBuffRemainingRequestedEvent : GameEvent
+    {
+        public string ComboName { get; private set; }
+        public bool Found { get; set; }
+        public float Seconds { get; set; }
+
+        public ElementBuffRemainingRequestedEvent Init(string comboName)
+        {
+            ComboName = comboName;
+            Found = false;
+            Seconds = 0f;
+            return this;
+        }
+    }
+
+    public class SkillLoadoutChangedEvent : GameEvent
+    {
+        public SkillData Weapon { get; private set; }
+        public SkillData Ultimate { get; private set; }
+
+        public SkillLoadoutChangedEvent Init(SkillData weapon, SkillData ultimate)
+        {
+            Weapon = weapon;
+            Ultimate = ultimate;
+            return this;
+        }
+    }
+
+    /// <summary>
+    /// CorruptionGaugeManager의 존재 여부를 EventChannelSO에서 확인하기 위한 전용 리스너 이벤트.
+    /// </summary>
+    public class CorruptionManagerPresenceEvent : GameEvent { }
 }
