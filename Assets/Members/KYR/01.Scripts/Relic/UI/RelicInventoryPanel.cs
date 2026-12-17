@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Text;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -21,8 +20,7 @@ namespace Members.KYR._01.Scripts.Relic.UI
         [SerializeField] private Button discardButton;
 
         [Header("Tags")]
-        [SerializeField] private TMP_Text tagSummary;
-        [SerializeField, TextArea] private string emptyTags = "활성화된 태그 없음";
+        [SerializeField] private List<RelicTagWidget> tagWidgets = new();
 
         [Header("Swap")]
         [SerializeField] private GameObject swapBar;
@@ -30,7 +28,7 @@ namespace Members.KYR._01.Scripts.Relic.UI
         [SerializeField] private Button confirmButton;
         [SerializeField] private Button cancelButton;
 
-        private readonly StringBuilder _builder = new();
+        private readonly List<RelicTagSo> _tags = new();
         private RelicInventory _inventory;
         private RelicPickup _swapPickup;
         private bool _swapping;
@@ -273,23 +271,35 @@ namespace Members.KYR._01.Scripts.Relic.UI
 
         private void ShowTags()
         {
-            if (tagSummary == null)
-                return;
-
-            _builder.Clear();
-            foreach (KeyValuePair<RelicTagSo, int> pair in _inventory.TagCounts)
+            _tags.Clear();
+            foreach (RelicTagSo tag in _inventory.TagCounts.Keys)
             {
-                string line = RelicText.TagLine(pair.Key, _inventory.GetStacks(pair.Key));
-                if (string.IsNullOrEmpty(line))
-                    continue;
-
-                if (_builder.Length > 0)
-                    _builder.Append('\n');
-                _builder.Append(line);
+                if (tag != null)
+                    _tags.Add(tag);
             }
 
-            tagSummary.text = _builder.Length > 0 ? _builder.ToString() : emptyTags;
+            _tags.Sort((a, b) =>
+            {
+                int active = IsActive(b).CompareTo(IsActive(a));
+                return active != 0 ? active : CountOf(b).CompareTo(CountOf(a));
+            });
+
+            for (int i = 0; i < tagWidgets.Count; i++)
+            {
+                if (tagWidgets[i] == null)
+                    continue;
+
+                if (i < _tags.Count)
+                    tagWidgets[i].Show(_tags[i], CountOf(_tags[i]), IsActive(_tags[i]));
+                else
+                    tagWidgets[i].Hide();
+            }
         }
+
+        private bool IsActive(RelicTagSo tag) => _inventory.GetActiveTier(tag) != null;
+
+        private int CountOf(RelicTagSo tag) =>
+            _inventory.TagCounts.TryGetValue(tag, out int count) ? count : 0;
 
         private void ShowSwap(RelicSo selected)
         {
@@ -303,8 +313,8 @@ namespace Members.KYR._01.Scripts.Relic.UI
             {
                 string incoming = _swapPickup != null ? RelicText.Name(_swapPickup.Relic) : string.Empty;
                 swapTitle.text = selected != null
-                    ? $"{RelicText.Name(selected)} 을(를) 버리고 {incoming} 획득"
-                    : $"칸이 가득 찼습니다. 버릴 유물을 고르세요\n새 유물: {incoming}";
+                    ? $"{RelicText.Name(selected)}  버리고 {incoming} 획득"
+                    : $"칸이 가득 찼습니다 버릴 유물을 고르세요\n새 유물: {incoming}";
             }
 
             if (confirmButton != null)
