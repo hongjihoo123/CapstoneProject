@@ -27,6 +27,20 @@ namespace Members.KYR._01.Scripts.Relic
         public Color Color => color;
         public IReadOnlyList<Tier> Tiers => tiers;
 
+        public int TopTierStacks
+        {
+            get
+            {
+                int top = 0;
+                foreach (Tier tier in tiers)
+                {
+                    if (tier != null && tier.stacks > top)
+                        top = tier.stacks;
+                }
+                return top;
+            }
+        }
+
         public Tier GetTier(int stacks)
         {
             stacks = Mathf.Min(stacks, MaxStacks);
