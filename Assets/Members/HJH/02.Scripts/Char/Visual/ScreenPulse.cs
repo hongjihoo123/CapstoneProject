@@ -17,6 +17,7 @@ namespace Assets.Members.HJH._02.Scripts.Char.Visual
         public static void Play(Color tint, float strength, float duration = 0.28f)
         {
             ScreenPulse p = Instance;
+            strength *= Settings.GameSettings.FlashScale;
             if (strength <= p.Current)
                 return;
 
@@ -27,6 +28,9 @@ namespace Assets.Members.HJH._02.Scripts.Char.Visual
 
         public static void ImpactFrame(float duration = 0.07f)
         {
+            if (Settings.GameSettings.SoftFx)
+                return;
+
             ScreenPulse p = Instance;
             p._impactUntil = Time.unscaledTime + duration;
             p._impactVolume.weight = 1f;
@@ -170,7 +174,7 @@ namespace Assets.Members.HJH._02.Scripts.Char.Visual
             if (_impactVolume != null && _impactVolume.weight > 0f && Time.unscaledTime >= _impactUntil)
                 _impactVolume.weight = 0f;
             if (_killVolume != null)
-                _killVolume.weight = KillWeight;
+                _killVolume.weight = KillWeight * Settings.GameSettings.FlashScale;
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]

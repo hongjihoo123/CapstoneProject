@@ -21,8 +21,8 @@ namespace Assets.Members.HJH._02.Scripts.Char.Visual
             flash.transform.position = position;
             flash._light.color = color;
             flash._light.range = range;
-            flash._peak = intensity;
-            flash._light.intensity = intensity;
+            flash._peak = intensity * Settings.GameSettings.FlashScale;
+            flash._light.intensity = flash._peak;
             flash._start = Time.unscaledTime;
             flash._duration = Mathf.Max(0.05f, duration);
             flash._light.enabled = true;

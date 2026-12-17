@@ -25,8 +25,10 @@ namespace Assets.Members.HJH._02.Scripts.Settings
         private const string VSyncKey = "Screen.VSync";
         private const string FpsKey = "Screen.FpsCap";
         private const string ShakeKey = "Screen.Shake";
+        private const string SoftFxKey = "Screen.SoftFx";
 
         private static float? _shake;
+        private static bool? _softFx;
 
         public static float ShakeStrength
         {
@@ -37,6 +39,21 @@ namespace Assets.Members.HJH._02.Scripts.Settings
                 PlayerPrefs.SetFloat(ShakeKey, _shake.Value);
             }
         }
+
+        public static bool SoftFx
+        {
+            get => _softFx ??= PlayerPrefs.GetInt(SoftFxKey, 0) != 0;
+            set
+            {
+                _softFx = value;
+                PlayerPrefs.SetInt(SoftFxKey, value ? 1 : 0);
+                PlayerPrefs.Save();
+            }
+        }
+
+        public static float FlashScale => SoftFx ? 0.4f : 1f;
+
+        public static Color ParticleScale => SoftFx ? new Color(0.75f, 0.75f, 0.75f, 0.65f) : Color.white;
 
         public static readonly Vector2Int DefaultSize = new(1920, 1080);
 

@@ -38,6 +38,7 @@ namespace Assets.Members.HJH._02.Scripts.Char.Visual
         [SerializeField, Tooltip("쏘고 나서 이 시간 동안은 견착 자세 유지")] private float shootHold = 0.8f;
         [SerializeField] private float fade = 0.08f;
         [SerializeField] private float comboFade = 0.18f;
+        [SerializeField] private float swingReleaseFade = 0.2f;
         [SerializeField, Tooltip("이 속도보다 빠르게 움직이면 Run")] private float runSpeed = 0.2f;
         [SerializeField, Tooltip("이동 방향(MoveX/MoveY) 바뀔 때 부드럽게 따라가는 시간")] private float moveDirDamp = 0.1f;
 
@@ -255,7 +256,7 @@ namespace Assets.Members.HJH._02.Scripts.Char.Visual
             return _upper.OneShot && _upper.Playing != Hit && !Finished(animator, _upper.Layer);
         }
 
-        private const float SwingReleaseTime = 0.55f;
+        private const float SwingReleaseTime = 0.85f;
 
         private bool PastHit(Animator animator, int layer)
         {
@@ -434,20 +435,26 @@ namespace Assets.Members.HJH._02.Scripts.Char.Visual
             if (!animator.HasState(track.Layer, state))
                 state = Idle;
 
-            float offset = track == _base || oneShot ? 0f : BaseTimeIn(animator, state);
+            float offset = 0f;
+            if (track == _upper && !oneShot)
+                offset = TimeIn(animator, 0, state);
+            else if (track == _base && !oneShot && IsSwing(state) && _upper.Layer >= 0)
+                offset = TimeIn(animator, _upper.Layer, state);
             if (oneShot && _startAt.TryGetValue(state, out float startAt))
                 offset = startAt;
-            float blend = IsSwing(track.Playing) && IsSwing(state) ? comboFade : fade;
+            float blend = fade;
+            if (IsSwing(track.Playing))
+                blend = IsSwing(state) ? comboFade : track == _upper && !oneShot ? swingReleaseFade : fade;
             animator.CrossFadeInFixedTime(state, blend, track.Layer, offset);
             track.Playing = state;
             track.OneShot = oneShot && state != Idle;
         }
 
-        private static float BaseTimeIn(Animator animator, int state)
+        private static float TimeIn(Animator animator, int layer, int state)
         {
-            AnimatorStateInfo info = animator.IsInTransition(0)
-                ? animator.GetNextAnimatorStateInfo(0)
-                : animator.GetCurrentAnimatorStateInfo(0);
+            AnimatorStateInfo info = animator.IsInTransition(layer)
+                ? animator.GetNextAnimatorStateInfo(layer)
+                : animator.GetCurrentAnimatorStateInfo(layer);
             if (info.shortNameHash != state)
                 return 0f;
             return Mathf.Repeat(info.normalizedTime, 1f) * info.length;
