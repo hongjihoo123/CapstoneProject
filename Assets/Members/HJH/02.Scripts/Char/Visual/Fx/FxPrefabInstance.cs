@@ -114,23 +114,23 @@ namespace Assets.Members.HJH._02.Scripts.Char.Visual
         public void SetTint(Color tint)
         {
             _tint = tint;
+            Color soft = Settings.GameSettings.ParticleScale;
 
             for (int i = 0; i < _systems.Length; i++)
             {
-                if (untinted != null && System.Array.IndexOf(untinted, _systems[i]) >= 0)
-                    continue;
+                bool keepColor = untinted != null && System.Array.IndexOf(untinted, _systems[i]) >= 0;
 
                 ParticleSystem.MainModule main = _systems[i].main;
-                main.startColor = Multiply(_baseColors[i], tint);
+                main.startColor = Multiply(_baseColors[i], keepColor ? soft : tint * soft);
             }
 
             for (int i = 0; i < _trails.Length; i++)
-                _trails[i].colorGradient = Multiply(_baseTrailGradients[i], tint);
+                _trails[i].colorGradient = Multiply(_baseTrailGradients[i], tint * soft);
 
             foreach (MeshRenderer mesh in _meshes)
             {
                 mesh.GetPropertyBlock(_block);
-                _block.SetColor(TintId, tint);
+                _block.SetColor(TintId, tint * soft);
                 mesh.SetPropertyBlock(_block);
             }
 
