@@ -59,6 +59,10 @@ namespace Assets.Members.HJH._02.Scripts.Element.Upgrade
         ChainStageCritDamage,
         ChainShock,
         MoveSpeed,
+        ProjectileCount,
+        ProjectileSpeed,
+        ProjectileSize,
+        ProjectileRange,
     }
 
     public enum SkillUpgradeScope
@@ -74,6 +78,8 @@ namespace Assets.Members.HJH._02.Scripts.Element.Upgrade
         Dash = 12,
         Shock = 13,
         Ultimate = 14,
+        Basic1 = 15,
+        Basic2 = 16,
     }
 
     public static class SkillUpgradeScopes
@@ -92,6 +98,8 @@ namespace Assets.Members.HJH._02.Scripts.Element.Upgrade
             SkillUpgradeScope.Dash => "대시",
             SkillUpgradeScope.Shock => "충격파",
             SkillUpgradeScope.Ultimate => "궁극기",
+            SkillUpgradeScope.Basic1 => "기본 스킬 1",
+            SkillUpgradeScope.Basic2 => "기본 스킬 2",
             _ => "모든 원소",
         };
 
@@ -122,6 +130,7 @@ namespace Assets.Members.HJH._02.Scripts.Element.Upgrade
                 case SkillUpgradeKind.KillGauge:
                     return plus + n + "발";
                 case SkillUpgradeKind.ShrapnelCount:
+                case SkillUpgradeKind.ProjectileCount:
                     return plus + n + "개";
                 case SkillUpgradeKind.UltCritNeed:
                     return minus + n + "회";
@@ -195,6 +204,10 @@ namespace Assets.Members.HJH._02.Scripts.Element.Upgrade
             SkillUpgradeKind.ChainStageCritDamage => "연쇄 단계당 치명 피해",
             SkillUpgradeKind.ChainShock => "치명 전이 피해 비율",
             SkillUpgradeKind.MoveSpeed => "이동속도",
+            SkillUpgradeKind.ProjectileCount => "투사체 개수",
+            SkillUpgradeKind.ProjectileSpeed => "투사체 속도",
+            SkillUpgradeKind.ProjectileSize => "투사체 크기",
+            SkillUpgradeKind.ProjectileRange => "투사체 사거리",
             _ => kind.ToString(),
         };
     }

@@ -307,6 +307,7 @@ namespace Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module
             Machine.ChangeState(state);
             _passive?.OnSkillUsed(info);
             SkillUsed?.Invoke(info);
+            SkillEvents.RaiseUsed(new SkillEventInfo(state.Data, slot, _context.Transform.position, _context.AimDirection));
             return true;
         }
 

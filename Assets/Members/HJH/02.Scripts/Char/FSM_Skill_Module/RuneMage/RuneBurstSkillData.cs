@@ -44,6 +44,8 @@ namespace Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module.RuneMage
                 float angle = (i - (count - 1) * 0.5f) * spreadAngle;
                 var settings = new SkillProjectile.Settings
                 {
+                    Skill = this,
+                    FixedDistance = true,
                     Speed = runeSpeed,
                     MaxDistance = distance,
                     Radius = runeRadius,

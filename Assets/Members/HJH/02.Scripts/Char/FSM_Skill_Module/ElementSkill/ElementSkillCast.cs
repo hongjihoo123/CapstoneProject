@@ -20,6 +20,7 @@ namespace Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module.ElementSkill
             Skill = skill;
             Context = context;
             Color = skill.FxColor;
+            Slot = SkillUpgrades.SlotOf(skill);
             _statusTime = LongestCrowdControl(skill.OnHit);
         }
 
@@ -46,6 +47,7 @@ namespace Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module.ElementSkill
         public ElementSkillBase Skill { get; }
         public ISkillContext Context { get; }
         public Color Color { get; }
+        public SkillSlotId? Slot { get; }
         public Vector3 Position => Context.Transform.position;
         public Vector3 Muzzle => SkillMuzzle.Of(Context);
 
@@ -60,8 +62,10 @@ namespace Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module.ElementSkill
         public void HitAgain(IDamageable target, Vector3 push)
         {
             HitTint.Mark(target, Color);
+            Vector3 hitPosition = PositionOf(target, Position);
             SkillEffects.Apply(Context, Skill, Skill.OnHit, target, push);
             RaiseTargetHit(target, push);
+            SkillEvents.RaiseHit(new SkillEventInfo(Skill, Slot, hitPosition, push, target));
             if (target is not Component component)
                 return;
 

@@ -91,24 +91,37 @@ namespace Assets.Members.HJH._02.Scripts.Element.Upgrade
         public static float Multiplier(SkillUpgradeKind kind, SkillData skill) =>
             Mathf.Max(0f, 1f + SlotBonus(kind, skill));
 
-        private static readonly Dictionary<SkillData, SkillUpgradeScope> SlotScopes = new();
+        private const float MinProjectileScale = 0.1f;
+
+        public static float ProjectileMultiplier(SkillUpgradeKind kind, SkillData skill) =>
+            skill != null ? Mathf.Max(MinProjectileScale, Multiplier(kind, skill)) : 1f;
+
+        public static int ProjectileCount(int baseCount, SkillData skill) =>
+            Mathf.Max(1, baseCount + Mathf.RoundToInt(Bonus(SkillUpgradeKind.ProjectileCount, skill)));
+
+        private static readonly Dictionary<SkillData, SkillSlotId> Slots = new();
 
         public static SkillUpgradeScope SlotScopeOf(SkillSlotId slot) => slot switch
         {
             SkillSlotId.Dash => SkillUpgradeScope.Dash,
             SkillSlotId.Weapon => SkillUpgradeScope.Shock,
             SkillSlotId.Ultimate => SkillUpgradeScope.Ultimate,
+            SkillSlotId.Basic1 => SkillUpgradeScope.Basic1,
+            SkillSlotId.Basic2 => SkillUpgradeScope.Basic2,
             _ => SkillUpgradeScope.All,
         };
 
         public static void BindSlot(SkillData skill, SkillSlotId slot)
         {
             if (skill != null)
-                SlotScopes[skill] = SlotScopeOf(slot);
+                Slots[skill] = slot;
         }
 
+        public static SkillSlotId? SlotOf(SkillData skill) =>
+            skill != null && Slots.TryGetValue(skill, out SkillSlotId slot) ? slot : null;
+
         public static SkillUpgradeScope SlotScopeOf(SkillData skill) =>
-            skill != null && SlotScopes.TryGetValue(skill, out SkillUpgradeScope scope) ? scope : SkillUpgradeScope.All;
+            SlotOf(skill) is SkillSlotId slot ? SlotScopeOf(slot) : SkillUpgradeScope.All;
 
         public static float Exact(SkillUpgradeKind kind, SkillUpgradeScope scope) => Board.Exact(kind, scope);
 

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module.ElementSkill;
 using Assets.Members.HJH._02.Scripts.Element.Upgrade;
 using Assets.Members.HJH._02.Scripts.Char.Visual;
 using Members.KYR._01.Scripts.Player;
@@ -392,6 +393,8 @@ namespace Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module
             if (target is Component hitTarget)
                 SkillImpacts.Raise(hitTarget.transform.position, HitImpactRadius, skill);
 
+            Vector3 hitPosition = ElementSkillCast.PositionOf(target, Transform.position);
+
             if (skill != null)
                 amount = SkillUpgradeService.ModifyDamage(skill, amount);
 
@@ -431,6 +434,9 @@ namespace Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module
                 HitSource.Pop();
                 CritSystem.CurrentSlot = prevSlot;
             }
+
+            if (skill is not ElementSkillBase)
+                SkillEvents.RaiseHit(new SkillEventInfo(skill, SkillUpgrades.SlotOf(skill), hitPosition, hitPosition - Transform.position, target));
         }
 
         public void ApplyDamageOverTime(IDamageable target, float damagePerTick, float tickInterval, float duration)

@@ -114,6 +114,7 @@ namespace Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module.Gunner
                 Vector3 flight = SkillMuzzle.Flight(_context, tip, out float lift);
                 var settings = new SkillProjectile.Settings
                 {
+                    Skill = _data,
                     VisualLift = lift,
                     Speed = _data.shellSpeed,
                     MaxDistance = _data.shellRange,
@@ -148,7 +149,9 @@ namespace Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module.Gunner
         public override void DescribePreview(ISkillContext context, ISkillPreview preview)
         {
             Vector3 start = context.Transform.position;
-            preview.Path(start, start + context.AimDirection * shellRange, shellRadius * 2f);
+            float reach = shellRange * SkillUpgrades.ProjectileMultiplier(SkillUpgradeKind.ProjectileRange, this);
+            float width = shellRadius * 2f * SkillUpgrades.ProjectileMultiplier(SkillUpgradeKind.ProjectileSize, this);
+            preview.Path(start, start + context.AimDirection * reach, width);
         }
 
         private void OnShellHit(ISkillContext context, IDamageable target, Vector3 point)
@@ -164,6 +167,7 @@ namespace Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module.Gunner
 
             var settings = new SkillProjectile.Settings
             {
+                Skill = this,
                 Speed = shrapnelSpeed,
                 MaxDistance = shrapnelRange,
                 Radius = shrapnelRadius,

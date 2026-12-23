@@ -215,24 +215,31 @@ namespace Assets.Members.HJH._02.Scripts.Element.Upgrade
             return scale;
         }
 
+        private static float CritBonus(SkillUpgradeKind kind, SkillUpgradeScope slot) =>
+            slot is SkillUpgradeScope.Basic1 or SkillUpgradeScope.Basic2
+                ? SkillUpgrades.Bonus(kind, slot)
+                : SkillUpgrades.Exact(kind, slot);
+
         private static void OnCrit(PlayerAgent player, SkillUpgradeScope slot)
         {
             float now = Time.time;
 
-            Refund(player, SkillSlotId.Ultimate, SkillUpgrades.Exact(SkillUpgradeKind.CritRefundUlt, slot));
-            Refund(player, SkillSlotId.Weapon, SkillUpgrades.Exact(SkillUpgradeKind.CritRefundSkill, slot));
-            Refund(player, SkillSlotId.Dash, SkillUpgrades.Exact(SkillUpgradeKind.CritRefundDash, slot));
+            Refund(player, SkillSlotId.Ultimate, CritBonus(SkillUpgradeKind.CritRefundUlt, slot));
+            Refund(player, SkillSlotId.Weapon, CritBonus(SkillUpgradeKind.CritRefundSkill, slot));
+            Refund(player, SkillSlotId.Dash, CritBonus(SkillUpgradeKind.CritRefundDash, slot));
             SkillSlotId? self = slot switch
             {
                 SkillUpgradeScope.Dash => SkillSlotId.Dash,
                 SkillUpgradeScope.Shock => SkillSlotId.Weapon,
                 SkillUpgradeScope.Ultimate => SkillSlotId.Ultimate,
+                SkillUpgradeScope.Basic1 => SkillSlotId.Basic1,
+                SkillUpgradeScope.Basic2 => SkillSlotId.Basic2,
                 _ => null,
             };
             if (self.HasValue)
                 Refund(player, self.Value, SkillUpgrades.Exact(SkillUpgradeKind.CritRefundSelf, slot));
 
-            float proc = SkillUpgrades.Exact(SkillUpgradeKind.CritUltProc, slot);
+            float proc = CritBonus(SkillUpgradeKind.CritUltProc, slot);
             if (proc > 0f && UnityEngine.Random.value < proc && player != null && player.SkillFsm != null)
                 player.SkillFsm.ReduceCooldown(SkillSlotId.Ultimate, 3f);
 

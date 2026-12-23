@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module.Effects;
 using Assets.Members.HJH._02.Scripts.Char.Visual;
+using Assets.Members.HJH._02.Scripts.Element.Upgrade;
 using UnityEngine;
 
 namespace Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module.ElementSkill
@@ -19,28 +20,56 @@ namespace Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module.ElementSkill
         [SerializeField, Tooltip("날아가는 이펙트. 비우면 원소 색 구슬")] private FxSlot travelFx = new();
         [SerializeField, Tooltip("켜면 밀치기가 날아가는 방향 말고 옆으로 (회오리)")] private bool pushSideways;
 
+        private const float ExtraShotAngle = 12f;
+
+        private int ShotCount => SkillUpgrades.ProjectileCount(count, this);
+        private float ShotRange => range * SkillUpgrades.ProjectileMultiplier(SkillUpgradeKind.ProjectileRange, this);
+        private float ShotRadius => radius * SkillUpgrades.ProjectileMultiplier(SkillUpgradeKind.ProjectileSize, this);
+
         protected override ISkillExecution Cast(ElementSkillCast cast)
         {
-            Vector3 aim = cast.Aim(range, out _);
+            int shots = ShotCount;
+            Vector3 aim = cast.Aim(ShotRange, out _);
             Vector3 origin = cast.Muzzle;
             cast.PlayCast(aim);
-            cast.Recoil(aim, 0.08f + 0.02f * count);
+            cast.Recoil(aim, 0.08f + 0.02f * shots);
             cast.Context.PlayShake(0.06f, 0.08f);
 
-            for (int i = 0; i < count; i++)
+            for (int i = 0; i < shots; i++)
             {
-                float offset = count > 1 ? Mathf.Lerp(-spread * 0.5f, spread * 0.5f, i / (count - 1f)) : 0f;
-                Vector3 direction = Quaternion.Euler(0f, offset, 0f) * aim;
+                Vector3 direction = Quaternion.Euler(0f, ShotAngle(i), 0f) * aim;
                 Launch(cast, origin, direction);
             }
             return null;
         }
 
+        private float ShotAngle(int index)
+        {
+            if (index < count)
+                return count > 1 ? Mathf.Lerp(-spread * 0.5f, spread * 0.5f, index / (count - 1f)) : 0f;
+
+            int extra = index - count;
+            float side = extra % 2 == 0 ? 1f : -1f;
+            float edge = count > 1 ? spread * 0.5f : 0f;
+            float step = count > 1 ? spread / (count - 1f) : ExtraShotAngle;
+            return side * (edge + step * (extra / 2 + 1));
+        }
+
+        private float PreviewSpread(int shots)
+        {
+            float widest = 0f;
+            for (int i = 0; i < shots; i++)
+                widest = Mathf.Max(widest, Mathf.Abs(ShotAngle(i)));
+            return Mathf.Min(360f, widest * 2f);
+        }
+
         private void Launch(ElementSkillCast cast, Vector3 origin, Vector3 direction)
         {
             origin = SkillMuzzle.Flight(cast.Context, origin, out float lift);
+            float hitRadius = ShotRadius;
             var settings = new SkillProjectile.Settings
             {
+                Skill = this,
                 VisualLift = lift,
                 Speed = speed,
                 MaxDistance = range,
@@ -65,7 +94,7 @@ namespace Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module.ElementSkill
                 if (explodeRadius > 0f)
                     cast.Impact(point, explodeRadius);
                 else
-                    CombatFeedback.SurfaceImpact(point, direction, Mathf.Max(0.8f, radius * 1.5f));
+                    CombatFeedback.SurfaceImpact(point, direction, Mathf.Max(0.8f, hitRadius * 1.5f));
             }
         }
 
@@ -81,12 +110,14 @@ namespace Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module.ElementSkill
         public override void DescribePreview(ISkillContext context, ISkillPreview preview)
         {
             Vector3 start = context.Transform.position;
-            Vector3 direction = SkillAim.Resolve(context, 0f, range, out _);
-            if (count > 1)
-                preview.Cone(start, direction, range, spread);
+            int shots = ShotCount;
+            float reach = ShotRange;
+            Vector3 direction = SkillAim.Resolve(context, 0f, reach, out _);
+            if (shots > 1)
+                preview.Cone(start, direction, reach, PreviewSpread(shots));
             else
-                preview.Path(start, start + direction * range, radius * 2f);
-            preview.DirectionLine(start, start + direction * range);
+                preview.Path(start, start + direction * reach, ShotRadius * 2f);
+            preview.DirectionLine(start, start + direction * reach);
         }
 
         protected override void DescribeShape(List<SkillStat> stats)

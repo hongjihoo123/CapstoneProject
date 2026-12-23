@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Assets.Members.HJH._02.Scripts.Char.Visual;
+using Assets.Members.HJH._02.Scripts.Element.Upgrade;
 using RobotWeapons;
 using UnityEngine;
 
@@ -10,6 +11,8 @@ namespace Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module.Effects
     {
         public struct Settings
         {
+            public SkillData Skill;
+            public bool FixedDistance;
             public float Speed;
             public float MaxDistance;
             public float Radius;
@@ -29,6 +32,8 @@ namespace Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module.Effects
 
         private readonly ISkillContext _context;
         private readonly Settings _settings;
+        private readonly SkillSlotId? _slot;
+        private readonly float _sizeScale;
         private readonly Vector3 _direction;
         private readonly Action<IDamageable, Vector3> _onHit;
         private readonly Action<Vector3> _onFinish;
@@ -44,6 +49,13 @@ namespace Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module.Effects
             Action<IDamageable, Vector3> onHit, Action<Vector3> onFinish = null)
         {
             _context = context;
+            _slot = SkillUpgrades.SlotOf(settings.Skill);
+            _sizeScale = SkillUpgrades.ProjectileMultiplier(SkillUpgradeKind.ProjectileSize, settings.Skill);
+            settings.Speed *= SkillUpgrades.ProjectileMultiplier(SkillUpgradeKind.ProjectileSpeed, settings.Skill);
+            settings.Radius *= _sizeScale;
+            settings.VisualSize *= _sizeScale;
+            if (!settings.FixedDistance)
+                settings.MaxDistance *= SkillUpgrades.ProjectileMultiplier(SkillUpgradeKind.ProjectileRange, settings.Skill);
             _settings = settings;
             _onHit = onHit;
             _onFinish = onFinish;
@@ -64,6 +76,7 @@ namespace Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module.Effects
             {
                 _hover = GroundTrace.HoverOf(_context, _position);
                 _hoverKnown = true;
+                SkillEvents.RaiseProjectileFired(new SkillEventInfo(_settings.Skill, _slot, _position, _direction));
             }
 
             float remaining = Mathf.Min(_settings.Speed * deltaTime, _settings.MaxDistance - _travelled);
@@ -82,6 +95,7 @@ namespace Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module.Effects
 
                     Vector3 point = PointOf(target, next);
                     _onHit?.Invoke(target, point);
+                    SkillEvents.RaiseProjectileHit(new SkillEventInfo(_settings.Skill, _slot, point, _direction, target));
 
                     if (!_settings.Pierce)
                     {
@@ -112,7 +126,7 @@ namespace Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module.Effects
             {
                 using (FxLibrary.Use(_settings.Style))
                     _orb = _settings.TravelPrefab != null
-                    ? Fx.HoldPrefab(_settings.TravelPrefab, shown, Quaternion.LookRotation(_direction), 1f, _settings.TravelColor)
+                    ? Fx.HoldPrefab(_settings.TravelPrefab, shown, Quaternion.LookRotation(_direction), _sizeScale, _settings.TravelColor)
                     : Fx.Orb(shown, _settings.Color, _settings.VisualSize);
             }
             else

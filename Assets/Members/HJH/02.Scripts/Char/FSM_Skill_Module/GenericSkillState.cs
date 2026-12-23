@@ -30,6 +30,7 @@ namespace Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module
         public override void Enter()
         {
             base.Enter();
+            SkillUpgrades.BindSlot(Data, Slot);
             Host.Context.ActiveSkill = Data;
             CritSystem.OnCast((Host as SkillStateModule)?.Player, Slot);
             _execution = Data.Begin(Host.Context);
