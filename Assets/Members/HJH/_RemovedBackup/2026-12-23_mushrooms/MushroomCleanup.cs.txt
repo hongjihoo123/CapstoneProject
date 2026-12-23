@@ -1,0 +1,31 @@
+using System.Linq;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace HJH.EditorTools.Map
+{
+    public static class MushroomCleanup
+    {
+        [MenuItem("HJH/맵/1테마/버섯 지우기 (세 맵)")]
+        private static void Run()
+        {
+            if (Application.isPlaying) { Debug.LogError("[Dress] 플레이 중에는 실행할 수 없습니다."); return; }
+            foreach (var m in new[] { "_HJH_Map", "Map_Bridge_Normal", "Map_L_Normal" })
+            {
+                string path = "Assets/Members/HJH/01.Scene/" + m + ".unity";
+                var scene = SceneManager.GetSceneByPath(path);
+                bool open = scene.isLoaded;
+                if (open && scene.isDirty) { Debug.LogError("[Dress] 저장 안 된 변경이 있어 건너뜀: " + m); continue; }
+                if (!open) scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Additive);
+                var groups = scene.GetRootGameObjects().Where(g => g.name == "Mushrooms_Dressing").ToList();
+                int n = groups.Sum(g => g.GetComponentsInChildren<Renderer>(true).Length);
+                foreach (var g in groups) Object.DestroyImmediate(g);
+                if (groups.Count > 0) { EditorSceneManager.MarkSceneDirty(scene); EditorSceneManager.SaveScene(scene); }
+                Debug.Log($"[Dress] {m}: 버섯 묶음 {groups.Count}개, 렌더러 {n}개 삭제");
+                if (!open) EditorSceneManager.CloseScene(scene, true);
+            }
+        }
+    }
+}

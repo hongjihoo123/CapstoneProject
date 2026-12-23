@@ -1,0 +1,189 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace HJH.EditorTools.Map
+{
+    public static class JungleMushrooms
+    {
+        private const int N = 240;
+        private const float Cell = 0.5f, Min = -5f;
+        private static DressKit k;
+        private static float[] edge, height;
+        private static Vector2[] outward;
+        private static List<Vector2> open;
+        private static Vector2 start;
+
+        [MenuItem("HJH/맵/1테마/버섯 배치/_HJH_Map 바위 밑 버섯")] private static void Hjh() => Run("_HJH_Map", Amber, FairyRings);
+        [MenuItem("HJH/맵/1테마/버섯 배치/Bridge 강가 우산버섯")] private static void Bridge() => Run("Map_Bridge_Normal", Green, RiverLamps);
+        [MenuItem("HJH/맵/1테마/버섯 배치/L 포자 늪")] private static void L() => Run("Map_L_Normal", Lime, SporeBog);
+        [MenuItem("HJH/맵/1테마/버섯 배치/세 맵 전부")] private static void All() { Hjh(); Bridge(); L(); }
+
+        private static Vector2 V(float x, float y) => new Vector2(x, y);
+        private static readonly DressPalette Amber = new DressPalette
+        {
+            Id = "J_Hjh", LeafA = new Color(0.62f, 0.42f, 0.16f), LeafB = new Color(0.5f, 0.24f, 0.14f), GlowA = new Color(1.7f, 1.25f, 0.3f), GlowB = new Color(1.6f, 0.9f, 0.3f),
+            Stem = new Color(0.6f, 0.54f, 0.42f), Root = new Color(0.1f, 0.08f, 0.05f), Bark = new Color(0.24f, 0.17f, 0.12f)
+        };
+        private static readonly DressPalette Green = new DressPalette
+        {
+            Id = "J_Bridge", LeafA = new Color(0.17f, 0.3f, 0.22f), LeafB = new Color(0.36f, 0.34f, 0.17f), GlowA = new Color(0.4f, 1.05f, 0.45f), GlowB = new Color(0.95f, 0.85f, 0.3f),
+            Stem = new Color(0.5f, 0.56f, 0.44f), Root = new Color(0.05f, 0.09f, 0.06f), Bark = new Color(0.2f, 0.17f, 0.13f)
+        };
+        private static readonly DressPalette Lime = new DressPalette
+        {
+            Id = "J_L", LeafA = new Color(0.44f, 0.5f, 0.18f), LeafB = new Color(0.58f, 0.48f, 0.3f), GlowA = new Color(1.1f, 1.7f, 0.35f), GlowB = new Color(1.7f, 1.3f, 0.4f),
+            Stem = new Color(0.56f, 0.55f, 0.42f), Root = new Color(0.08f, 0.09f, 0.04f), Bark = new Color(0.22f, 0.18f, 0.12f)
+        };
+
+        private static void Run(string map, DressPalette pal, Action build)
+        {
+            if (Application.isPlaying) { Debug.LogError("[Dress] 플레이 중에는 실행할 수 없습니다."); return; }
+            for (int i = 0; i < SceneManager.sceneCount; i++)
+                if (SceneManager.GetSceneAt(i).isDirty) { Debug.LogError("[Dress] 열린 씬에 저장 안 된 변경이 있어 중단합니다."); return; }
+            string original = SceneManager.GetActiveScene().path;
+            if (DressKit.OpenFresh("Assets/Members/HJH/01.Scene/" + map + ".unity", out var scene) && Scan(scene, out var up, out var stops))
+            {
+                k = new DressKit(pal, null, map.GetHashCode() & 0xffff)
+                {
+                    Up = up, RouteGap = -5f,
+                    Height = p => height[Id(p)] - 0.04f,
+                    Ground = (p, r) => { int i = Id(p); return i >= 0 && edge[i] > r * 0.35f + 0.2f; },
+                    Route = p => (99f, p)
+                };
+                k.Group.name = "Mushrooms_Dressing";
+                k.Blocked.AddRange(stops);
+                build();
+                string log = k.Finish();
+                DressKit.Save(scene);
+                Debug.Log("[Dress] " + log);
+            }
+            if (!string.IsNullOrEmpty(original)) EditorSceneManager.OpenScene(original, OpenSceneMode.Single);
+        }
+
+        private static int Id(Vector2 p)
+        {
+            int x = Mathf.RoundToInt((p.x - Min) / Cell), z = Mathf.RoundToInt((p.y - Min) / Cell);
+            return x < 0 || z < 0 || x >= N || z >= N ? -1 : z * N + x;
+        }
+        private static Vector2 Pos(int i) => V(Min + i % N * Cell, Min + i / N * Cell);
+
+        private static bool Scan(Scene scene, out Vector2 up, out List<(Vector2, float)> stops)
+        {
+            up = Vector2.up; stops = new List<(Vector2, float)>();
+            var all = scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<Transform>()).ToList();
+            var terrain = all.Select(t => t.GetComponent<Terrain>()).FirstOrDefault(t => t != null);
+            var player = all.FirstOrDefault(t => t.name == "Player" && t.parent != null && t.parent.name.StartsWith("PlayerRig")) ?? all.FirstOrDefault(t => t.CompareTag("Player"));
+            if (terrain == null || player == null) { Debug.LogError($"[Dress] {scene.name}: 지형 {terrain != null}, 시작점 {player != null}"); return false; }
+            var cam = all.Select(t => t.GetComponent<Camera>()).FirstOrDefault(c => c != null && c.CompareTag("MainCamera"));
+            if (cam != null) { var f = cam.transform.forward; up = V(f.x, f.z).normalized; }
+            start = DressKit.XZ(player.position);
+            stops.Add((start, 3.5f));
+            foreach (var t in all)
+                if (t.name.StartsWith("Spawn_") || t.name.Contains("Spawner") || t.name.Contains("SpawnPoint")) stops.Add((DressKit.XZ(t.position), 1.2f));
+                else if ((t.name.Contains("Portal") && t.name != "Portals") || t.name.Contains("포탈") || t.name.Contains("Altar")) stops.Add((DressKit.XZ(t.position), 3f));
+
+            Physics.SyncTransforms();
+            var water = all.Where(t => t.name.StartsWith("Water") || t.name == "Swamp_Water").Select(t => t.GetComponent<MeshRenderer>()).Where(r => r != null && r.name != "Water_Fog").ToList();
+            height = new float[N * N]; edge = new float[N * N]; outward = new Vector2[N * N];
+            var free = new bool[N * N];
+            var hits = new Collider[16];
+            for (int i = 0; i < N * N; i++)
+            {
+                var p = Pos(i);
+                float h = terrain.SampleHeight(new Vector3(p.x, 0, p.y)) + terrain.transform.position.y;
+                height[i] = h;
+                bool ok = true;
+                int c = scene.GetPhysicsScene().OverlapCapsule(new Vector3(p.x, h + 0.7f, p.y), new Vector3(p.x, h + 1.6f, p.y), 0.3f, hits, ~0, QueryTriggerInteraction.Ignore);
+                for (int j = 0; j < c && ok; j++) if (!(hits[j] is TerrainCollider) && !hits[j].transform.IsChildOf(player.root)) ok = false;
+                free[i] = ok;
+            }
+            var seen = new bool[N * N]; var q = new Queue<int>(); open = new List<int>().Select(Pos).ToList();
+            int s0 = Id(start); if (s0 < 0) { Debug.LogError("[Dress] 시작점이 격자 밖: " + start); return false; }
+            seen[s0] = true; q.Enqueue(s0);
+            var reach = new List<int>();
+            while (q.Count > 0)
+            {
+                int i = q.Dequeue(); reach.Add(i);
+                foreach (int d in new[] { 1, -1, N, -N })
+                {
+                    int j = i + d;
+                    if (j < 0 || j >= N * N || seen[j] || !free[j] || Mathf.Abs(height[j] - height[i]) > 0.6f) continue;
+                    seen[j] = true; q.Enqueue(j);
+                }
+            }
+            bool leak = reach.Any(i => i % N < 2 || i % N > N - 3 || i / N < 2 || i / N > N - 3);
+            int wet = 0;
+            foreach (int i in reach)
+            {
+                var p = Pos(i);
+                float best = 9f;
+                for (int dz = -12; dz <= 12; dz++)
+                for (int dx = -12; dx <= 12; dx++)
+                {
+                    int x = i % N + dx, z = i / N + dz;
+                    if (x < 0 || z < 0 || x >= N || z >= N || seen[z * N + x]) continue;
+                    float d = Mathf.Sqrt(dx * dx + dz * dz) * Cell;
+                    if (d < best) { best = d; outward[i] = V(dx, dz).normalized; }
+                }
+                bool under = false;
+                foreach (var w in water)
+                {
+                    var b = w.bounds;
+                    if (p.x < b.min.x || p.x > b.max.x || p.y < b.min.z || p.y > b.max.z || b.center.y < height[i] + 0.12f) continue;
+                    under = true; break;
+                }
+                if (under) wet++;
+                edge[i] = under ? 0f : best;
+                if (!under) open.Add(p);
+            }
+            Debug.Log($"[Dress] {scene.name}: 시작 {start}, 카메라 위쪽 {up}, 걷는 면적 {reach.Count * Cell * Cell:0}m2 (물 {wet * Cell * Cell:0}), 바깥으로 샘 {leak}, 비울 곳 {stops.Count}");
+            return !leak && open.Count > 200;
+        }
+
+        private static List<Vector2> Rim(float spacing, float lo, float hi, Func<Vector2, bool> ok = null)
+        {
+            var pool = open.Where(p => edge[Id(p)] >= lo && edge[Id(p)] <= hi && (ok == null || ok(p))).ToList();
+            var list = new List<Vector2>();
+            while (pool.Count > 0)
+            {
+                var p = pool[k.Rng.Next(pool.Count)];
+                list.Add(p);
+                pool.RemoveAll(q => (q - p).sqrMagnitude < spacing * spacing);
+            }
+            return list;
+        }
+        private static bool Back(Vector2 p) => Vector2.Dot(outward[Id(p)], k.Up) > 0.35f;
+
+        private static void Foot(int count, float spacing, float hue, float smin, float smax, int each, params string[] names)
+        {
+            foreach (var p in Rim(spacing, 0.5f, 0.9f, Back).Take(count)) k.Grove(p, 0.9f, each, smin, smax, hue, 0.28f, names);
+        }
+
+        private static void FairyRings()
+        {
+            Foot(8, 10f, 0.2f, 0.35f, 0.55f, 3, "Flora_ShroomFlat", "Shroom_Ink");
+        }
+
+        private static void RiverLamps()
+        {
+            var bridge = V(54, 59);
+            foreach (var p in Rim(9f, 0.8f, 1.4f, p => Back(p) && (p - bridge).magnitude > 6f).OrderBy(p => (p - bridge).sqrMagnitude).Take(3))
+            {
+                k.Glow(k.P("Shroom_Umbrella", p, k.R(0, 360), 0.5f, false, 2f), 0.9f, new Color(0.55f, 1f, 0.5f), 4f, 1.5f);
+                k.Grove(p, 1.2f, 2, 0.35f, 0.5f, 0f, 0.35f, "Shroom_Trumpet");
+            }
+            Foot(9, 11f, 0f, 0.35f, 0.55f, 3, "Shroom_Coral", "Flora_ShroomTall");
+        }
+
+        private static void SporeBog()
+        {
+            foreach (var p in Rim(12f, 0.8f, 1.4f, Back).OrderByDescending(p => (p - start).sqrMagnitude).Take(2)) k.P("Shroom_Giant", p, k.R(0, 360), 0.5f, false, 2f);
+            Foot(7, 7f, 0.1f, 0.35f, 0.6f, 3, "Shroom_Puff", "Shroom_Puff", "Shroom_Ink");
+        }
+    }
+}
