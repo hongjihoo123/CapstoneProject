@@ -15,6 +15,7 @@ namespace Members.KYR._01.Scripts.Relic
             [Range(1, MaxStacks)] public int stacks = 2;
             [TextArea] public string description;
             public List<RelicStatBonus> bonuses = new();
+            public List<RelicEffect> effects = new();
         }
 
         [SerializeField] private string displayName;

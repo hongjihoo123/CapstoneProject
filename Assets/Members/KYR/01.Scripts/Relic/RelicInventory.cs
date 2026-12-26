@@ -6,6 +6,7 @@ using Members.KYR._01.Scripts.Modules;
 using Members.KYR._01.Scripts.Player;
 using RobotWeapons;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace Members.KYR._01.Scripts.Relic
 {
@@ -20,6 +21,7 @@ namespace Members.KYR._01.Scripts.Relic
         }
 
         [SerializeField] private List<RelicSo> debugRelics = new();
+        [SerializeField] private RelicTagSo debugTag;
         [SerializeField] private RelicPickup dropPrefab;
         [SerializeField] private float dropDistance = 1.5f;
 
@@ -28,6 +30,7 @@ namespace Members.KYR._01.Scripts.Relic
         private readonly Dictionary<RelicTagSo, int> _tagCounts = new();
         private readonly Dictionary<RelicTagSo, RelicTagSo.Tier> _activeTiers = new();
         private readonly HashSet<RelicTagSo> _tagBuffer = new();
+        private readonly Dictionary<RelicTagSo, List<RelicEffect>> _tierEffects = new();
 
         private PlayerAgent _player;
         private PlayerStatsModule _stats;
@@ -152,15 +155,7 @@ namespace Members.KYR._01.Scripts.Relic
             foreach (RelicStatBonus bonus in relic.StatBonuses)
                 bonus.ApplyTo(_stats, owned);
 
-            foreach (RelicEffect template in relic.Effects)
-            {
-                if (template == null)
-                    continue;
-
-                RelicEffect effect = Instantiate(template);
-                owned.Effects.Add(effect);
-                effect.OnEquip(_context);
-            }
+            EquipEffects(relic.Effects, owned.Effects);
 
             _owned.Add(owned);
             _relics.Add(relic);
@@ -203,6 +198,10 @@ namespace Members.KYR._01.Scripts.Relic
             foreach (RelicTagSo tag in _activeTiers.Keys)
                 _stats?.RemoveModifiers(tag);
 
+            foreach (List<RelicEffect> effects in _tierEffects.Values)
+                UnequipEffects(effects);
+            _tierEffects.Clear();
+
             _owned.Clear();
             _relics.Clear();
             _tagCounts.Clear();
@@ -212,6 +211,8 @@ namespace Members.KYR._01.Scripts.Relic
 
         public void Tick(float deltaTime)
         {
+            TickDebugKeys();
+
             for (int i = _owned.Count - 1; i >= 0; i--)
             {
                 List<RelicEffect> effects = _owned[i].Effects;
@@ -259,15 +260,33 @@ namespace Members.KYR._01.Scripts.Relic
 
         private void Unequip(Owned owned)
         {
-            foreach (RelicEffect effect in owned.Effects)
+            UnequipEffects(owned.Effects);
+            _stats?.RemoveModifiers(owned);
+        }
+
+        private void EquipEffects(IReadOnlyList<RelicEffect> templates, List<RelicEffect> into)
+        {
+            foreach (RelicEffect template in templates)
+            {
+                if (template == null)
+                    continue;
+
+                RelicEffect effect = Instantiate(template);
+                into.Add(effect);
+                effect.OnEquip(_context);
+            }
+        }
+
+        private void UnequipEffects(List<RelicEffect> effects)
+        {
+            foreach (RelicEffect effect in effects)
             {
                 effect.OnUnequip(_context);
                 _stats?.RemoveModifiers(effect);
                 Destroy(effect);
             }
 
-            owned.Effects.Clear();
-            _stats?.RemoveModifiers(owned);
+            effects.Clear();
         }
 
         private void ChangeTags(RelicSo relic, int delta)
@@ -280,15 +299,47 @@ namespace Members.KYR._01.Scripts.Relic
             }
 
             foreach (RelicTagSo tag in _tagBuffer)
-            {
-                int count = (_tagCounts.TryGetValue(tag, out int current) ? current : 0) + delta;
-                if (count > 0)
-                    _tagCounts[tag] = count;
-                else
-                    _tagCounts.Remove(tag);
+                ChangeTag(tag, delta);
+        }
 
-                RefreshTag(tag);
-            }
+        private void ChangeTag(RelicTagSo tag, int delta)
+        {
+            int count = (_tagCounts.TryGetValue(tag, out int current) ? current : 0) + delta;
+            if (count > 0)
+                _tagCounts[tag] = count;
+            else
+                _tagCounts.Remove(tag);
+
+            RefreshTag(tag);
+        }
+
+        private void TickDebugKeys()
+        {
+            if (!Application.isEditor)
+                return;
+
+            Keyboard keyboard = Keyboard.current;
+            if (keyboard == null)
+                return;
+
+            int delta = keyboard.numpadPlusKey.wasPressedThisFrame || keyboard.equalsKey.wasPressedThisFrame ? 1
+                : keyboard.numpadMinusKey.wasPressedThisFrame || keyboard.minusKey.wasPressedThisFrame ? -1
+                : 0;
+            if (delta == 0)
+                return;
+
+            _tagBuffer.Clear();
+            if (debugTag != null)
+                _tagBuffer.Add(debugTag);
+            else
+                _tagBuffer.UnionWith(_tagCounts.Keys);
+
+            if (_tagBuffer.Count == 0)
+                return;
+
+            foreach (RelicTagSo tag in _tagBuffer)
+                ChangeTag(tag, delta);
+            Changed?.Invoke();
         }
 
         private void RefreshTag(RelicTagSo tag)
@@ -298,6 +349,12 @@ namespace Members.KYR._01.Scripts.Relic
                 return;
 
             _stats?.RemoveModifiers(tag);
+            if (_tierEffects.TryGetValue(tag, out List<RelicEffect> active))
+            {
+                UnequipEffects(active);
+                _tierEffects.Remove(tag);
+            }
+
             if (tier == null)
             {
                 _activeTiers.Remove(tag);
@@ -307,6 +364,11 @@ namespace Members.KYR._01.Scripts.Relic
             _activeTiers[tag] = tier;
             foreach (RelicStatBonus bonus in tier.bonuses)
                 bonus.ApplyTo(_stats, tag);
+
+            var equipped = new List<RelicEffect>();
+            EquipEffects(tier.effects, equipped);
+            if (equipped.Count > 0)
+                _tierEffects[tag] = equipped;
         }
 
         [ContextMenu("Add Debug Relics")]

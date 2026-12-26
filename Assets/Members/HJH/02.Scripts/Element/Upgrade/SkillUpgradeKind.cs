@@ -63,6 +63,7 @@ namespace Assets.Members.HJH._02.Scripts.Element.Upgrade
         ProjectileSpeed,
         ProjectileSize,
         ProjectileRange,
+        PierceCount,
     }
 
     public enum SkillUpgradeScope
@@ -132,6 +133,8 @@ namespace Assets.Members.HJH._02.Scripts.Element.Upgrade
                 case SkillUpgradeKind.ShrapnelCount:
                 case SkillUpgradeKind.ProjectileCount:
                     return plus + n + "개";
+                case SkillUpgradeKind.PierceCount:
+                    return plus + n + "명";
                 case SkillUpgradeKind.UltCritNeed:
                     return minus + n + "회";
                 case SkillUpgradeKind.ChargeDouble:
@@ -208,6 +211,7 @@ namespace Assets.Members.HJH._02.Scripts.Element.Upgrade
             SkillUpgradeKind.ProjectileSpeed => "투사체 속도",
             SkillUpgradeKind.ProjectileSize => "투사체 크기",
             SkillUpgradeKind.ProjectileRange => "투사체 사거리",
+            SkillUpgradeKind.PierceCount => "관통",
             _ => kind.ToString(),
         };
     }

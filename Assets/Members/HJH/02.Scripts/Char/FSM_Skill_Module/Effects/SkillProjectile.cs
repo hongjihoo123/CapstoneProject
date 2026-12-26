@@ -26,7 +26,15 @@ namespace Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module.Effects
             public Action<Vector3, Vector3> Moved;
             public FxLibrary Style;
             public float VisualLift;
+            public ISkillProjectileMotion Motion;
         }
+
+        public delegate void LaunchHandler(SkillProjectile projectile, ref Settings settings);
+
+        public static event LaunchHandler Launching;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics() => Launching = null;
 
         private const float LiftFadeDistance = 3f;
 
@@ -34,16 +42,25 @@ namespace Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module.Effects
         private readonly Settings _settings;
         private readonly SkillSlotId? _slot;
         private readonly float _sizeScale;
-        private readonly Vector3 _direction;
         private readonly Action<IDamageable, Vector3> _onHit;
         private readonly Action<Vector3> _onFinish;
         private readonly HashSet<IDamageable> _hit = new();
+        private ISkillProjectileMotion _motion;
+        private Vector3 _direction;
         private Vector3 _position;
         private float _travelled;
         private float _waited;
         private float _hover;
         private bool _hoverKnown;
+        private int _pierceLeft;
+        private bool _ended;
         private FxHandle _orb;
+
+        public bool Finished { get; private set; }
+        public Vector3 Position => _position;
+        public Vector3 Direction => _direction;
+        public SkillData Skill => _settings.Skill;
+        public SkillSlotId? Slot => _slot;
 
         public SkillProjectile(ISkillContext context, Vector3 origin, Vector3 direction, Settings settings,
             Action<IDamageable, Vector3> onHit, Action<Vector3> onFinish = null)
@@ -56,16 +73,34 @@ namespace Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module.Effects
             settings.VisualSize *= _sizeScale;
             if (!settings.FixedDistance)
                 settings.MaxDistance *= SkillUpgrades.ProjectileMultiplier(SkillUpgradeKind.ProjectileRange, settings.Skill);
-            _settings = settings;
             _onHit = onHit;
             _onFinish = onFinish;
             _position = origin;
             direction.y = 0f;
             _direction = direction.sqrMagnitude > 0.0001f ? direction.normalized : Vector3.forward;
+            Launching?.Invoke(this, ref settings);
+            _settings = settings;
+            _motion = settings.Motion;
+            _pierceLeft = settings.Pierce
+                ? int.MaxValue
+                : Mathf.Max(0, Mathf.RoundToInt(SkillUpgrades.Bonus(SkillUpgradeKind.PierceCount, settings.Skill)));
+        }
+
+        public void End()
+        {
+            if (Finished)
+                return;
+
+            _ended = true;
+            Finished = true;
+            _orb?.Kill();
         }
 
         public bool Tick(float deltaTime)
         {
+            if (_ended)
+                return false;
+
             if (_waited < _settings.Delay)
             {
                 _waited += deltaTime;
@@ -79,6 +114,15 @@ namespace Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module.Effects
                 SkillEvents.RaiseProjectileFired(new SkillEventInfo(_settings.Skill, _slot, _position, _direction));
             }
 
+            if (_motion != null)
+            {
+                if (_motion.Step(deltaTime, _position, out Vector3 target, out Vector3 heading))
+                    return Orbit(target, heading);
+
+                _motion = null;
+                SetDirection(heading);
+            }
+
             float remaining = Mathf.Min(_settings.Speed * deltaTime, _settings.MaxDistance - _travelled);
             bool blocked = false;
             Vector3 from = _position;
@@ -88,20 +132,10 @@ namespace Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module.Effects
                 float step = Mathf.Min(GroundTrace.StepLength, remaining);
                 blocked = GroundTrace.Step(_context, _position, _direction, step, _hover, out Vector3 next);
 
-                foreach (IDamageable target in _context.OverlapCapsule(_position, next, _settings.Radius))
+                if (HitAlong(next, out Vector3 point))
                 {
-                    if (ReferenceEquals(target, _settings.Ignore) || !_hit.Add(target))
-                        continue;
-
-                    Vector3 point = PointOf(target, next);
-                    _onHit?.Invoke(target, point);
-                    SkillEvents.RaiseProjectileHit(new SkillEventInfo(_settings.Skill, _slot, point, _direction, target));
-
-                    if (!_settings.Pierce)
-                    {
-                        _settings.Moved?.Invoke(from, point);
-                        return Finish(point);
-                    }
+                    _settings.Moved?.Invoke(from, point);
+                    return Finish(point);
                 }
 
                 _position = next;
@@ -109,11 +143,70 @@ namespace Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module.Effects
                 remaining -= step;
             }
 
+            return EndStep(from, blocked || _travelled >= _settings.MaxDistance - 0.0001f);
+        }
+
+        private bool Orbit(Vector3 target, Vector3 heading)
+        {
+            SetDirection(heading);
+            Vector3 from = _position;
+            Vector3 delta = target - _position;
+            delta.y = 0f;
+            float remaining = delta.magnitude;
+            Vector3 path = remaining > 0.0001f ? delta / remaining : _direction;
+            bool blocked = false;
+
+            while (remaining > 0.0001f && !blocked)
+            {
+                float step = Mathf.Min(GroundTrace.StepLength, remaining);
+                blocked = GroundTrace.Step(_context, _position, path, step, _hover, out Vector3 next);
+
+                if (HitAlong(next, out Vector3 point))
+                {
+                    _settings.Moved?.Invoke(from, point);
+                    return Finish(point);
+                }
+
+                _position = next;
+                remaining -= step;
+            }
+
+            return EndStep(from, blocked);
+        }
+
+        private bool HitAlong(Vector3 next, out Vector3 point)
+        {
+            foreach (IDamageable target in _context.OverlapCapsule(_position, next, _settings.Radius))
+            {
+                if (ReferenceEquals(target, _settings.Ignore) || !_hit.Add(target))
+                    continue;
+
+                point = PointOf(target, next);
+                _onHit?.Invoke(target, point);
+                SkillEvents.RaiseProjectileHit(new SkillEventInfo(_settings.Skill, _slot, point, _direction, target));
+
+                if (_pierceLeft <= 0)
+                    return true;
+                _pierceLeft--;
+            }
+
+            point = next;
+            return false;
+        }
+
+        private bool EndStep(Vector3 from, bool done)
+        {
             _settings.Moved?.Invoke(from, _position);
             UpdateOrb();
             AttackAreaBus.Raise(AttackArea.Circle(AttackAreaKind.Skill, _position, _settings.Radius, 0.02f));
+            return done ? Finish(_position) : true;
+        }
 
-            return blocked || _travelled >= _settings.MaxDistance - 0.0001f ? Finish(_position) : true;
+        private void SetDirection(Vector3 direction)
+        {
+            direction.y = 0f;
+            if (direction.sqrMagnitude > 0.0001f)
+                _direction = direction.normalized;
         }
 
         private void UpdateOrb()
@@ -138,6 +231,7 @@ namespace Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module.Effects
 
         private bool Finish(Vector3 point)
         {
+            Finished = true;
             if (_orb != null)
             {
                 _orb.MoveTo(Shown(point));
