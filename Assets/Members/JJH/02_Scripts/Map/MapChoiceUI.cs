@@ -32,16 +32,17 @@ namespace Members.JJH._02_Scripts.Map
 
         private RoomOption _roomOption;
 
-        public void Initialize(RoomOption roomOption)
+        public void Initialize(RoomOption roomOption, string categoryName)
         {
             _roomOption = roomOption;
 
-            roomName.text = string.IsNullOrWhiteSpace(roomOption.mapName) ? roomOption.displayName : roomOption.mapName;
-            background.sprite = roomOption.backgroundSprite;
+            roomName.text = string.IsNullOrWhiteSpace(roomOption.data.mapName)
+                ? roomOption.data.sceneName : roomOption.data.mapName;
+            background.sprite = roomOption.data.backgroundSprite;
 
             int typeIndex = (int)roomOption.type;
             if (categoryText != null)
-                categoryText.text = roomOption.displayName;
+                categoryText.text = categoryName;
             if (difficultyText != null)
             {
                 if (typeTags != null && typeIndex < typeTags.Length)

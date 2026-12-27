@@ -1,7 +1,6 @@
 ﻿
 using Members.JJH._02_Scripts.Systems.EventChannelSystem;
 using Members.JJH._02_Scripts.Systems.EventChannelSystem.Events;
-using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -21,15 +20,10 @@ namespace Members.JJH._02_Scripts.Map
             Boss
         }
 
-        [Serializable]
         public struct RoomOption
         {
             public RoomType type;
-            public string displayName;      // 분류 줄 (일반 전투 / 강한 적 / 강화 / 상점 / 보스)
-            public string mapName;          // 카드 제목 (맵 이름). 비우면 displayName 을 제목으로 쓴다
-            public Sprite backgroundSprite;
-            public string sceneName;
-            [Min(1)] public int weight;
+            public RoomData data;
         }
 
         private const int NormalRoomCount = 6;
@@ -49,9 +43,8 @@ namespace Members.JJH._02_Scripts.Map
         [Header("Sprites")]
         [SerializeField] private Sprite[] progressSprites;
 
-        [Header("Room Options")]
-        [SerializeField] private RoomOption[] roomOptions;
-        [SerializeField] private RoomOption bossRoom;
+        [Header("Stages")]
+        [SerializeField] private StageDataSO[] stages;
 
         [Header("Data")]
         [SerializeField] private EventChannelSO mapChannel;
@@ -62,11 +55,17 @@ namespace Members.JJH._02_Scripts.Map
         private readonly List<MapChoiceUI> _choices = new();
 
         private int _currentRoomCount = 1;
-        private int _stageNumber = 1;
+        private int _stageIndex;
+
+        private StageDataSO CurrentStage =>
+            stages != null && _stageIndex >= 0 && _stageIndex < stages.Length
+                ? stages[_stageIndex]
+                : null;
 
         private bool _isMapVisible;
         private bool _choicesGenerated;
         private bool _bossEntered;
+        private bool _bossCompleted;
 
 
         private void Awake()
@@ -80,6 +79,7 @@ namespace Members.JJH._02_Scripts.Map
             mapChannel.AddListener<ToggleMapEvent>(OnToggleMap);
             mapChannel.AddListener<SelectRoomEvent>(OnSelectRoom);
             mapChannel.AddListener<MapNameRequestedEvent>(OnMapNameRequested);
+            mapChannel.AddListener<BossStageCompletedEvent>(OnBossStageCompleted);
             SceneManager.sceneLoaded += OnSceneLoaded;
         }
 
@@ -88,6 +88,7 @@ namespace Members.JJH._02_Scripts.Map
             mapChannel.RemoveListener<ToggleMapEvent>(OnToggleMap);
             mapChannel.RemoveListener<SelectRoomEvent>(OnSelectRoom);
             mapChannel.RemoveListener<MapNameRequestedEvent>(OnMapNameRequested);
+            mapChannel.RemoveListener<BossStageCompletedEvent>(OnBossStageCompleted);
             SceneManager.sceneLoaded -= OnSceneLoaded;
         }
 
@@ -100,6 +101,9 @@ namespace Members.JJH._02_Scripts.Map
         private void OnToggleMap(ToggleMapEvent evt)
         {
             bool visible = !_isMapVisible;
+
+            if (visible && _bossCompleted)
+                CompleteBossStage();
 
             if (visible && !_choicesGenerated)
                 GenerateChoices();
@@ -136,35 +140,33 @@ namespace Members.JJH._02_Scripts.Map
         {
             ClearChoices();
 
-            if (_bossEntered)
-                return;
-
-            if (_currentRoomCount >= NormalRoomCount)
+            StageDataSO stage = CurrentStage;
+            if (_bossEntered || stage == null)
             {
-                CreateChoice(bossRoom);
-                _choicesGenerated = true;
+                if (stage == null)
+                    Debug.LogError("현재 스테이지 데이터가 설정되지 않았습니다.", this);
                 return;
             }
 
-            if (roomOptions == null || roomOptions.Length == 0)
+            if (_currentRoomCount >= NormalRoomCount)
             {
-                Debug.LogError($"{gameObject.name} : Room Option 설정 안됨", this);
+                if (string.IsNullOrWhiteSpace(stage.bossRoom.sceneName))
+                {
+                    Debug.LogError("보스 방의 Scene Name이 설정되지 않았습니다.", this);
+                    return;
+                }
+
+                CreateChoice(ToOption(stage.bossRoom, RoomType.Boss));
+                _choicesGenerated = true;
                 return;
             }
 
             List<RoomOption> combatOptions = new();
             List<RoomOption> specialOptions = new();
-
-            foreach (RoomOption option in roomOptions)
-            {
-                if (option.weight <= 0)
-                    continue;
-
-                if (option.type == RoomType.Normal || option.type == RoomType.Elite)
-                    combatOptions.Add(option);
-                else if (option.type == RoomType.Shop || option.type == RoomType.Upgrade)
-                    specialOptions.Add(option);
-            }
+            AddOptions(combatOptions, stage.normalRooms, RoomType.Normal);
+            AddOptions(combatOptions, stage.eliteRooms, RoomType.Elite);
+            AddOptions(specialOptions, stage.upgradeRooms, RoomType.Upgrade);
+            AddOptions(specialOptions, stage.shopRooms, RoomType.Shop);
 
             if (combatOptions.Count == 0)
             {
@@ -176,8 +178,8 @@ namespace Members.JJH._02_Scripts.Map
 
             if (_currentRoomCount == NormalRoomCount - 1)
             {
-                if (!TryGetRoomOption(RoomType.Shop, out RoomOption shopOption) ||
-                    !TryGetRoomOption(RoomType.Upgrade, out RoomOption upgradeOption))
+                if (!TryGetRoomOption(specialOptions, RoomType.Shop, out RoomOption shopOption) ||
+                    !TryGetRoomOption(specialOptions, RoomType.Upgrade, out RoomOption upgradeOption))
                 {
                     Debug.LogError($"{gameObject.name} : Shop과 Upgrade 방 설정이 필요합니다.", this);
                     return;
@@ -216,13 +218,13 @@ namespace Members.JJH._02_Scripts.Map
             int totalWeight = 0;
 
             foreach (RoomOption option in options)
-                totalWeight += option.weight;
+                totalWeight += option.data.weight;
 
             int randomValue = Random.Range(0, totalWeight);
 
             foreach (RoomOption option in options)
             {
-                randomValue -= option.weight;
+                randomValue -= option.data.weight;
 
                 if (randomValue < 0)
                     return option;
@@ -231,13 +233,31 @@ namespace Members.JJH._02_Scripts.Map
             return options[options.Count - 1];
         }
 
-        private bool TryGetRoomOption(RoomType type, out RoomOption selectedOption)
+        private RoomOption ToOption(RoomData room, RoomType type) => new()
+        {
+            type = type,
+            data = room
+        };
+
+        private void AddOptions(List<RoomOption> destination, RoomData[] rooms, RoomType type)
+        {
+            if (rooms == null)
+                return;
+
+            foreach (RoomData room in rooms)
+            {
+                if (room.weight > 0 && !string.IsNullOrWhiteSpace(room.sceneName))
+                    destination.Add(ToOption(room, type));
+            }
+        }
+
+        private bool TryGetRoomOption(List<RoomOption> roomOptions, RoomType type, out RoomOption selectedOption)
         {
             List<RoomOption> options = new();
 
             foreach (RoomOption option in roomOptions)
             {
-                if (option.type == type && option.weight > 0)
+                if (option.type == type && option.data.weight > 0)
                     options.Add(option);
             }
 
@@ -254,15 +274,29 @@ namespace Members.JJH._02_Scripts.Map
         private void CreateChoice(RoomOption option)
         {
             MapChoiceUI choice = Instantiate(choicePrefab, choiceContent);
-            choice.Initialize(option);
+            choice.Initialize(option, GetRoomTypeName(option.type));
             _choices.Add(choice);
+        }
+
+        private string GetRoomTypeName(RoomType type)
+        {
+            return type switch
+            {
+                RoomType.Normal => "일반 전투",
+                RoomType.Elite => "강한 적",
+                RoomType.Upgrade => "강화",
+                RoomType.Shop => "상점",
+                RoomType.Boss => "보스",
+                _ => string.Empty
+            };
         }
 
         public void ResetRun()
         {
             _currentRoomCount = 1;
-            _stageNumber = 1;
+            _stageIndex = 0;
             _bossEntered = false;
+            _bossCompleted = false;
             _choicesGenerated = false;
 
             ClearChoices();
@@ -283,7 +317,7 @@ namespace Members.JJH._02_Scripts.Map
             _choices.Clear();
         }
 
-        public void SelectRoom(MapChoiceUI choice, RoomOption option)
+        private void SelectRoom(MapChoiceUI choice, RoomOption option)
         {
             if (choice == null || !_choices.Contains(choice))
                 return;
@@ -311,13 +345,13 @@ namespace Members.JJH._02_Scripts.Map
             SetMapVisible(false);
             ClearChoices();
 
-            if (string.IsNullOrWhiteSpace(option.sceneName))
+            if (string.IsNullOrWhiteSpace(option.data.sceneName))
             {
-                Debug.LogError($"{option.displayName}의 Scene Name이 설정되지 않았습니다.", this);
+                Debug.LogError("선택한 방의 Scene Name이 설정되지 않았습니다.", this);
                 return;
             }
 
-            mapChannel.RaiseEvent(MapEvents.ChangeSceneEvent.Init(option.sceneName));
+            mapChannel.RaiseEvent(MapEvents.ChangeSceneEvent.Init(option.data.sceneName));
         }
 
         private void UpdateProgressUI()
@@ -351,57 +385,76 @@ namespace Members.JJH._02_Scripts.Map
             }
         }
 
-        public void CompleteBossStage()
+        private void OnBossStageCompleted(BossStageCompletedEvent evt)
         {
-            if (!_bossEntered)
-                return;
+            int nextStageIndex = _stageIndex + 1;
+            bool canContinue = _bossEntered && stages != null &&
+                nextStageIndex < stages.Length && stages[nextStageIndex] != null;
 
-            _stageNumber++;
+            if (canContinue)
+                _bossCompleted = true;
+
+            evt.SetCanContinue(canContinue);
+        }
+
+        private bool CompleteBossStage()
+        {
+            int nextStageIndex = _stageIndex + 1;
+            if (!_bossCompleted || !_bossEntered || stages == null || nextStageIndex >= stages.Length || stages[nextStageIndex] == null)
+                return false;
+
+            _stageIndex = nextStageIndex;
             _currentRoomCount = 1;
             _bossEntered = false;
+            _bossCompleted = false;
             _choicesGenerated = false;
 
             ClearChoices();
             UpdateProgressUI();
             SetMapVisible(false);
+            return true;
         }
 
-        // 씬 이름으로 카드 제목(맵 이름)을 찾는다. HUD 상단 맵 이름 표시용
-        public bool TryGetMapName(string sceneName, out string mapName)
+        private bool TryGetMapName(string sceneName, out string mapName)
         {
-            if (roomOptions != null)
+            StageDataSO stage = CurrentStage;
+            if (stage != null)
             {
-                foreach (RoomOption option in roomOptions)
-                {
-                    if (option.sceneName == sceneName)
-                    {
-                        mapName = Title(option);
-                        return true;
-                    }
-                }
-            }
+                if (TryFindTitle(stage.normalRooms, sceneName, out mapName) ||
+                    TryFindTitle(stage.eliteRooms, sceneName, out mapName) ||
+                    TryFindTitle(stage.upgradeRooms, sceneName, out mapName) ||
+                    TryFindTitle(stage.shopRooms, sceneName, out mapName))
+                    return true;
 
-            if (bossRoom.sceneName == sceneName)
-            {
-                mapName = Title(bossRoom);
-                return true;
+                if (stage.bossRoom.sceneName == sceneName)
+                {
+                    mapName = string.IsNullOrWhiteSpace(stage.bossRoom.mapName)
+                        ? stage.bossRoom.sceneName : stage.bossRoom.mapName;
+                    return true;
+                }
             }
 
             mapName = null;
             return false;
         }
 
-        private static string Title(RoomOption option) =>
-            string.IsNullOrWhiteSpace(option.mapName) ? option.displayName : option.mapName;
-
-        public int GetStageNumber()
+        private bool TryFindTitle(RoomData[] rooms, string sceneName, out string mapName)
         {
-            return _stageNumber;
+            if (rooms != null)
+            {
+                foreach (RoomData room in rooms)
+                {
+                    if (room.sceneName != sceneName)
+                        continue;
+
+                    mapName = string.IsNullOrWhiteSpace(room.mapName) ? room.sceneName : room.mapName;
+                    return true;
+                }
+            }
+
+            mapName = null;
+            return false;
         }
 
-        public int GetCurrentRoomCount()
-        {
-            return _currentRoomCount;
-        }
     }
 }

@@ -10,9 +10,23 @@ namespace Members.JJH._02_Scripts.Systems.EventChannelSystem.Events
         public static readonly ChangeSceneEvent ChangeSceneEvent = new();
         public static readonly SceneLoadedEvent SceneLoadedEvent = new();
         public static readonly MapNameRequestedEvent MapNameRequestedEvent = new();
+        public static readonly BossStageCompletedEvent BossStageCompletedEvent = new();
     }
 
     public class ToggleMapEvent : GameEvent { }
+
+    public class BossStageCompletedEvent : GameEvent
+    {
+        public bool CanContinue { get; private set; }
+
+        public BossStageCompletedEvent Init()
+        {
+            CanContinue = false;
+            return this;
+        }
+
+        public void SetCanContinue(bool canContinue) => CanContinue = canContinue;
+    }
 
     public class SelectRoomEvent : GameEvent
     {
