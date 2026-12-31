@@ -219,6 +219,12 @@ namespace Members.KYR._01.Scripts.Relic
                 for (int e = 0; e < effects.Count; e++)
                     effects[e].Tick(_context, deltaTime);
             }
+
+            foreach (List<RelicEffect> effects in _tierEffects.Values)
+            {
+                for (int e = 0; e < effects.Count; e++)
+                    effects[e].Tick(_context, deltaTime);
+            }
         }
 
         private void HandleDamageDealt(DamageDealtInfo hit)

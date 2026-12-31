@@ -410,6 +410,7 @@ namespace Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module
                 amount *= SkillUpgrades.Multiplier(SkillUpgradeKind.Damage, skill);
             else
                 amount *= SkillUpgrades.Multiplier(SkillUpgradeKind.Damage, SkillUpgradeScope.Charged);
+            amount *= SkillDamageScale.Current;
             int castId = skill != null && _castIds.TryGetValue(skill, out int id) ? id : 0;
             SkillUpgradeScope prevSlot = CritSystem.CurrentSlot;
             CritSystem.CurrentSlot = prevSlot == SkillUpgradeScope.All ? SkillUpgrades.SlotScopeOf(skill) : prevSlot;

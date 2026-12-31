@@ -27,6 +27,7 @@ namespace Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module.Effects
             public FxLibrary Style;
             public float VisualLift;
             public ISkillProjectileMotion Motion;
+            public float DamageScale;
         }
 
         public delegate void LaunchHandler(SkillProjectile projectile, ref Settings settings);
@@ -45,6 +46,7 @@ namespace Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module.Effects
         private readonly Action<IDamageable, Vector3> _onHit;
         private readonly Action<Vector3> _onFinish;
         private readonly HashSet<IDamageable> _hit = new();
+        private readonly float _damageScale;
         private ISkillProjectileMotion _motion;
         private Vector3 _direction;
         private Vector3 _position;
@@ -61,6 +63,10 @@ namespace Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module.Effects
         public Vector3 Direction => _direction;
         public SkillData Skill => _settings.Skill;
         public SkillSlotId? Slot => _slot;
+        public ISkillContext Context => _context;
+        public float Speed => _settings.Speed;
+
+        public void ForgetHits() => _hit.Clear();
 
         public SkillProjectile(ISkillContext context, Vector3 origin, Vector3 direction, Settings settings,
             Action<IDamageable, Vector3> onHit, Action<Vector3> onFinish = null)
@@ -81,6 +87,7 @@ namespace Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module.Effects
             Launching?.Invoke(this, ref settings);
             _settings = settings;
             _motion = settings.Motion;
+            _damageScale = settings.DamageScale > 0f ? settings.DamageScale : 1f;
             _pierceLeft = settings.Pierce
                 ? int.MaxValue
                 : Mathf.Max(0, Mathf.RoundToInt(SkillUpgrades.Bonus(SkillUpgradeKind.PierceCount, settings.Skill)));
@@ -116,11 +123,14 @@ namespace Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module.Effects
 
             if (_motion != null)
             {
-                if (_motion.Step(deltaTime, _position, out Vector3 target, out Vector3 heading))
-                    return Orbit(target, heading);
+                SkillProjectileStep step = _motion.Step(deltaTime, _position, out Vector3 target, out Vector3 heading);
+                if (step == SkillProjectileStep.Move)
+                    return Steer(target, heading);
 
                 _motion = null;
                 SetDirection(heading);
+                if (step == SkillProjectileStep.Finish)
+                    return Finish(_position);
             }
 
             float remaining = Mathf.Min(_settings.Speed * deltaTime, _settings.MaxDistance - _travelled);
@@ -146,7 +156,7 @@ namespace Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module.Effects
             return EndStep(from, blocked || _travelled >= _settings.MaxDistance - 0.0001f);
         }
 
-        private bool Orbit(Vector3 target, Vector3 heading)
+        private bool Steer(Vector3 target, Vector3 heading)
         {
             SetDirection(heading);
             Vector3 from = _position;
@@ -182,7 +192,8 @@ namespace Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module.Effects
                     continue;
 
                 point = PointOf(target, next);
-                _onHit?.Invoke(target, point);
+                using (SkillDamageScale.Push(_damageScale))
+                    _onHit?.Invoke(target, point);
                 SkillEvents.RaiseProjectileHit(new SkillEventInfo(_settings.Skill, _slot, point, _direction, target));
 
                 if (_pierceLeft <= 0)
@@ -238,7 +249,8 @@ namespace Assets.Members.HJH._02.Scripts.Char.FSM_Skill_Module.Effects
                 _orb.Kill();
             }
 
-            _onFinish?.Invoke(point);
+            using (SkillDamageScale.Push(_damageScale))
+                _onFinish?.Invoke(point);
             return false;
         }
 
