@@ -3,6 +3,9 @@ using UnityEngine.Playables;
 using Members.JJH._02_Scripts.UI;
 using Members.JJH._02_Scripts.Agents.Enemies;
 using Assets.Members.HJH._02.Scripts.UI;
+using Members.JJH._02_Scripts.Systems.EventChannelSystem;
+using Members.JJH._02_Scripts.Systems.EventChannelSystem.Events;
+using Members.KYR._01.Scripts.Currency;
 
 namespace Members.JJH._02_Scripts.UI.Timelines
 {
@@ -16,6 +19,9 @@ namespace Members.JJH._02_Scripts.UI.Timelines
 
         [Header("UI")]
         [SerializeField] private BossHealthUI bossHealthUI;
+
+        [Header("Map")]
+        [SerializeField] private EventChannelSO mapChannel;
 
         private void Start()
         {
@@ -47,6 +53,18 @@ namespace Members.JJH._02_Scripts.UI.Timelines
 
         private void HandleBossDeath()
         {
+            if (mapChannel != null && mapChannel.HasListener<BossStageCompletedEvent>())
+            {
+                BossStageCompletedEvent evt = MapEvents.BossStageCompletedEvent.Init();
+                mapChannel.RaiseEvent(evt);
+                if (evt.CanContinue)
+                {
+                    RunSoul.Settle();
+                    FirstRunReward.Pay();
+                    return;
+                }
+            }
+
             BossClearOverlay overlay = FindFirstObjectByType<BossClearOverlay>();
             if (overlay != null)
                 overlay.Show(boss);
